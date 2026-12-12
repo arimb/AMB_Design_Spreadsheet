@@ -50,7 +50,48 @@ $(function(){
             $(`#${f}-label`).text(p[f + "Label"]);
             $(`#${f}-hint`).text(p[f + "Hint"]);
         }
+        const h = P[key] && P[key].helper;
+        $("#helper").toggle(!!h);
+        if (!h) return;
+        $(".h-field").hide();
+        for (const [k, [label]] of Object.entries(h.fields))
+            $(`#h-${k}`).closest(".h-field").show().children("label").text(label);
+        $("#helper-how").text(h.how);
+        updateHelper();
     }
+
+    // ---- Step 3 helper: turns mechanism-specific numbers into the mass and load the simulation uses ----
+    function helperResult() {
+        const h = presetOf() && presetOf().helper;
+        const r = fullVal("#radius") * num("#radius-u");
+        if (!h || !(r > 0)) return null;
+        const v = { r };
+        for (const k of Object.keys(h.fields)) {
+            const u = $(`#h-${k}-u`);
+            v[k] = fullVal(`#h-${k}`) * (u.length ? toNumber(u.val(), 1) : 1);
+        }
+        return h.compute(v);
+    }
+
+    function updateHelper() {
+        const out = helperResult();
+        if (!out) return;
+        const unit = id => $(`#${id}-u option:selected`).text();
+        const parts = [`effective weight ≈ <b>${formatValue(out.mass / num("#mass-u"), 1)} ${unit("mass")}</b>`];
+        if (out.load !== undefined)
+            parts.push(`load ≈ <b>${formatValue(Math.max(0, out.load) / num("#load-u"), 1)} ${unit("load")}</b>`);
+        $("#helper-out").html(parts.join(", "));
+    }
+    $("#helper").on("input change", "input, select", updateHelper);
+    $("#radius, #radius-u, #mass-u, #load-u").on("change", updateHelper);
+
+    $("#helper-use").on("click", () => {
+        const out = helperResult();
+        if (!out) return;
+        $("#mass").removeData("full-val").val(formatValue(out.mass / num("#mass-u"))).trigger("change");
+        if (out.load !== undefined)
+            $("#load").removeData("full-val").val(formatValue(Math.max(0, out.load) / num("#load-u"))).trigger("change");
+    });
 
     function setWithUnit(id, value, unit) {
         const sel = $(`#${id}-u`);
@@ -65,6 +106,11 @@ $(function(){
         setWithUnit("mass", d.mass, d.massUnit);
         setWithUnit("load", d.load, d.loadUnit);
         $("#volt").val(d.volt ?? 12).trigger("change");
+        if (p.helper)
+            for (const [k, [, val, unit]] of Object.entries(p.helper.fields))
+                if (unit) setWithUnit(`h-${k}`, val, unit);
+                else if (val !== undefined) $(`#h-${k}`).val(String(val)).trigger("change");
+        updateHelper();
         $(kind === "pos" ? "#by_pos" : "#by_vel").prop("checked", true).trigger("change");
         setWithUnit(`stop-${kind}-${p.target.unitKind}`, p.target.value, p.target.unit);
         if (kind === "pos")
@@ -207,8 +253,8 @@ $(function(){
         $("#use-recommended").toggle(!followRecommendation && !!rec);
 
         const ratio = num("#rat");
-        drawRatioGraph(sweep, rec, minR, maxR, p.tmax, ratio);
         if (!(ratio > 0)) {
+            drawRatioGraph(sweep, rec, minR, maxR, p.tmax, ratio, Infinity);
             $("#checks").html('<li class="info"><span class="mark">ℹ</span>Enter a gear ratio to check it.</li>');
             return;
         }
@@ -226,8 +272,20 @@ $(function(){
             hold
         ];
         // "while moving" current makes no sense if it can't move
-        if (hold.level !== "bad")
+        if (hold.level !== "bad") {
             checks.push(A.currentCheck(vals[5], limit));
+            if (load > 0 && byPos)
+                checks.push({ level: "info", text: `Holding it still takes about ${vals[6].toFixed(2)} V and ${vals[5].toFixed(0)} A per motor. That voltage is your <b>kG</b> (gravity feedforward).` });
+            if (load > 0 && vals[7] > 0) {
+                const pct = (vals[7] * 100).toFixed(0);
+                const best = ss.If > 0 ? radius * load / ss.Ts * (1 + Math.sqrt(ss.Is / ss.If)) : 0;
+                const tip = best > 0 ? ` The most efficient ratio for this load is about ${fmtR(best)}:1.` : "";
+                checks.push(vals[7] >= 0.4
+                    ? { level: "ok", text: `Motors turn about ${pct}% of their power into motion while moving` }
+                    : { level: byPos ? "info" : "warn", text: `Motors turn only ${pct}% of their power into motion; the rest becomes heat. ` +
+                        (byPos ? "Fine for short moves." : "This runs nonstop, so the motors will get hot.") + tip });
+            }
+        }
         const firstFree = sim.limited.findIndex(l => !l);
         if (Number.isFinite(time) && firstFree > 1)
             checks.push({ level: "info", text: `The current limit holds it back for the first ${sim.t[firstFree].toFixed(2)} s. That's normal for a fast start.` });
@@ -240,39 +298,53 @@ $(function(){
         vals[7] *= 100;
         ids.forEach((id, i) => $(`#${id}`).removeData("full-val").val(Number.isFinite(vals[i]) ? formatValue(vals[i], 2) : ""));
 
-        drawSimGraph(sim, simP, n);
+        drawRatioGraph(sweep, rec, minR, maxR, p.tmax, ratio, time);
+        drawSimGraph(sim, simP, n, limit);
     }
 
     // ---- Graphs ----
-    function drawRatioGraph(sweep, rec, minR, maxR, tmax, ratio) {
+    const GREEN = "#2e9e44", RED = "#c62828", BLUE = "#1f5fbf", ORANGE = "#e08600";
+    // Log axes: label only 1, 2, 5 × 10^n so the ticks stay readable
+    const logTick = v => { const m = v / 10 ** Math.floor(Math.log10(v) + 1e-9); return [1, 2, 5].some(k => Math.abs(m - k) < 1e-6) ? v : ""; };
+
+    function drawRatioGraph(sweep, rec, minR, maxR, tmax, ratio, time) {
         const pts = sweep.map(s => ({ x: s.ratio, y: Number.isFinite(s.time) ? s.time : null }));
         const band = rec ? pts.filter(pt => pt.x >= rec.min * (1 - 1e-9) && pt.x <= rec.max * (1 + 1e-9)) : [];
-        const datasets = [
-            { data: pts, borderColor: "black", pointRadius: 0, spanGaps: false },
-            { data: band, borderColor: "#2e9e44", borderWidth: 6, pointRadius: 0 }
-        ];
         // Zoom to the interesting part: up to 4x the fastest time
         const fastest = Math.min(...sweep.map(s => s.time));
-        const yMax = Number.isFinite(fastest) ? Math.min(tmax, 4 * fastest) : tmax;
-        if (ratio > 0)
-            datasets.push({ data: [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], borderColor: "red", borderDash: [5, 5], pointRadius: 0 });
+        const yMax = (Number.isFinite(fastest) ? Math.min(tmax, 4 * fastest) : tmax) * 1.05;
+        const datasets = [
+            { label: "Time", data: pts, borderColor: "#333", borderWidth: 2, pointRadius: 0, spanGaps: false },
+            { label: "Recommended", data: band, borderColor: GREEN, borderWidth: 6, pointRadius: 0, fill: "origin", backgroundColor: "rgba(46,158,68,0.2)" }
+        ];
+        if (ratio > 0) {
+            datasets.push({ label: "Your ratio", data: [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], borderColor: RED, borderDash: [5, 5], pointRadius: 0 });
+            if (Number.isFinite(time) && time <= yMax)
+                datasets.push({ label: "Your ratio", data: [{ x: ratio, y: time }], borderColor: RED, backgroundColor: RED, pointRadius: 6, showLine: false });
+        }
         if (ratioChart) ratioChart.destroy();
         ratioChart = new Chart("ratio-graph", {
             type: "line",
             data: { datasets },
             options: {
                 animation: { duration: 0 },
+                interaction: { mode: "nearest", axis: "x", intersect: false },
                 onClick: (e, _, chart) => setRatio(chart.scales.x.getValueForPixel(e.x)),
                 scales: {
-                    x: { type: "logarithmic", min: minR, max: maxR, title: { display: true, text: "Gear ratio (X:1)" } },
-                    y: { min: 0, max: yMax * 1.05, title: { display: true, text: "Time to reach goal (s)" } }
+                    x: { type: "logarithmic", min: minR, max: maxR, title: { display: true, text: "Gear ratio (X:1)" },
+                        ticks: { autoSkip: false, maxRotation: 0, callback: logTick } },
+                    y: { min: 0, max: yMax, title: { display: true, text: "Time to reach goal (s)" } }
                 },
-                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { filter: item => item.datasetIndex === 0, displayColors: false,
+                        callbacks: { title: items => `${fmtR(items[0].parsed.x)}:1`, label: item => `${item.parsed.y.toFixed(2)} s (click to use)` } }
+                }
             }
         });
     }
 
-    function drawSimGraph(sim, p, n) {
+    function drawSimGraph(sim, p, n, limit) {
         const lin = presetOf() ? presetOf().target.unitKind === "lin" : false;
         const uSel = `#stop-${p.target.type}-${lin ? "lin" : "rot"}-u`;
         const uVal = num(uSel), uName = $(uSel + " option:selected").text();
@@ -280,30 +352,41 @@ $(function(){
         const step = Math.max(1, Math.ceil(sim.t.length / 400));
         const series = (arr, f) => sim.t.filter((_, i) => i % step === 0).map((t, j) => ({ x: t, y: f(arr[j * step]) }));
         const tEnd = sim.t[sim.t.length - 1];
+        const byPos = p.target.type === "pos";
+        // position goals: position on the left axis, speed on its own right axis
+        const posUnit = byPos ? uName : "", speedUnit = byPos ? `${uName}/s` : uName;
+        const line = (label, data, color, yAxisID, extra) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, yAxisID, ...extra });
+        const flat = y => [{ x: 0, y }, { x: tEnd, y }];
 
         const datasets = [];
-        if (p.target.type === "pos")
-            datasets.push({ label: "Position", data: series(sim.x, toDisp), borderColor: "blue", pointRadius: 0, yAxisID: "y" });
-        const byPos = p.target.type === "pos";
+        if (byPos)
+            datasets.push(line("Position", series(sim.x, toDisp), BLUE, "y"));
         datasets.push(
-            { label: "Speed", data: series(sim.v, toDisp), borderColor: "green", pointRadius: 0, yAxisID: byPos ? "yv" : "y" },
-            { label: "Goal", data: [{ x: 0, y: toDisp(p.target.value) }, { x: tEnd, y: toDisp(p.target.value) }], borderColor: "red", borderDash: [5, 5], pointRadius: 0, yAxisID: "y" },
-            { label: "Current per motor", data: series(sim.current, c => c / n), borderColor: "orange", pointRadius: 0, yAxisID: "y2" },
-            { label: "Acceleration", data: series(sim.a, a => a), borderColor: "magenta", pointRadius: 0, yAxisID: "y3", hidden: true }
+            line("Speed", series(sim.v, toDisp), GREEN, byPos ? "yv" : "y"),
+            line("Goal", flat(toDisp(p.target.value)), RED, "y", { borderDash: [6, 4] }),
+            line("Current per motor", series(sim.current, c => c / n), ORANGE, "y2"),
+            line("Current limit", flat(limit), ORANGE, "y2", { borderDash: [2, 3], borderWidth: 1 }),
+            line("Acceleration", series(sim.a, a => a), "magenta", "y3", { hidden: true })
         );
-        const yTitle = byPos ? `Position (${uName})` : `Speed (${uName})`;
+        const units = { Position: posUnit, Speed: speedUnit, Goal: byPos ? posUnit : speedUnit, "Current per motor": "A", "Current limit": "A", Acceleration: "rad/s²" };
         if (simChart) simChart.destroy();
         simChart = new Chart("sim-graph", {
             type: "line",
             data: { datasets },
             options: {
                 animation: { duration: 0 },
+                interaction: { mode: "index", intersect: false },
                 scales: {
-                    x: { type: "linear", min: 0, max: tEnd, title: { display: true, text: "Time (s)" } },
-                    y: { position: "left", title: { display: true, text: yTitle } },
-                    yv: { position: "right", display: "auto", title: { display: true, text: `Speed (${uName}/s)` }, grid: { drawOnChartArea: false } },
-                    y2: { position: "right", title: { display: true, text: "Current (A)" }, grid: { drawOnChartArea: false } },
+                    x: { type: "linear", min: 0, max: tEnd, title: { display: true, text: "Time (s)" }, ticks: { maxRotation: 0 } },
+                    y: { position: "left", min: 0, title: { display: true, text: byPos ? `Position (${posUnit})` : `Speed (${speedUnit})`, color: byPos ? BLUE : GREEN } },
+                    yv: { position: "right", display: "auto", min: 0, title: { display: true, text: `Speed (${speedUnit})`, color: GREEN }, grid: { drawOnChartArea: false } },
+                    y2: { position: "right", suggestedMin: 0, title: { display: true, text: "Current (A)", color: ORANGE }, grid: { drawOnChartArea: false } },
                     y3: { position: "right", display: "auto", title: { display: true, text: "Acceleration (rad/s²)" }, grid: { drawOnChartArea: false } }
+                },
+                plugins: {
+                    legend: { labels: { usePointStyle: true, pointStyle: "line", boxWidth: 30 } },
+                    tooltip: { callbacks: { title: items => `t = ${items[0].parsed.x.toFixed(2)} s`,
+                        label: item => `${item.dataset.label}: ${formatValue(item.parsed.y, 2)} ${units[item.dataset.label]}` } }
                 }
             }
         });

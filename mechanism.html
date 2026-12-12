@@ -145,6 +145,21 @@
                     </select>
                 </div>
                 <small class="hint" id="load-hint"></small>
+                <details id="helper">
+                    <summary>Help me work out the weight and load</summary>
+                    <div class="field h-field"><label for="h-massA"></label><input id="h-massA" type="number" step="any" min="0"><select id="h-massA-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select></div>
+                    <div class="field h-field"><label for="h-com"></label><input id="h-com" type="number" step="any" min="0"><select id="h-com-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
+                    <div class="field h-field"><label for="h-armShape"></label><select id="h-armShape"><option value="1.333">spread along its length (tube, plate)</option><option value="1">bunched at its center of mass</option></select></div>
+                    <div class="field h-field"><label for="h-wheelShape"></label><select id="h-wheelShape"><option value="0.5">solid disc / roller (½)</option><option value="0.75">heavy rim with hub (¾)</option><option value="1">thin ring / tube (1)</option></select></div>
+                    <div class="field h-field"><label for="h-massB"></label><input id="h-massB" type="number" step="any" min="0"><select id="h-massB-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select></div>
+                    <div class="field h-field"><label for="h-distB"></label><input id="h-distB" type="number" step="any" min="0"><select id="h-distB-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
+                    <div class="field h-field"><label for="h-squeeze"></label><input id="h-squeeze" type="number" step="any" min="0"><select id="h-squeeze-u"><option value="4.448" class="imperial">lbs</option><option value="1" class="metric">N</option></select></div>
+                    <div class="field h-field"><label for="h-mu"></label><input id="h-mu" type="number" step="any" min="0"></div>
+                    <div class="field h-field"><label for="h-assist"></label><input id="h-assist" type="number" step="any" min="0"><select id="h-assist-u"><option value="4.448" class="imperial">lbs</option><option value="1" class="metric">N</option></select></div>
+                    <div class="field h-field"><label for="h-assistPct"></label><input id="h-assistPct" type="number" step="any" min="0" max="100"></div>
+                    <small class="hint" id="helper-how"></small>
+                    <div class="field helper-result"><span id="helper-out"></span><button id="helper-use" type="button">use these</button></div>
+                </details>
 
                 <div class="field" id="pos-vel">
                     <span>Goal:&nbsp;</span>
@@ -225,15 +240,14 @@
 
             <div class="page-element graph-el">
                 <h3>How long it takes at each ratio</h3>
-                <small class="hint">Green = recommended. Too small a ratio and the motor can't push hard enough; too big and it's slow. Click to try a ratio.</small>
                 <canvas id="ratio-graph"></canvas>
+                <small class="hint">Green = recommended, red = your ratio. Too small a ratio and the motor can't push hard enough; too big and it's slow. Click to try a ratio.</small>
             </div>
 
             <div class="page-element graph-el">
                 <h3>What the motion looks like</h3>
-                <small class="hint">Click legend items to show or hide lines.</small>
                 <canvas id="sim-graph"></canvas>
-                <small class="hint">This assumes full power until the goal is reached. Real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.</small>
+                <small class="hint">Hover to read values; click legend items to show or hide lines. This assumes full power until the goal is reached. Real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.</small>
             </div>
 
             <details class="page-element" id="details">

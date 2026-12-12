@@ -103,8 +103,20 @@ div.field {
     flex-wrap: wrap;
 }
 
-div.field label {
-    min-width: 10em;
+/* One column for labels, one for values, so inputs line up down each card */
+div.field > label:first-child, div#pos-vel > span:first-child {
+    flex: 0 0 12.5em;
+    margin: auto 5px;
+}
+
+div.field input[type=number] {
+    width: 5em;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+div.field select {
+    min-width: 4.5em;
 }
 
 div.field select {
@@ -203,4 +215,31 @@ button.max {
 
 canvas#ratio-graph {
     cursor: crosshair;
+}
+
+/* Load / inertia helper */
+details#helper {
+    margin: 2px 0 8px 5px;
+    padding: 4px 10px;
+    border-left: 4px solid var(--dark);
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+}
+
+details#helper small.hint {
+    margin: 4px 0;
+    line-height: 1.35;
+}
+
+div.helper-result {
+    gap: 10px;
+    margin: 4px 0;
+}
+
+button#helper-use {
+    cursor: pointer;
+}
+
+details#helper div.field > label:first-child {
+    flex-basis: 14.5em;
 }
