@@ -50,10 +50,17 @@ function recommendRange(sweep, holdOkFn) {
     return { best: best.ratio, min: Math.min(...band), max: Math.max(...band) };
 }
 
+// Ratio at which the loaded output speed equals target (rad/s) using a fraction of the voltage.
+// Speed = frac·wf/N · (1 − τL/(frac·Ts·N)); of the two roots take the larger N (the efficient side). null if unreachable.
+function ratioForSpeed(wf, Ts, loadTorque, target, frac = 1) {
+    const a = frac * wf, b = loadTorque / (frac * Ts), disc = a * a - 4 * target * a * b;
+    return disc < 0 || !(target > 0) ? null : (a + Math.sqrt(disc)) / (2 * target);
+}
+
 if (typeof window !== "undefined") {
-    window.MechanismAdvice = { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange };
+    window.MechanismAdvice = { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange, ratioForSpeed };
 }
 
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange };
+    module.exports = { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange, ratioForSpeed };
 }

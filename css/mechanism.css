@@ -2,30 +2,57 @@ main {
     align-items: flex-start;
 }
 
-div.page-element.step, details.page-element, div.page-element.graph-el {
+/* Every row of cards spans the same width: full cards take the row, paired cards split it evenly */
+main {
+    max-width: 1140px;
+    margin: 0 auto;
+}
+
+div.page-element.step, details.page-element, div.page-element.graph-el, div.page-element#ff {
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
+    box-sizing: border-box;
+    max-width: none;
 }
 
-div.page-element.step#step-type {
-    max-width: 1100px;
-    flex-basis: 100%;
+#step-type, #step-answer, #ff, details#details {
+    flex: 1 1 100%;
 }
 
-div.page-element.step#step-motor, div.page-element.step#step-load {
-    flex: 1 1 380px;
-    max-width: 540px;
+#step-motor, #step-load, div.page-element.graph-el {
+    flex: 1 1 calc(50% - 28px);  /* minus card margins and main's 1em gap */
+    min-width: 360px;
 }
 
-div.page-element.step#step-answer {
-    flex-basis: 100%;
-    max-width: 1100px;
+/* Inputs sit in a block centered in the card; labels and inputs stay left-aligned inside it */
+div.form {
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: center;
+    width: fit-content;
+    margin: 0 auto;
+    max-width: 100%;
 }
 
-div.page-element.graph-el {
-    flex: 1 1 460px;
-    max-width: 540px;
+div#helper, div#direct {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* hints wrap to the block's width instead of widening it */
+div.form small.hint {
+    width: 0;
+    min-width: 100%;
+}
+
+table#ff-table th {
+    text-align: left;
+    padding-right: 12px;
+}
+
+table#ff-table td {
+    padding: 2px 12px 2px 0;
 }
 
 div.page-element h2 {
@@ -105,7 +132,9 @@ div.field {
 
 /* One column for labels, one for values, so inputs line up down each card */
 div.field > label:first-child, div#pos-vel > span:first-child {
-    flex: 0 0 12.5em;
+    flex: 0 0 auto;
+    min-width: 8em;
+    white-space: nowrap;
     margin: auto 5px;
 }
 
@@ -186,8 +215,6 @@ details[open] > summary {
 
 details.page-element {
     display: block;
-    flex-basis: 100%;
-    max-width: 1100px;
     border: 3px solid black;
     border-radius: 5px;
     margin: 10px;
@@ -217,29 +244,15 @@ canvas#ratio-graph {
     cursor: crosshair;
 }
 
-/* Load / inertia helper */
-details#helper {
-    margin: 2px 0 8px 5px;
-    padding: 4px 10px;
-    border-left: 4px solid var(--dark);
-    background-color: rgba(255, 255, 255, 0.35);
-    border-radius: 4px;
-}
-
-details#helper small.hint {
-    margin: 4px 0;
-    line-height: 1.35;
-}
-
-div.helper-result {
-    gap: 10px;
+details#h-adv {
     margin: 4px 0;
 }
 
-button#helper-use {
-    cursor: pointer;
+div#pos-vel label {
+    white-space: nowrap;
 }
 
-details#helper div.field > label:first-child {
-    flex-basis: 14.5em;
+/* the shared 20em minimum is wider than this card needs */
+select#motor {
+    min-width: 0;
 }

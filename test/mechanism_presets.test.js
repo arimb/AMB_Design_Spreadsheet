@@ -44,32 +44,40 @@ runTest("custom keeps old startup defaults", () => {
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${a} != ${b}`);
 
-runTest("arm helper: gravity torque and inertia about the pivot, referred to the radius", () => {
-    // 5 kg uniform bar, CoM 0.4 m; 2 kg at 0.8 m; no counterbalance; radius 0.5 m
-    const out = presets.arm.helper.compute({ massA: 5, com: 0.4, armShape: 4 / 3, massB: 2, distB: 0.8, assistPct: 0, r: 0.5 });
-    near(out.load, 9.81 * (5 * 0.4 + 2 * 0.8) / 0.5);
-    near(out.mass, (4 / 3 * 5 * 0.16 + 2 * 0.64) / 0.25);
-    const half = presets.arm.helper.compute({ massA: 5, com: 0.4, armShape: 1, massB: 0, distB: 0, assistPct: 50, r: 0.4 });
-    near(half.load, 9.81 * 5 / 2);
-    near(half.mass, 5);
+runTest("arm helper: uniform rod plus end weight, referred to the arm's end", () => {
+    const out = presets.arm.helper.compute({ massA: 4, len: 0.6, massB: 2, assist: 5 });
+    near(out.radius, 0.6);
+    near(out.load, 9.81 * (2 + 2) - 5);        // torque g(4·0.3 + 2·0.6) − 5·0.6, over 0.6
+    near(out.mass, 4 / 3 + 2);                 // (4·0.36/3 + 2·0.36) / 0.36
 });
 
-runTest("elevator and winch helpers: weight minus spring help", () => {
-    const e = presets.elevator.helper.compute({ massA: 6, massB: 1, assist: 20, r: 0.02 });
-    near(e.load, 9.81 * 7 - 20);
-    near(e.mass, 7);
-    const w = presets.winch.helper.compute({ massA: 60, assist: 0, r: 0.01 });
-    near(w.load, 9.81 * 60);
-    near(w.mass, 60);
+runTest("elevator helper: single, continuous and cascade rigging", () => {
+    const one = presets.elevator.helper.compute({ r: 0.02, stages: 1, rig: 1, massB: 3, massA: 5, assist: 10 });
+    assert.deepEqual([one.radius, one.mass], [0.02, 5]);
+    near(one.load, 9.81 * 5 - 10);
+    const cont = presets.elevator.helper.compute({ r: 0.02, stages: 3, rig: 0, massB: 3, massA: 5, assist: 0 });
+    near(cont.radius, 0.02); near(cont.mass, 11); near(cont.load, 9.81 * 11);
+    // cascade, 2 stages: carriage moves 2x the rope; stage 1 moves at half the carriage speed
+    const cas = presets.elevator.helper.compute({ r: 0.02, stages: 2, rig: 1, massB: 4, massA: 5, assist: 0 });
+    near(cas.radius, 0.04); near(cas.mass, 5 + 4 / 4); near(cas.load, 9.81 * (5 + 4 / 2));
+    // rope torque must equal the real lifting torque: (5·2 + 4·1)·g·r
+    near(cas.load * cas.radius, 9.81 * (5 * 2 + 4) * 0.02);
+    assert.equal(presets.elevator.helper.fields.rig[3]({ stages: 1 }), false);
+    assert.equal(presets.elevator.helper.fields.rig[3]({ stages: 2 }), true);
 });
 
-runTest("flywheel and roller helpers: shape factor gives effective mass", () => {
-    const f = presets.flywheel.helper.compute({ massA: 2, wheelShape: 0.5, r: 0.05 });
-    near(f.mass, 1);
-    assert.equal(f.load, undefined);
-    const ro = presets.roller.helper.compute({ massA: 0.4, wheelShape: 1, squeeze: 30, mu: 0.8, r: 0.03 });
-    near(ro.mass, 0.4);
-    near(ro.load, 24);
+runTest("flywheel helper: solid disc plus geared inertia wheel", () => {
+    const f = presets.flywheel.helper.compute({ r: 0.05, massA: 2, iMoi: 0, iRatio: 1 });
+    near(f.mass, 1); assert.equal(f.load, 0);
+    const w = presets.flywheel.helper.compute({ r: 0.05, massA: 2, iMoi: 0.001, iRatio: 2 });
+    near(w.mass, (0.0025 + 0.004) / 0.0025);
+});
+
+runTest("winch and roller helpers", () => {
+    const w = presets.winch.helper.compute({ r: 0.01, massA: 60, assist: 0 });
+    near(w.load, 9.81 * 60); near(w.mass, 60); near(w.radius, 0.01);
+    const ro = presets.roller.helper.compute({ r: 0.03, massA: 0.4, wheelShape: 1, squeeze: 30, mu: 0.8 });
+    near(ro.mass, 0.4); near(ro.load, 24);
 });
 
 runTest("custom has no helper; others list their fields", () => {

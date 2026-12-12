@@ -9,7 +9,7 @@ const MechanismPresets = (() => {
             massLabel: "Arm weight", massHint: "Arm + what it carries. Spread-out weight counts for more; use the helper below",
             loadLabel: "Weight to lift", loadHint: "Arm + game piece weight, minus any counterbalance (springs, gas shocks)",
             target: { type: "pos", unitKind: "rot", value: 90, unit: DEG },
-            defaults: { radius: 18, radiusUnit: INCH, mass: 12, massUnit: LB_MASS, load: 10, loadUnit: LBS }
+            defaults: { radius: 18, radiusUnit: INCH, mass: 12, massUnit: LB_MASS, load: 10, loadUnit: LBS, eff: 80 }
         },
         elevator: {
             name: "Elevator", icon: "⬆️",
@@ -18,7 +18,7 @@ const MechanismPresets = (() => {
             massLabel: "Carriage weight", massHint: "Everything that moves up and down",
             loadLabel: "Weight to lift", loadHint: "Carriage + game piece weight, minus any constant-force springs",
             target: { type: "pos", unitKind: "lin", value: 48, unit: INCH },
-            defaults: { radius: 1, radiusUnit: INCH, mass: 15, massUnit: LB_MASS, load: 15, loadUnit: LBS }
+            defaults: { radius: 1, radiusUnit: INCH, mass: 15, massUnit: LB_MASS, load: 15, loadUnit: LBS, eff: 80 }
         },
         flywheel: {
             name: "Flywheel / Shooter", icon: "🌀",
@@ -27,7 +27,7 @@ const MechanismPresets = (() => {
             massLabel: "Flywheel weight", massHint: "Counted as if all at the rim. A solid wheel counts as half its weight; use the helper below",
             loadLabel: "Friction drag", loadHint: "Leave at 0, or a small value for friction",
             target: { type: "vel", unitKind: "rot", value: 4000, unit: RPM },
-            defaults: { radius: 2, radiusUnit: INCH, mass: 3, massUnit: LB_MASS, load: 0, loadUnit: LBS }
+            defaults: { radius: 2, radiusUnit: INCH, mass: 3, massUnit: LB_MASS, load: 0, loadUnit: LBS, eff: 90 }
         },
         winch: {
             name: "Winch / Climber", icon: "🔗",
@@ -36,7 +36,7 @@ const MechanismPresets = (() => {
             massLabel: "Robot weight", massHint: "The full robot with bumpers and battery",
             loadLabel: "Weight to lift", loadHint: "Robot + bumpers + battery (154 lb max)",
             target: { type: "pos", unitKind: "lin", value: 24, unit: INCH },
-            defaults: { radius: 0.5, radiusUnit: INCH, mass: 154, massUnit: LB_MASS, load: 154, loadUnit: LBS, volt: 10 }
+            defaults: { radius: 0.5, radiusUnit: INCH, mass: 154, massUnit: LB_MASS, load: 154, loadUnit: LBS, volt: 10, eff: 80 }
         },
         roller: {
             name: "Intake / Roller", icon: "🔄",
@@ -45,7 +45,7 @@ const MechanismPresets = (() => {
             massLabel: "Roller weight", massHint: "Everything that spins, counted as if at the surface; use the helper below",
             loadLabel: "Drag on the roller", loadHint: "Force the game piece pushes back with (small)",
             target: { type: "vel", unitKind: "lin", value: 15, unit: FTS },
-            defaults: { radius: 1, radiusUnit: INCH, mass: 0.5, massUnit: LB_MASS, load: 1, loadUnit: LBS }
+            defaults: { radius: 1, radiusUnit: INCH, mass: 0.5, massUnit: LB_MASS, load: 1, loadUnit: LBS, eff: 90 }
         },
         custom: {
             name: "Custom", icon: "⚙️",
@@ -58,44 +58,62 @@ const MechanismPresets = (() => {
         }
     };
 
-    // "Help me work it out" calculators. The simulation treats the mechanism as a mass sitting at the radius
-    // with a force pushing back at the radius, so every helper turns its inputs into
-    //   load = torque about the axis / radius   and   mass = moment of inertia / radius².
-    // fields: key -> [label, default, default unit]; the page input id is "h-" + key. compute() gets SI values.
-    const G = 9.81;
+    // Mechanism-specific inputs. The simulation treats every mechanism as a mass sitting at a radius with a
+    // force pushing back at that radius, so each helper turns real measurements into
+    //   radius,   load = torque about the axis / radius,   mass = moment of inertia / radius².
+    // fields: key -> [label, default, default unit, visible(v)?]; page input id is "h-" + key.
+    // compute() and visible() get SI values (m, kg, N, kg·m²).
+    const G = 9.81, LB_IN2 = 0.0002926;  // lb·in² in kg·m², matching the page option
     presets.arm.helper = {
-        how: "Gravity torque = g × (arm weight × its center-of-mass distance + end weight × its distance), worst case when the arm is level. " +
-            "Inertia = (shape factor × arm weight × CoM distance²) + end weight × its distance². Both are then divided by the arm length above (once for force, squared for mass).",
+        how: "Treated as a uniform rod with a weight on the end. Gravity torque (worst case, arm level) = g × (arm weight × length/2 + end weight × length) − counterbalance (upward force at the end) × length. " +
+            "Inertia = arm weight × length²/3 + end weight × length². Both are referred to the end of the arm.",
         fields: {
-            massA: ["Arm weight", 5, LB_MASS], com: ["Pivot → arm's balance point", 12, INCH], armShape: ["Arm shape", 1.333],
-            massB: ["End weight (claw + piece)", 5, LB_MASS], distB: ["Pivot → end weight", 24, INCH], assistPct: ["Counterbalance (%)", 0]
+            massA: ["Arm weight", 4, LB_MASS], len: ["Arm length (pivot to end)", 24, INCH],
+            massB: ["End weight (claw + piece)", 5, LB_MASS], assist: ["Counterbalance at the end", 0, LBS]
         },
-        compute: v => ({
-            load: G * (v.massA * v.com + v.massB * v.distB) * (1 - v.assistPct / 100) / v.r,
-            mass: (v.armShape * v.massA * v.com ** 2 + v.massB * v.distB ** 2) / v.r ** 2
-        })
+        compute: v => ({ radius: v.len, load: G * (v.massA / 2 + v.massB) - v.assist, mass: v.massA / 3 + v.massB })
     };
+    const cascade = v => Math.round(v.stages) > 1 && +v.rig === 1;
     presets.elevator.helper = {
-        how: "Lifting straight up: load = (everything that moves + game piece) × g − spring help. Mass = everything that moves. " +
-            "For cascade rigging, the carriage moves faster than the first stage: use the first stage's travel, and multiply the carriage weight by the speed-up for the load (and by its square for the mass).",
-        fields: { massA: ["Moving weight", 12, LB_MASS], massB: ["Game piece weight", 3, LB_MASS], assist: ["Spring help", 0, LBS] },
-        compute: v => ({ load: G * (v.massA + v.massB) - v.assist, mass: v.massA + v.massB })
+        how: "Single stage or continuous rigging: the carriage moves with the rope, and at worst the motor lifts every moving stage at once. " +
+            "Cascade: stage i of n moves i/n as fast as the carriage, so the rope pulls harder but the carriage moves n× faster than the rope. " +
+            "Counterbalance (constant-force springs) is subtracted from the weight.",
+        fields: {
+            r: ["Pulley / sprocket radius", 1, INCH], stages: ["Stages (counting the carriage)", 2],
+            rig: ["Rigging", 1, undefined, v => Math.round(v.stages) > 1], massB: ["Weight of each extra stage", 4, LB_MASS, v => Math.round(v.stages) > 1],
+            massA: ["Carriage weight (+ game piece)", 10, LB_MASS], assist: ["Counterbalance force", 0, LBS]
+        },
+        compute: v => {
+            const n = Math.max(1, Math.round(v.stages));
+            if (!cascade(v))
+                return { radius: v.r, mass: v.massA + (n - 1) * v.massB, load: G * (v.massA + (n - 1) * v.massB) - v.assist };
+            // everything referred to the carriage, which moves n× the rope
+            let m = v.massA, w = v.massA;
+            for (let i = 1; i < n; i++) { m += v.massB * (i / n) ** 2; w += v.massB * i / n; }
+            return { radius: n * v.r, mass: m, load: G * w - v.assist };
+        }
     };
     presets.flywheel.helper = {
-        how: "Inertia = shape factor × weight × radius² (½ for a solid disc, 1 for a thin ring). Dividing by radius² leaves effective mass = shape factor × weight. Friction is the load; keep it near 0.",
-        fields: { massA: ["Spinning weight", 4, LB_MASS], wheelShape: ["Shape", 0.75] },
-        compute: v => ({ mass: v.wheelShape * v.massA })
+        how: "Treated as a solid disc (weight spread evenly out to the rim): inertia = ½ × weight × radius². " +
+            "An inertia wheel geared to the flywheel adds its inertia × (its turns per flywheel turn)².",
+        fields: {
+            r: ["Flywheel radius", 2, INCH], massA: ["Flywheel weight", 3, LB_MASS],
+            iMoi: ["Inertia wheel MoI", 0, LB_IN2], iRatio: ["Inertia wheel speed ÷ flywheel", 1]
+        },
+        compute: v => ({ radius: v.r, load: 0, mass: (v.massA * v.r ** 2 / 2 + v.iMoi * v.iRatio ** 2) / v.r ** 2 })
     };
     presets.winch.helper = {
-        how: "The winch lifts the whole robot straight up: load = robot weight × g − any spring or gas-shock help. Mass = robot weight.",
-        fields: { massA: ["Robot weight", 154, LB_MASS], assist: ["Spring help", 0, LBS] },
-        compute: v => ({ load: G * v.massA - v.assist, mass: v.massA })
+        how: "Lifts the whole robot straight up: load = robot weight × g − any spring or gas-shock help. Mass = robot weight.",
+        fields: { r: ["Spool radius", 0.5, INCH], massA: ["Robot weight", 154, LB_MASS], assist: ["Spring / gas shock help", 0, LBS] },
+        compute: v => ({ radius: v.r, load: G * v.massA - v.assist, mass: v.massA })
     };
     presets.roller.helper = {
-        how: "Drag ≈ grip × squeeze: the roller has to slide or pull the game piece against the force it's squeezed with (grip about 1 for compliant wheels, 0.5 for hard rollers). " +
-            "Effective mass = shape factor × roller weight (1 for a thin tube, ½ for a solid roller).",
-        fields: { massA: ["Spinning weight", 0.5, LB_MASS], wheelShape: ["Shape", 1], squeeze: ["Squeeze on piece", 1.25, LBS], mu: ["Grip (friction μ)", 0.8] },
-        compute: v => ({ load: v.mu * v.squeeze, mass: v.wheelShape * v.massA })
+        how: "Drag ≈ grip × squeeze: the roller has to drag the game piece against the force it's squeezed with (grip about 1 for compliant wheels, 0.5 for hard rollers).",
+        fields: {
+            r: ["Roller radius", 1, INCH], massA: ["Roller weight", 0.5, LB_MASS], wheelShape: ["Shape", 1],
+            squeeze: ["Squeeze on the game piece", 1.25, LBS], mu: ["Grip (friction μ)", 0.8]
+        },
+        compute: v => ({ radius: v.r, load: v.mu * v.squeeze, mass: v.wheelShape * v.massA })
     };
     return presets;
 })();

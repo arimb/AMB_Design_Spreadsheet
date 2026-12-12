@@ -55,3 +55,12 @@ runTest("autoMaxTime is within bounds", () => {
 runTest("autoMaxTime caps when nothing can reach", () => {
     assert.equal(autoMaxTime({ ...arm, load: 1e7 }, 1, 1000), 30);
 });
+
+runTest("ratioForSpeed hits the target speed, null when unreachable", () => {
+    const { ratioForSpeed } = require("../js/mechanism_advice.js");
+    assert.ok(Math.abs(ratioForSpeed(600, 5, 0, 400, 0.8) - 1.2) < 1e-9);   // free speed only
+    const n = ratioForSpeed(600, 5, 1, 50, 1);
+    assert.ok(Math.abs(600 / n * (1 - 1 / (5 * n)) - 50) < 1e-9);
+    assert.ok(n > 2 * 1 / 5);
+    assert.equal(ratioForSpeed(600, 0.01, 10, 400, 1), null);
+});

@@ -55,24 +55,23 @@
 
             <div class="page-element step" id="step-motor">
                 <h2><span class="step-num">2</span> What's driving it?</h2>
-                <div class="field">
-                    <label for="motor">Motor</label>
-                    <select id="motor">
-                        <option>Custom</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="mot_num">Number of motors</label>
-                    <input id="mot_num" class="motor-update" type="number" min="1" step="1" value="1">
-                </div>
-                <div class="field">
-                    <label for="maxI">Current limit per motor</label>
-                    <input id="maxI" type="number" step="any" min="0" value="40">
-                    <span>&nbsp;A</span>
-                </div>
-                <small class="hint">The most current your motor controller lets each motor draw. 40 A is a safe starting point.</small>
-                <details id="advanced">
-                    <summary>Advanced</summary>
+                <div class="form">
+                    <div class="field">
+                        <label for="motor">Motor</label>
+                        <select id="motor">
+                            <option>Custom</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="mot_num">Number of motors</label>
+                        <input id="mot_num" class="motor-update" type="number" min="1" step="1" value="1">
+                    </div>
+                    <div class="field">
+                        <label for="maxI">Current limit per motor</label>
+                        <input id="maxI" type="number" step="any" min="0" value="40">
+                        <span>&nbsp;A</span>
+                    </div>
+                    <small class="hint">The most current your motor controller lets each motor draw. 40 A is a safe starting point.</small>
                     <div class="field">
                         <label for="volt">Battery voltage</label>
                         <input id="volt" class="motor-update" type="number" step="any" min="0" value="12">
@@ -84,130 +83,127 @@
                         <input id="gbx_eff" type="number" step="any" min="0" max="100" value="90">
                         <span>&nbsp;%</span>
                     </div>
-                    <small class="hint">How much power survives the gears, chains and belts. 90% is typical; use ~80% for long chains.</small>
-                    <div class="field">
-                        <label for="mot_wf">Free speed</label>
-                        <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                        <span>&nbsp;rpm</span>
-                    </div>
-                    <div class="field">
-                        <label for="mot_ts">Stall torque</label>
-                        <input id="mot_ts" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                        <select id="mot_ts-u" class="motor-update motor-prop">
-                            <option value="1">Nm</option>
-                            <option value="0.00706">oz-in</option>
-                            <option value="1.35582">ft-lbs</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="mot_if">Free current</label>
-                        <input id="mot_if" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                        <span>&nbsp;A</span>
-                    </div>
-                    <div class="field">
-                        <label for="mot_is">Stall current</label>
-                        <input id="mot_is" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                        <span>&nbsp;A</span>
-                    </div>
-                    <small class="hint">Motor specs are filled in for you. Pick "Custom" motor to type your own.</small>
-                </details>
+                    <small class="hint">How much power survives the gears, chains and belts. ~90% for a simple gearbox, ~80% for arms and elevators with long chains or ropes.</small>
+                    <details id="motor-specs">
+                        <summary>Motor specs</summary>
+                        <div class="field">
+                            <label for="mot_wf">Free speed</label>
+                            <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                            <span>&nbsp;rpm</span>
+                        </div>
+                        <div class="field">
+                            <label for="mot_ts">Stall torque</label>
+                            <input id="mot_ts" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                            <select id="mot_ts-u" class="motor-update motor-prop">
+                                <option value="1">Nm</option>
+                                <option value="0.00706">oz-in</option>
+                                <option value="1.35582">ft-lbs</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="mot_if">Free current</label>
+                            <input id="mot_if" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                            <span>&nbsp;A</span>
+                        </div>
+                        <div class="field">
+                            <label for="mot_is">Stall current</label>
+                            <input id="mot_is" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                            <span>&nbsp;A</span>
+                        </div>
+                        <small class="hint">Filled in for you. Pick "Custom" motor to type your own.</small>
+                    </details>
+                </div>
             </div>
 
             <div class="page-element step" id="step-load">
                 <h2><span class="step-num">3</span> Tell us about it</h2>
-                <div class="field">
-                    <label for="radius" id="radius-label">Radius</label>
-                    <input id="radius" type="number" step="any" min="0" value="24">
-                    <select id="radius-u">
-                        <option value="0.0254" class="imperial">inch</option>
-                        <option value="0.001" class="metric">mm</option>
-                        <option value="0.3048">foot</option>
-                        <option value="1">meter</option>
-                    </select>
-                </div>
-                <small class="hint" id="radius-hint"></small>
-                <div class="field">
-                    <label for="mass" id="mass-label">Mass</label>
-                    <input id="mass" type="number" step="any" min="0" value="10">
-                    <select id="mass-u">
-                        <option value="0.4535" class="imperial">lbs</option>
-                        <option value="1" class="metric">kg</option>
-                    </select>
-                </div>
-                <small class="hint" id="mass-hint"></small>
-                <div class="field">
-                    <label for="load" id="load-label">Load Force</label>
-                    <input id="load" type="number" step="any" min="0" value="50">
-                    <select id="load-u">
-                        <option value="4.448" class="imperial">lbs</option>
-                        <option value="9.81">kg</option>
-                        <option value="1" class="metric">N</option>
-                    </select>
-                </div>
-                <small class="hint" id="load-hint"></small>
-                <details id="helper">
-                    <summary>Help me work out the weight and load</summary>
+                <div class="form">
+                    <div id="helper">
+                    <div class="field h-field"><label for="h-r"></label><input id="h-r" type="number" step="any" min="0"><select id="h-r-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
+                    <div class="field h-field"><label for="h-len"></label><input id="h-len" type="number" step="any" min="0"><select id="h-len-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
                     <div class="field h-field"><label for="h-massA"></label><input id="h-massA" type="number" step="any" min="0"><select id="h-massA-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select></div>
-                    <div class="field h-field"><label for="h-com"></label><input id="h-com" type="number" step="any" min="0"><select id="h-com-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
-                    <div class="field h-field"><label for="h-armShape"></label><select id="h-armShape"><option value="1.333">spread along its length (tube, plate)</option><option value="1">bunched at its center of mass</option></select></div>
-                    <div class="field h-field"><label for="h-wheelShape"></label><select id="h-wheelShape"><option value="0.5">solid disc / roller (½)</option><option value="0.75">heavy rim with hub (¾)</option><option value="1">thin ring / tube (1)</option></select></div>
+                    <div class="field h-field"><label for="h-stages"></label><input id="h-stages" type="number" step="1" min="1"></div>
+                    <div class="field h-field"><label for="h-rig"></label><select id="h-rig"><option value="0">continuous</option><option value="1">cascade</option></select></div>
                     <div class="field h-field"><label for="h-massB"></label><input id="h-massB" type="number" step="any" min="0"><select id="h-massB-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select></div>
-                    <div class="field h-field"><label for="h-distB"></label><input id="h-distB" type="number" step="any" min="0"><select id="h-distB-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
+                    <div class="field h-field"><label for="h-wheelShape"></label><select id="h-wheelShape"><option value="1">thin tube</option><option value="0.5">solid roller</option></select></div>
                     <div class="field h-field"><label for="h-squeeze"></label><input id="h-squeeze" type="number" step="any" min="0"><select id="h-squeeze-u"><option value="4.448" class="imperial">lbs</option><option value="1" class="metric">N</option></select></div>
                     <div class="field h-field"><label for="h-mu"></label><input id="h-mu" type="number" step="any" min="0"></div>
                     <div class="field h-field"><label for="h-assist"></label><input id="h-assist" type="number" step="any" min="0"><select id="h-assist-u"><option value="4.448" class="imperial">lbs</option><option value="1" class="metric">N</option></select></div>
-                    <div class="field h-field"><label for="h-assistPct"></label><input id="h-assistPct" type="number" step="any" min="0" max="100"></div>
+                    <details id="h-adv">
+                        <summary>Advanced: inertia wheel</summary>
+                    <div class="field h-field"><label for="h-iMoi"></label><input id="h-iMoi" type="number" step="any" min="0"><select id="h-iMoi-u"><option value="0.0002926" class="imperial">lb·in²</option><option value="1" class="metric">kg·m²</option></select></div>
+                    <div class="field h-field"><label for="h-iRatio"></label><input id="h-iRatio" type="number" step="any" min="0"></div>
+                    </details>
                     <small class="hint" id="helper-how"></small>
-                    <div class="field helper-result"><span id="helper-out"></span><button id="helper-use" type="button">use these</button></div>
-                </details>
-
-                <div class="field" id="pos-vel">
-                    <span>Goal:&nbsp;</span>
-                    <label><input type="radio" id="by_pos" name="pos-vel" checked> move a distance</label>
-                    <label><input type="radio" id="by_vel" name="pos-vel"> reach a speed</label>
+                    </div>
+                    <div id="direct">
+                    <div class="field">
+                        <label for="radius" id="radius-label">Radius</label>
+                        <input id="radius" type="number" step="any" min="0" value="24">
+                        <select id="radius-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="0.3048">foot</option><option value="1">meter</option></select>
+                    </div>
+                    <small class="hint" id="radius-hint"></small>
+                    <div class="field">
+                        <label for="mass" id="mass-label">Mass</label>
+                        <input id="mass" type="number" step="any" min="0" value="10">
+                        <select id="mass-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select>
+                    </div>
+                    <small class="hint" id="mass-hint"></small>
+                    <div class="field">
+                        <label for="load" id="load-label">Load Force</label>
+                        <input id="load" type="number" step="any" min="0" value="50">
+                        <select id="load-u"><option value="4.448" class="imperial">lbs</option><option value="9.81">kg</option><option value="1" class="metric">N</option></select>
+                    </div>
+                    <small class="hint" id="load-hint"></small>
+                    </div>
+                    <div class="field" id="pos-vel">
+                        <span>Goal:&nbsp;</span>
+                        <label><input type="radio" id="by_pos" name="pos-vel" checked> move a distance</label>
+                        <label><input type="radio" id="by_vel" name="pos-vel"> reach a speed</label>
+                    </div>
+                    <div class="field pos">
+                        <label for="stop-pos-rot">Distance</label>
+                        <input id="stop-pos-rot" type="number" step="any" min="0" value="90">
+                        <select id="stop-pos-rot-u">
+                            <option value="0.01745">degrees</option>
+                            <option value="6.2832">rotations</option>
+                            <option value="1">radians</option>
+                        </select>
+                        <span>&nbsp;or&nbsp;</span>
+                        <input id="stop-pos-lin" type="number" step="any" min="0" value="3.141">
+                        <select id="stop-pos-lin-u">
+                            <option value="0.3048" class="imperial">feet</option>
+                            <option value="1" class="metric">meter</option>
+                            <option value="0.0254">inch</option>
+                            <option value="0.001">mm</option>
+                        </select>
+                    </div>
+                    <div class="field pos">
+                        <label for="stop-type">At the end it should</label>
+                        <select id="stop-type">
+                            <option value="At Speed">still be moving fast</option>
+                            <option value="Stopped">come to a stop</option>
+                        </select>
+                    </div>
+                    <div class="field vel">
+                        <label for="stop-vel-rot">Speed</label>
+                        <input id="stop-vel-rot" type="number" step="any" min="0" value="5000">
+                        <select id="stop-vel-rot-u">
+                            <option value="0.10472">rpm</option>
+                            <option value="6.2832">rev/s</option>
+                            <option value="1">rad/s</option>
+                        </select>
+                        <span>&nbsp;or&nbsp;</span>
+                        <input id="stop-vel-lin" type="number" step="any" min="0" value="1047.41">
+                        <select id="stop-vel-lin-u">
+                            <option value="0.3048" class="imperial">ft/s</option>
+                            <option value="1" class="metric">m/s</option>
+                            <option value="0.0254">in/s</option>
+                            <option value="0.001">mm/s</option>
+                        </select>
+                    </div>
+                    <small class="hint" id="goal-hint">Rotation and straight-line distance are linked through the radius. Fill in whichever you know.</small>
                 </div>
-                <div class="field pos">
-                    <label for="stop-pos-rot">Distance</label>
-                    <input id="stop-pos-rot" type="number" step="any" min="0" value="90">
-                    <select id="stop-pos-rot-u">
-                        <option value="0.01745">degrees</option>
-                        <option value="6.2832">rotations</option>
-                        <option value="1">radians</option>
-                    </select>
-                    <span>&nbsp;or&nbsp;</span>
-                    <input id="stop-pos-lin" type="number" step="any" min="0" value="3.141">
-                    <select id="stop-pos-lin-u">
-                        <option value="0.3048" class="imperial">feet</option>
-                        <option value="1" class="metric">meter</option>
-                        <option value="0.0254">inch</option>
-                        <option value="0.001">mm</option>
-                    </select>
-                </div>
-                <div class="field pos">
-                    <label for="stop-type">At the end it should</label>
-                    <select id="stop-type">
-                        <option value="At Speed">still be moving fast</option>
-                        <option value="Stopped">come to a stop</option>
-                    </select>
-                </div>
-                <div class="field vel">
-                    <label for="stop-vel-rot">Speed</label>
-                    <input id="stop-vel-rot" type="number" step="any" min="0" value="5000">
-                    <select id="stop-vel-rot-u">
-                        <option value="0.10472">rpm</option>
-                        <option value="6.2832">rev/s</option>
-                        <option value="1">rad/s</option>
-                    </select>
-                    <span>&nbsp;or&nbsp;</span>
-                    <input id="stop-vel-lin" type="number" step="any" min="0" value="1047.41">
-                    <select id="stop-vel-lin-u">
-                        <option value="0.3048" class="imperial">ft/s</option>
-                        <option value="1" class="metric">m/s</option>
-                        <option value="0.0254">in/s</option>
-                        <option value="0.001">mm/s</option>
-                    </select>
-                </div>
-                <small class="hint">Rotation and straight-line distance are linked through the radius. Fill in whichever you know.</small>
             </div>
 
             <div class="break"></div>
@@ -238,6 +234,24 @@
                 </details>
             </div>
 
+            <div class="page-element" id="ff">
+                <h3>Feedforward estimates</h3>
+                <small class="hint">Starting values for your motor controller's feedforward (voltage = kS + kG + kV × speed + kA × acceleration), for the gear ratio above. Real mechanisms have friction, so expect to fine-tune.</small>
+                <div class="form">
+                    <div class="field">
+                        <label for="ff-u">Units</label>
+                        <select id="ff-u">
+                            <option value="6.2832" data-kind="rot" data-name="rot">rotations</option>
+                            <option value="1" data-kind="rot" data-name="rad">radians</option>
+                            <option value="1" data-kind="lin" data-name="m">meters</option>
+                            <option value="0.0254" data-kind="lin" data-name="in">inches</option>
+                        </select>
+                    </div>
+                    <table id="ff-table"></table>
+                </div>
+                <small class="hint">kP, kI and kD can't be worked out from the physics alone: they depend on how quickly and smoothly you want it to respond. Start small and tune.</small>
+            </div>
+
             <div class="page-element graph-el">
                 <h3>How long it takes at each ratio</h3>
                 <canvas id="ratio-graph"></canvas>
@@ -253,6 +267,7 @@
             <details class="page-element" id="details">
                 <summary><h3>Show me the details</h3></summary>
                 <small class="hint">The numbers below are for the gear ratio above.</small>
+                <div class="form">
                 <div class="field">
                     <label for="rot_f" data-tipso="Output speed with nothing pushing back">Free speed</label>
                     <input id="rot_f" type="number" readonly>
@@ -294,10 +309,11 @@
                 </div>
                 <div class="field">
                     <label for="min-ratio">Graph ratios from</label>
-                    <input id="min-ratio" type="number" value="1">
+                    <input id="min-ratio" type="number" placeholder="auto">
                     <span>&nbsp;:1 to&nbsp;</span>
-                    <input id="max-ratio" type="number" value="1000">
+                    <input id="max-ratio" type="number" placeholder="auto">
                     <span>&nbsp;:1</span>
+                </div>
                 </div>
             </details>
         </main>
