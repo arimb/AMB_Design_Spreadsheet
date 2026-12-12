@@ -1,6 +1,15 @@
 let wf, Ts, If, Is, radius, load, motors;
 
 $(function(){
+    let ready = false;
+
+    function refreshIfReady() {
+        if (!ready) {
+            return;
+        }
+        graph_lims();
+        update_vals();
+    }
 
     // Copy to startup calculator
     $("button.copy").on("click", function(){
@@ -38,50 +47,48 @@ $(function(){
 
     // Update motor properties
     $(".motor-prop, input#mot_num, input#volt, input#gbx_eff").on("change", () => {
-        wf = $("input#mot_wf").val() * (Math.PI/30) * ($("input#volt").val()/12);
-        Ts = $("input#mot_ts").val() * $("select#mot_ts-u").val() * ($("input#volt").val()/12) * ($("input#gbx_eff").val()/100) * parseInt($("input#mot_num").val());
-        If = $("input#mot_if").val() * ($("input#volt").val()/12) * parseInt($("input#mot_num").val());
-        Is = $("input#mot_is").val() * ($("input#volt").val()/12) * parseInt($("input#mot_num").val());
-        
-        graph_lims();
-        update_vals();
+        wf = toNumber($("input#mot_wf").val()) * (Math.PI/30) * (toNumber($("input#volt").val())/12);
+        Ts = toNumber($("input#mot_ts").val()) * toNumber($("select#mot_ts-u").val()) * (toNumber($("input#volt").val())/12) * (toNumber($("input#gbx_eff").val())/100) * toNumber($("input#mot_num").val());
+        If = toNumber($("input#mot_if").val()) * (toNumber($("input#volt").val())/12) * toNumber($("input#mot_num").val());
+        Is = toNumber($("input#mot_is").val()) * (toNumber($("input#volt").val())/12) * toNumber($("input#mot_num").val());
+
+        refreshIfReady();
     });
 
     // Load motor properties
-    const request = new XMLHttpRequest();
-    request.onload = function() {
-        motors = JSON.parse(this.responseText);
+    loadJson("ref/motors.json").then(data => {
+        motors = data;
         const motor_names = Object.keys(motors);
         for (let i = motor_names.length-1; i >= 0; i--) {
             $("select#motor").prepend("<option>" + motor_names[i] + "</option>");
         }
         $("select#motor").val(motor_names[0]).trigger("change");
-    };
-    request.open("GET", "ref/motors.json", false);
-    request.send();
+        ready = true;
+        refreshIfReady();
+    }).catch(error => {
+        console.error(error);
+    });
 
     // Update radius
     $("input#radius, select#radius-u").on("change", () => {
-        radius = $("input#radius").val() * $("select#radius-u").val();
-        graph_lims();
-        update_vals();
+        radius = toNumber($("input#radius").val()) * toNumber($("select#radius-u").val());
+        refreshIfReady();
     });
     $("input#radius").trigger("change");
 
     // Update load
     $("input#load, select#load-u").on("change", () => {
-        load = $("input#load").val() * $("select#load-u").val();
-        graph_lims();
-        update_vals();
+        load = toNumber($("input#load").val()) * toNumber($("select#load-u").val());
+        refreshIfReady();
     });
     $("input#load").trigger("change");
 
     // Ratio tester
     $("div#ratio-tester input").on("change", () => {
         let ratio = 1;
-        $("input.gearB").each((i,el) => { ratio *= $(el).val() === "" ? 1 : parseFloat($(el).val()); });
-        $("input.gearA").each((i,el) => { ratio /= $(el).val() === "" ? 1 : parseFloat($(el).val()); });
-        $("input#total-ratio").val(+(ratio.toFixed(2)));
+        $("input.gearB").each((i,el) => { ratio *= toNumber($(el).val(), 1); });
+        $("input.gearA").each((i,el) => { ratio /= toNumber($(el).val(), 1); });
+        $("input#total-ratio").val(formatValue(ratio, 2));
     });
     $("input#total-ratio").on("click", () => {
         if ($("input#total-ratio").val() !== "")
@@ -90,17 +97,21 @@ $(function(){
 
     // Calculate outputs from ratio
     function calculate_vals(ratio){
-        let tmp = [
-            wf / ratio / $("select#rot_f-u").val(),     // rot_speed
-            wf/ratio * radius / $("select#lin_f-u").val(),      // lin_speed
-            Ts * ratio  / radius / $("select#st_load-u").val(),      // stall_load
-            wf/ratio * (1 - (load*radius)/(Ts*ratio)) / $("select#rot_l-u").val(),      // rot_loaded_speed
-            wf/ratio * (1 - (load*radius)/(Ts*ratio)) * radius / $("select#lin_l-u").val(),      // lin_loaded_speed
-            ((Is-If)/Ts * radius*load / ratio + If) / parseInt($("input#mot_num").val()),    // current
-            radius*load / ratio / Ts * $("input#volt").val()     // stall_voltage
-        ];
-        tmp.push(tmp[4]*$("select#lin_l-u").val() * load / (tmp[5]*parseInt($("input#mot_num").val()) * $("input#volt").val()));     // efficiency
-        return tmp;
+        return MechanismMath.calculateMechanismValues({
+            wf,
+            Ts,
+            If,
+            Is,
+            radius,
+            load,
+            motorCount: toNumber($("input#mot_num").val()),
+            voltage: toNumber($("input#volt").val()),
+            rotFUnit: toNumber($("select#rot_f-u").val()),
+            linFUnit: toNumber($("select#lin_f-u").val()),
+            stLoadUnit: toNumber($("select#st_load-u").val()),
+            rotLUnit: toNumber($("select#rot_l-u").val()),
+            linLUnit: toNumber($("select#lin_l-u").val())
+        }, ratio);
     }
 
     // Update ratio based on driving output
@@ -115,11 +126,11 @@ $(function(){
                 ratio = parseFloat($("input#rat").val());
                 break;
             case "rot_f-c":
-                let rot_speed_free = $("input#rot_f").val() * $("select#rot_f-u").val();
+                let rot_speed_free = toNumber($("input#rot_f").val()) * toNumber($("select#rot_f-u").val());
                 ratio = wf / rot_speed_free;
                 break;
             case "rot_l-c":
-                let rot_speed_loaded = $("input#rot_l").val() * $("select#rot_l-u").val();
+                let rot_speed_loaded = toNumber($("input#rot_l").val()) * toNumber($("select#rot_l-u").val());
                 if (rot_speed_loaded === 0) {
                     ratio = NaN;
                     break;
@@ -127,11 +138,11 @@ $(function(){
                 ratio = wf/(2*rot_speed_loaded) * (1 + Math.sqrt(1 - 4*(radius*load/Ts)*(rot_speed_loaded/wf)));
                 break;
             case "lin_f-c":
-                let lin_speed_free = $("input#lin_f").val() * $("select#lin_f-u").val();
+                let lin_speed_free = toNumber($("input#lin_f").val()) * toNumber($("select#lin_f-u").val());
                 ratio = wf / lin_speed_free * radius;
                 break;
             case "lin_l-c":
-                let lin_speed_loaded = $("input#lin_l").val() * $("select#lin_l-u").val();
+                let lin_speed_loaded = toNumber($("input#lin_l").val()) * toNumber($("select#lin_l-u").val());
                 if (lin_speed_loaded === 0) {
                     ratio = NaN;
                     break;
@@ -139,15 +150,15 @@ $(function(){
                 ratio = wf/(2*lin_speed_loaded/radius) * (1 + Math.sqrt(1 - 4*(radius*load/Ts)*(lin_speed_loaded/radius/wf)));
                 break;
             case "current-c":
-                let current = $("input#current").val();
-                ratio = radius*load / (Ts/(Is-If)) / (parseInt($("input#mot_num").val()) * current - If);
+                let current = toNumber($("input#current").val());
+                ratio = radius*load / (Ts/(Is-If)) / (toNumber($("input#mot_num").val()) * current - If);
                 break;
             case "st_load-c":
-                let stall_load = $("input#st_load").val() * $("select#st_load-u").val();
+                let stall_load = toNumber($("input#st_load").val()) * toNumber($("select#st_load-u").val());
                 ratio = radius*stall_load/Ts;
                 break;
             case "st_volt-c":
-                let stall_volt = $("input#st_volt").val();
+                let stall_volt = toNumber($("input#st_volt").val());
                 ratio = radius*load/(Ts * stall_volt / $("input#volt").val() );
                 break;
             case "max_power-c":
@@ -163,16 +174,16 @@ $(function(){
         
         if (!isNaN(ratio)) {
             let vals = calculate_vals(ratio);
-            $("input#rat").val( +(ratio.toFixed(2)) );
-            $("input#rot_f").val( +(vals[0].toFixed(2)) );
-            $("input#lin_f").val( +(vals[1].toFixed(2)) );
-            $("input#st_load").val( +(vals[2].toFixed(2)) );
-            $("input#rot_l").val( +(vals[3].toFixed(2)) );
-            $("input#lin_l").val( +(vals[4].toFixed(2)) );
-            $("input#current").val( +(vals[5].toFixed(2)) );
-            $("input#st_volt").val( +(vals[6].toFixed(2)) );
-            $("input#eff").val( +((vals[7]*100).toFixed(1)) );
-            draw_graph(+(ratio.toFixed(2)));
+            $("input#rat").val(formatValue(ratio, 2));
+            $("input#rot_f").val(formatValue(vals[0], 2));
+            $("input#lin_f").val(formatValue(vals[1], 2));
+            $("input#st_load").val(formatValue(vals[2], 2));
+            $("input#rot_l").val(formatValue(vals[3], 2));
+            $("input#lin_l").val(formatValue(vals[4], 2));
+            $("input#current").val(formatValue(vals[5], 2));
+            $("input#st_volt").val(formatValue(vals[6], 2));
+            $("input#eff").val(formatValue(vals[7]*100, 1));
+            draw_graph(formatValue(ratio, 2));
         } else {
             let id = $("input[type=radio][name=driving]:checked").attr("id").split("-")[0];
             $("input#" + id).css('background-color', "#bd2d2d");
@@ -211,18 +222,25 @@ $(function(){
         $(this).css("background-color", "var(--selected)");
         update_vals();
     });
-    $("button.max").on("hover", function(){
+    $("button.max").on("mouseenter", function(){
         if (!$(this).children("input").prop("checked"))
             $(this).css("background-color", "var(--dark)");
-    }, function(){
+    }).on("mouseleave", function(){
         if (!$(this).children("input").prop("checked"))
             $(this).css("background-color", "var(--med-light)");
     });
 
     // Update graph limits
     function graph_lims(){
-        $("input#gr-min").val(+((2*load*radius/Ts).toFixed(2)));
-        $("input#gr-max").val(+((radius*load/Ts*(1+Math.sqrt(Is/If))).toFixed(2)));
+        const limits = MechanismMath.calculateMechanismGraphLimits({
+            load,
+            radius,
+            Ts,
+            Is,
+            If
+        });
+        $("input#gr-min").val(formatValue(limits.min, 2));
+        $("input#gr-max").val(formatValue(limits.max, 2));
     }
 
     // Draw graph
