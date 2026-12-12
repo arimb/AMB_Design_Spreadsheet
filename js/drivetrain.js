@@ -370,7 +370,7 @@ function simulate(ratio) {
     const Imax = $("#ilim").val() ? $("#ilim").val() * $("#mot_num").val() : Infinity;
     const Isupply = $("#slim").val() ? $("#slim").val() * $("#mot_num").val() : Infinity;
     const Pmax = Isupply < Infinity ? Math.max(0, Isupply * (Vrest - Rtot * Isupply)) : Infinity;  // motor power the battery gives at the supply limit
-    const dVmax = ($("#vramp").val() ? $("#vramp").val() : 1200) * dt;
+    const dVrate = $("#vramp").val() ? $("#vramp").val() : 1200;  // V/s
 
     const m = $("#weight").val() * $("#weight-u").val();
     const r = $("#wheel_diam").val() / 2 * $("#wheel_diam-u").val();
@@ -390,9 +390,9 @@ function simulate(ratio) {
 
     // One time step of state s = { x, v, a, V, Vbus, I, Ibatt, slip }. While braking the motors are shorted (Brake),
     // disconnected (Coast, so only the motors' own friction slows the robot) or given full reverse voltage (Reverse).
-    function step(s, braking) {
+    function step(s, braking, h = dt) {
         const connected = !(braking && method === "Coast");
-        let I = connected ? (s.V + L / dt * s.I - s.v * ratio / r * ke) / (R + L / dt) : 0;
+        let I = connected ? (s.V + L / h * s.I - s.v * ratio / r * ke) / (R + L / h) : 0;
         I = Math.min(Math.abs(I), Imax) * Math.sign(I);
         // supply limit: lower the motor current until the motors' power I·(I·R + emf) is what the battery gives at the limit
         const emf = s.v * ratio / r * ke;
@@ -415,8 +415,8 @@ function simulate(ratio) {
         }
 
         s.a = T / r / m;
-        s.v += s.a * dt;
-        s.x += s.v * dt + 0.5 * s.a * dt ** 2;
+        s.v += s.a * h;
+        s.x += s.v * h + 0.5 * s.a * h ** 2;
         s.I = I;
         // The controller passes the motors only the voltage they use (less than the battery's while current-limited),
         // so the battery supplies the motors' power, not their current. Shorted or disconnected motors draw nothing.
@@ -428,7 +428,7 @@ function simulate(ratio) {
         s.Vbus = disc > 0 ? (Vrest + Math.sqrt(disc)) / 2 : Vrest / 2;
         s.Ibatt = P / s.Vbus;
         const Vnew = !braking ? s.Vbus : method === "Reverse" ? -s.Vbus : 0;
-        s.V = Math.abs(Vnew - s.V) > dVmax ? s.V + dVmax * Math.sign(Vnew - s.V) : Vnew;
+        s.V = Math.abs(Vnew - s.V) > dVrate * h ? s.V + dVrate * h * Math.sign(Vnew - s.V) : Vnew;
     }
 
     // Stopping distance from each speed, read off one stop simulated from free speed at the battery's resting voltage.
@@ -437,7 +437,9 @@ function simulate(ratio) {
     if (stopAtEnd) {
         const s = { x: 0, v: vmax * Math.max(1, Vrest / 12), V: Vrest, Vbus: Vrest, I: 0, slip: false };
         // coasting can take longer than the sim. time, so let this run up to a minute
-        for (let k = 0; k < Math.max(tmax, 60) / dt && !stopped(s); k++) { brakeV.push(s.v); brakeX.push(s.x); step(s, true); }
+        // coasting motors are disconnected, so nothing changes fast and 20 ms steps are plenty (about 10x fewer)
+        const h = method === "Coast" ? Math.max(dt, 0.02) : dt;
+        for (let k = 0; k < Math.max(tmax, 60) / h && !stopped(s); k++) { brakeV.push(s.v); brakeX.push(s.x); step(s, true, h); }
         brakeV.push(s.v); brakeX.push(s.x);
     }
     const stopDist = v => {  // brakeV falls as the stop goes on: find the first entry at or below v
