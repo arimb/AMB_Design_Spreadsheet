@@ -11,3 +11,9 @@ out/make/squirrel.windows/x64/*
 !out/make/squirrel.windows/x64/*.exe
 .netlify
 .idea
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

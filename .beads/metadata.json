@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "AMB_Design_Spreadsheet",
+  "project_id": "fadf909f-2d64-4728-ba7c-19f48fe666b5"
+}
