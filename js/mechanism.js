@@ -50,7 +50,7 @@ $(function(){
         $("#preset-blurb").text(P[key] ? p.blurb : "Pick the closest match. It fills in starting values you can change.");
         for (const f of ["radius", "mass", "load"]) {
             $(`#${f}-label`).text(p[f + "Label"]);
-            $(`#${f}-hint`).text(p[f + "Hint"]);
+            $(`#${f}-hint`).data("tipso", p[f + "Hint"]).css("visibility", p[f + "Hint"] ? "" : "hidden");
         }
         // Known mechanisms ask for real measurements; only Custom (and old links) ask for radius/mass/load directly
         $("#helper").toggle(!!h);
@@ -66,9 +66,10 @@ $(function(){
             for (const u of ["rot", "lin"])
                 $(`#stop-${k}-${u}, #stop-${k}-${u}-u`).toggle(u !== other);
         $(".field.pos > span, .field.vel > span, #goal-hint").toggle(!h);
+        $("#helper-how").toggle(!!h);
         if (!h) return fitLabels();
         $("#h-adv").toggle(key === "flywheel");
-        $("#helper-how").text(h.how);
+        $("#helper-how").data("tipso", h.how);
         applyHelper();
     }
 
@@ -82,15 +83,31 @@ $(function(){
         return v;
     }
 
-    // One label column per card, as wide as its longest visible label
+    // One label column per card, as wide as its longest label. Rows the user can switch to (goal type, helper rows
+    // that appear for some values, closed dropdowns) count too, so changing them never shifts the centered form sideways.
+    let ctx;
+    function textWidth(el) {
+        ctx = ctx || document.createElement("canvas").getContext("2d");
+        ctx.font = getComputedStyle(el).font;
+        return Math.ceil(ctx.measureText(el.textContent).width);
+    }
     function fitLabels() {
         $("div.form").each((i, form) => {
+            // temporarily show the switchable rows so they can be measured (no repaint happens in between)
+            const shown = $(form).find(".field.pos, .field.vel, .h-field").filter((j, r) => r.style.display === "none" && (!r.classList.contains("h-field") || r.textContent)).css("display", "flex");
             const labels = $(form).find("div.field > label:first-child, #pos-vel > span:first-child").css("width", "");
-            const w = Math.max(...labels.filter(":visible").map((j, l) => l.scrollWidth).get(), 0);
+            form.style.minWidth = "";
+            const inClosed = l => $(l).closest("details:not([open])").filter((j, d) => $(d).is(":visible")).length;
+            const w = Math.max(...labels.map((j, l) => $(l).is(":visible") ? l.scrollWidth : inClosed(l) ? textWidth(l) : 0).get(), 0);
             if (w) labels.css("width", w + "px");
+            form.style.minWidth = form.offsetWidth + "px";
+            shown.css("display", "none");
         });
     }
     $("details").on("toggle", fitLabels);
+    $(window).on("resize", fitLabels);
+    // tooltips open on keyboard focus / tap too, not just hover
+    $("span.tip").on("focus", function(){ $(this).tipso("show"); }).on("blur", function(){ $(this).tipso("hide"); });
 
     function setHidden(id, si) {
         const val = si / num(`#${id}-u`);
@@ -101,7 +118,7 @@ $(function(){
         const h = presetOf() && presetOf().helper;
         if (!h) return;
         const v = helperValues(h);
-        $(".h-field").hide();
+        $(".h-field").hide().children("label").text("");  // emptied so fitLabels skips other mechanisms' rows
         for (const [k, [label, , , visible]] of Object.entries(h.fields))
             $(`#h-${k}`).closest(".h-field").toggle(!visible || visible(v)).children("label").text(label);
         fitLabels();
@@ -260,7 +277,7 @@ $(function(){
         const rec = steadyOnly ? steadyRecommendation(ss, radius, load, target) : sweepRecommendation(p, ss, radius, load, target, key, holdOk);
         if (rec && followRecommendation)
             $("#rat").val(fmtR(rec.best));
-        $("#use-recommended").toggle(!followRecommendation && !!rec);
+        $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");  // hidden, not removed, so the centered row keeps its width
 
         const ratio = num("#rat");
         if (!(ratio > 0)) {
@@ -465,6 +482,7 @@ $(function(){
             type: "line",
             data: { datasets },
             options: {
+                aspectRatio: 3,  // full-width card
                 animation: { duration: 0 },
                 interaction: { mode: "index", intersect: false },
                 scales: {

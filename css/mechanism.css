@@ -16,11 +16,11 @@ div.page-element.step, details.page-element, div.page-element.graph-el, div.page
     max-width: none;
 }
 
-#step-type, #step-answer, #ff, details#details {
+#step-type, #step-answer, #graph-sim, details#details {
     flex: 1 1 100%;
 }
 
-#step-motor, #step-load, div.page-element.graph-el {
+#step-motor, #step-load, #ff, #graph-ratio {
     flex: 1 1 calc(50% - 28px);  /* minus card margins and main's 1em gap */
     min-width: 360px;
 }
@@ -40,10 +40,64 @@ div#helper, div#direct {
     align-items: flex-start;
 }
 
-/* hints wrap to the block's width instead of widening it */
-div.form small.hint {
-    width: 0;
-    min-width: 100%;
+/* Notes live in hover/focus tooltips (tipso) behind a small icon */
+span.tip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    color: var(--dark);
+    font-size: 0.9rem;
+    font-weight: normal;
+    cursor: help;
+}
+
+/* Step 4: ratio and checks on the left, gear builder on the right */
+div.answer {
+    gap: 20px;
+    align-items: flex-start;
+}
+
+div.answer-main {
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+p#recommendation, div.ratio-field {
+    text-align: center;
+    justify-content: center;
+}
+
+div#ratio-tester {
+    flex: 0 0 auto;
+    flex-direction: column;
+    padding-left: 20px;
+    border-left: 2px solid var(--dark);
+}
+
+div#ratio-tester h3 {
+    margin: 4px 0 8px 0;
+}
+
+div.tester-grid {
+    display: grid;
+    grid-template-columns: auto 4em auto 4em;
+    gap: 4px 6px;
+    align-items: center;
+    justify-items: center;
+}
+
+div.tester-grid > span:first-child, div.tester-grid > span:nth-child(4n+1) {
+    justify-self: start;
+}
+
+div.tester-grid input {
+    width: 4em;
+    box-sizing: border-box;
+}
+
+div.tester-grid small {
+    font-size: 0.8em;
 }
 
 table#ff-table th {
@@ -53,6 +107,12 @@ table#ff-table th {
 
 table#ff-table td {
     padding: 2px 12px 2px 0;
+}
+
+/* fixed value column so new numbers don't re-center the table */
+table#ff-table td:nth-child(2) {
+    width: 9em;
+    white-space: nowrap;
 }
 
 div.page-element h2 {
@@ -220,10 +280,6 @@ details.page-element {
     margin: 10px;
     padding: 10px;
     background-color: var(--light);
-}
-
-details#ratio-tester div.field input {
-    max-width: 4em;
 }
 
 input#total-ratio {

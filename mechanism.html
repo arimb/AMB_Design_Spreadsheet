@@ -69,23 +69,20 @@
                     <div class="field">
                         <label for="maxI">Current limit per motor</label>
                         <input id="maxI" type="number" step="any" min="0" value="40">
-                        <span>&nbsp;A</span>
+                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The most current your motor controller lets each motor draw. 40 A is a safe starting point.">ⓘ</span>
                     </div>
-                    <small class="hint">The most current your motor controller lets each motor draw. 40 A is a safe starting point.</small>
                     <div class="field">
                         <label for="volt">Battery voltage</label>
                         <input id="volt" class="motor-update" type="number" step="any" min="0" value="12">
-                        <span>&nbsp;V</span>
+                        <span>&nbsp;V</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Voltage at the motor. Use ~10 V for things that run late in a match.">ⓘ</span>
                     </div>
-                    <small class="hint">Voltage at the motor. Use ~10 V for things that run late in a match.</small>
                     <div class="field">
                         <label for="gbx_eff">Gearbox efficiency</label>
                         <input id="gbx_eff" type="number" step="any" min="0" max="100" value="90">
-                        <span>&nbsp;%</span>
+                        <span>&nbsp;%</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How much power survives the gears, chains and belts. ~90% for a simple gearbox, ~80% for arms and elevators with long chains or ropes.">ⓘ</span>
                     </div>
-                    <small class="hint">How much power survives the gears, chains and belts. ~90% for a simple gearbox, ~80% for arms and elevators with long chains or ropes.</small>
                     <details id="motor-specs">
-                        <summary>Motor specs</summary>
+                        <summary>Motor specs <span class="tip tipso-nounderline" tabindex="0" data-tipso="Filled in for you. Pick &quot;Custom&quot; motor to type your own.">ⓘ</span></summary>
                         <div class="field">
                             <label for="mot_wf">Free speed</label>
                             <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
@@ -110,13 +107,12 @@
                             <input id="mot_is" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
                             <span>&nbsp;A</span>
                         </div>
-                        <small class="hint">Filled in for you. Pick "Custom" motor to type your own.</small>
                     </details>
                 </div>
             </div>
 
             <div class="page-element step" id="step-load">
-                <h2><span class="step-num">3</span> Tell us about it</h2>
+                <h2><span class="step-num">3</span> Tell us about it <span class="tip tipso-nounderline" tabindex="0" id="helper-how" data-tipso="">ⓘ</span></h2>
                 <div class="form">
                     <div id="helper">
                     <div class="field h-field"><label for="h-r"></label><input id="h-r" type="number" step="any" min="0"><select id="h-r-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
@@ -134,32 +130,29 @@
                     <div class="field h-field"><label for="h-iMoi"></label><input id="h-iMoi" type="number" step="any" min="0"><select id="h-iMoi-u"><option value="0.0002926" class="imperial">lb·in²</option><option value="1" class="metric">kg·m²</option></select></div>
                     <div class="field h-field"><label for="h-iRatio"></label><input id="h-iRatio" type="number" step="any" min="0"></div>
                     </details>
-                    <small class="hint" id="helper-how"></small>
                     </div>
                     <div id="direct">
                     <div class="field">
                         <label for="radius" id="radius-label">Radius</label>
                         <input id="radius" type="number" step="any" min="0" value="24">
-                        <select id="radius-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="0.3048">foot</option><option value="1">meter</option></select>
+                        <select id="radius-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="0.3048">foot</option><option value="1">meter</option></select><span class="tip tipso-nounderline" tabindex="0" id="radius-hint" data-tipso="">ⓘ</span>
                     </div>
-                    <small class="hint" id="radius-hint"></small>
                     <div class="field">
                         <label for="mass" id="mass-label">Mass</label>
                         <input id="mass" type="number" step="any" min="0" value="10">
-                        <select id="mass-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select>
+                        <select id="mass-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select><span class="tip tipso-nounderline" tabindex="0" id="mass-hint" data-tipso="">ⓘ</span>
                     </div>
-                    <small class="hint" id="mass-hint"></small>
                     <div class="field">
                         <label for="load" id="load-label">Load Force</label>
                         <input id="load" type="number" step="any" min="0" value="50">
-                        <select id="load-u"><option value="4.448" class="imperial">lbs</option><option value="9.81">kg</option><option value="1" class="metric">N</option></select>
+                        <select id="load-u"><option value="4.448" class="imperial">lbs</option><option value="9.81">kg</option><option value="1" class="metric">N</option></select><span class="tip tipso-nounderline" tabindex="0" id="load-hint" data-tipso="">ⓘ</span>
                     </div>
-                    <small class="hint" id="load-hint"></small>
                     </div>
                     <div class="field" id="pos-vel">
                         <span>Goal:&nbsp;</span>
                         <label><input type="radio" id="by_pos" name="pos-vel" checked> move a distance</label>
                         <label><input type="radio" id="by_vel" name="pos-vel"> reach a speed</label>
+                        <span class="tip tipso-nounderline" tabindex="0" id="goal-hint" data-tipso="Rotation and straight-line distance are linked through the radius. Fill in whichever you know.">ⓘ</span>
                     </div>
                     <div class="field pos">
                         <label for="stop-pos-rot">Distance</label>
@@ -202,7 +195,6 @@
                             <option value="0.001">mm/s</option>
                         </select>
                     </div>
-                    <small class="hint" id="goal-hint">Rotation and straight-line distance are linked through the radius. Fill in whichever you know.</small>
                 </div>
             </div>
 
@@ -211,32 +203,33 @@
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">4</span> Your gear ratio</h2>
                 <p id="recommendation"></p>
-                <div class="field ratio-field">
-                    <label for="rat">Gear ratio</label>
-                    <input id="rat" type="number" step="any" min="0">
-                    <span>&nbsp;: 1</span>
-                    <button id="use-recommended" type="button">use recommended</button>
-                </div>
-                <small class="hint">Motor turns per output turn. Type your own, or click the graph below.</small>
-                <ul id="checks"></ul>
-                <details id="ratio-tester">
-                    <summary>Build this ratio from gears, sprockets or pulleys</summary>
-                    <small class="hint">One stage per row: driving (smaller) : driven (bigger) teeth. Click the total to use it.</small>
-                    <div class="field"><input class="gearA" id="gA1" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB1" type="number" step="any" min="0"></div>
-                    <div class="field"><input class="gearA" id="gA2" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB2" type="number" step="any" min="0"></div>
-                    <div class="field"><input class="gearA" id="gA3" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB3" type="number" step="any" min="0"></div>
-                    <div class="field"><input class="gearA" id="gA4" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB4" type="number" step="any" min="0"></div>
-                    <div class="field">
-                        <label for="total-ratio">Total</label>
-                        <input id="total-ratio" type="number" step="any" min="0" readonly>
-                        <span>&nbsp;: 1</span>
+                <div class="answer">
+                    <div class="answer-main">
+                        <div class="field ratio-field">
+                            <label for="rat">Gear ratio</label>
+                            <input id="rat" type="number" step="any" min="0">
+                            <span>&nbsp;: 1</span>
+                            <span class="tip tipso-nounderline" tabindex="0" data-tipso="Motor turns per output turn. Type your own, or click the graph below.">ⓘ</span>
+                            <button id="use-recommended" type="button">use recommended</button>
+                        </div>
+                        <ul id="checks"></ul>
                     </div>
-                </details>
+                    <div id="ratio-tester">
+                        <h3>Build it from gears <span class="tip tipso-nounderline" tabindex="0" data-tipso="One stage per row: driving (smaller) teeth : driven (bigger) teeth. Works for sprockets and pulleys too. Click the total to use it.">ⓘ</span></h3>
+                        <div class="tester-grid">
+                        <span></span><small>driving</small><span></span><small>driven</small>
+                        <span>Stage 1</span><input class="gearA" id="gA1" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB1" type="number" step="any" min="0">
+                        <span>Stage 2</span><input class="gearA" id="gA2" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB2" type="number" step="any" min="0">
+                        <span>Stage 3</span><input class="gearA" id="gA3" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB3" type="number" step="any" min="0">
+                        <span>Stage 4</span><input class="gearA" id="gA4" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB4" type="number" step="any" min="0">
+                        <span>Total</span><input id="total-ratio" type="number" step="any" min="0" readonly><span>: 1</span><span></span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="page-element" id="ff">
-                <h3>Feedforward estimates</h3>
-                <small class="hint">Starting values for your motor controller's feedforward (voltage = kS + kG + kV × speed + kA × acceleration), for the gear ratio above. Real mechanisms have friction, so expect to fine-tune.</small>
+                <h3>Feedforward estimates <span class="tip tipso-nounderline" tabindex="0" data-tipso="Starting values for your motor controller's feedforward (voltage = kS + kG + kV × speed + kA × acceleration), for the gear ratio above. Real mechanisms have friction, so expect to fine-tune. kP, kI and kD can't be worked out from the physics alone: they depend on how quickly and smoothly you want it to respond. Start small and tune.">ⓘ</span></h3>
                 <div class="form">
                     <div class="field">
                         <label for="ff-u">Units</label>
@@ -249,24 +242,20 @@
                     </div>
                     <table id="ff-table"></table>
                 </div>
-                <small class="hint">kP, kI and kD can't be worked out from the physics alone: they depend on how quickly and smoothly you want it to respond. Start small and tune.</small>
             </div>
 
-            <div class="page-element graph-el">
-                <h3>How long it takes at each ratio</h3>
+            <div class="page-element graph-el" id="graph-ratio">
+                <h3>How long it takes at each ratio <span class="tip tipso-nounderline" tabindex="0" data-tipso="Green = recommended, red = your ratio. Too small a ratio and the motor can't push hard enough; too big and it's slow. Click to try a ratio.">ⓘ</span></h3>
                 <canvas id="ratio-graph"></canvas>
-                <small class="hint">Green = recommended, red = your ratio. Too small a ratio and the motor can't push hard enough; too big and it's slow. Click to try a ratio.</small>
             </div>
 
-            <div class="page-element graph-el">
-                <h3>What the motion looks like</h3>
+            <div class="page-element graph-el" id="graph-sim">
+                <h3>What the motion looks like <span class="tip tipso-nounderline" tabindex="0" data-tipso="Hover to read values; click legend items to show or hide lines. This assumes full power until the goal is reached. Real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.">ⓘ</span></h3>
                 <canvas id="sim-graph"></canvas>
-                <small class="hint">Hover to read values; click legend items to show or hide lines. This assumes full power until the goal is reached. Real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.</small>
             </div>
 
             <details class="page-element" id="details">
-                <summary><h3>Show me the details</h3></summary>
-                <small class="hint">The numbers below are for the gear ratio above.</small>
+                <summary><h3>Show me the details</h3> <span class="tip tipso-nounderline" tabindex="0" data-tipso="The numbers below are for the gear ratio above.">ⓘ</span></summary>
                 <div class="form">
                 <div class="field">
                     <label for="rot_f" data-tipso="Output speed with nothing pushing back">Free speed</label>
