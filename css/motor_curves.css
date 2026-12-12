@@ -20,15 +20,15 @@ div.motor-list {
     justify-content: flex-start;
     overflow-x: scroll;
     width: 100%;
-    border-top: 2px solid black;
-    background-color: #b3bdb3;
+    border-top: 1px solid var(--line);
+    background-color: var(--page);
 }
 
 div.motor {
     flex-direction: column;
     justify-content: flex-start;
     padding: 0 0.5em;
-    border-right: 1px solid black;
+    border-right: 1px solid var(--line);
 }
 
 div.motor:last-child {
@@ -65,16 +65,16 @@ button.delete {
     padding: 4px 8px;
     margin: 8px;
     align-self: center;
-    background-color: gray;
-    border: 1px solid black;
-    border-radius: 0px;
+    background-color: #8a978f;
+    border: 1px solid var(--line);
+    border-radius: 6px;
     box-shadow: none;
     cursor: default;
 }
 
 button.delete:hover:not(:disabled) {
     cursor: pointer;
-    background-color: dimgray;
+    background-color: var(--muted);
 }
 
 div.col {

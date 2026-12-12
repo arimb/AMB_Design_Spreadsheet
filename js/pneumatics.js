@@ -91,7 +91,7 @@ $(function(){
         $("div.cyl:last [data-tipso]").tipso({
             width: null,
             maxWidth: 300,
-            background: "#405a3f",
+            background: "#1d2621",
             color: "#fff",
             speed: 200
         });

@@ -36,7 +36,7 @@
                     <button class="header-button imperial">IMPERIAL</button>
                     <button class="header-button metric">METRIC</button>
                 </div>
-                <button class="header-button copy-link">COPY<br>LINK</button>
+                <button class="header-button copy-link">COPY LINK</button>
                 <button class="header-button reset">RESET</button>
             </div>
         </header>
@@ -202,9 +202,9 @@
 
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">4</span> Your gear ratio</h2>
-                <p id="recommendation"></p>
                 <div class="answer">
                     <div class="answer-main">
+                        <p id="recommendation"></p>
                         <div class="field ratio-field">
                             <label for="rat">Gear ratio</label>
                             <input id="rat" type="number" step="any" min="0">
@@ -229,7 +229,7 @@
             </div>
 
             <div class="page-element" id="ff">
-                <h3>Feedforward estimates <span class="tip tipso-nounderline" tabindex="0" data-tipso="Starting values for your motor controller's feedforward (voltage = kS + kG + kV × speed + kA × acceleration), for the gear ratio above. Real mechanisms have friction, so expect to fine-tune. kP, kI and kD can't be worked out from the physics alone: they depend on how quickly and smoothly you want it to respond. Start small and tune.">ⓘ</span></h3>
+                <h3>Feedforward estimates</h3>
                 <div class="form">
                     <div class="field">
                         <label for="ff-u">Units</label>
@@ -242,6 +242,7 @@
                     </div>
                     <table id="ff-table"></table>
                 </div>
+                <p class="ff-notes">These are starting values for mechanisms with no SensorToMechanism ratio. Real mechanisms have friction and will need to be fine-tuned. kP, kI and kD can't be worked out from the physics alone: they depend on how quickly and smoothly you want it to respond. Start small and tune.</p>
             </div>
 
             <div class="page-element graph-el" id="graph-ratio">
@@ -307,13 +308,9 @@
             </details>
         </main>
         <footer>
-            <a href="https://firstupdatesnow.com/" class="fun-logo">
-                <img src="img/fun_logo.jpg">
-            </a>
             <span>
-                Created by Ari Meles-Braverman &copy; 2025. For educational purposes only. Contact <a class="contact" href="https://www.chiefdelphi.com/u/arimb/summary" style="text-decoration: underline;">&commat;AriMB</a> on ChiefDelphi with questions or suggestions. v1.3.1
+                Created by Ari Meles-Braverman &copy; 2027. For educational purposes only. Contact <a class="contact" href="https://www.chiefdelphi.com/u/arimb/summary" style="text-decoration: underline;">&commat;AriMB</a> on ChiefDelphi with questions or suggestions. v2
             </span>
-            <div></div>
         </footer>
     </body>
 </html>

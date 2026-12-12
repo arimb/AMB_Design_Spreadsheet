@@ -471,7 +471,7 @@ $(function(){
             datasets.push(line("Position", series(sim.x, toDisp), BLUE, "y"));
         datasets.push(
             line("Speed", series(sim.v, toDisp), GREEN, byPos ? "yv" : "y"),
-            line("Goal", flat(toDisp(p.target.value)), RED, "y", { borderDash: [6, 4] }),
+            line("Goal", flat(toDisp(p.target.value)), byPos ? BLUE : GREEN, "y", { borderDash: [6, 4] }),  // matches the line it targets
             line("Current per motor", series(sim.current, c => c / n), ORANGE, "y2"),
             line("Current limit", flat(limit), ORANGE, "y2", { borderDash: [2, 3], borderWidth: 1 }),
             line("Acceleration", series(sim.a, a => a), "magenta", "y3", { hidden: true })
@@ -493,7 +493,7 @@ $(function(){
                     y3: { position: "right", display: "auto", title: { display: true, text: "Acceleration (rad/s²)" }, grid: { drawOnChartArea: false } }
                 },
                 plugins: {
-                    legend: { labels: { usePointStyle: true, pointStyle: "line", boxWidth: 30 } },
+                    legend: { labels: { usePointStyle: true, pointStyle: "line", boxWidth: 30, filter: item => item.text !== "Goal" } },
                     tooltip: { callbacks: { title: items => `t = ${items[0].parsed.x.toFixed(2)} s`,
                         label: item => `${item.dataset.label}: ${formatValue(item.parsed.y, 2)} ${units[item.dataset.label]}` } }
                 }

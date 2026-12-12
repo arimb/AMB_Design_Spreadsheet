@@ -23,15 +23,15 @@ div.cyl-list {
     justify-content: flex-start;
     overflow-x: scroll;
     width: 100%;
-    border-top: 2px solid black;
-    background-color: #b3bdb3;
+    border-top: 1px solid var(--line);
+    background-color: var(--page);
 }
 
 div.cyl, div.tank {
     flex-direction: column;
     justify-content: flex-start;
     padding: 0 0.5em;
-    border-right: 1px solid black;
+    border-right: 1px solid var(--line);
 }
 
 div.cyl:last-child, div.tank:last-child {
@@ -47,7 +47,7 @@ input.name {
     border: 0;
     outline: 0;
     background: transparent;
-    border-bottom: 1px solid black;
+    border-bottom: 1px solid var(--line);
     margin-bottom: 5px;
     font-size: medium;
     margin-top: 5px;
@@ -67,16 +67,16 @@ button.delete {
     padding: 4px 8px;
     margin: 8px;
     align-self: center;
-    background-color: gray;
-    border: 1px solid black;
-    border-radius: 0px;
+    background-color: #8a978f;
+    border: 1px solid var(--line);
+    border-radius: 6px;
     box-shadow: none;
     cursor: default;
 }
 
 button.delete:hover:not(:disabled) {
     cursor: pointer;
-    background-color: dimgray;
+    background-color: var(--muted);
 }
 
 div.col {
@@ -94,7 +94,7 @@ div.page-element h2 {
 
 div.tank-list {
     flex-direction: row;
-    border-top: 2px solid black;
+    border-top: 1px solid var(--line);
 }
 
 div.tank {

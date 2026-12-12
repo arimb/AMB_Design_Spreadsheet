@@ -96,13 +96,13 @@ div.page-element#gearbox-options {
 }
 
 table {
-    border: 1px solid black;
+    border: 1px solid var(--line);
     border-collapse: collapse;
-    background-color: whitesmoke;
+    background-color: #fff;
 }
 
 td, th {
-    border: 1px solid black;
+    border: 1px solid var(--line);
     padding: 0.2em 0.4em;
     text-align: center;
 }
@@ -126,12 +126,12 @@ div.stock {
 div.gear-list {
     flex-direction: column;
     align-items: center;
-    border-right: 1.5px solid black;
+    border-right: 1px solid var(--line);
     flex-shrink: 0;
 }
 
 div.gear-list:first-child {
-    border-left: 1.5px solid black;
+    border-left: 1px solid var(--line);
 }
 
 div.gear-list h4 {

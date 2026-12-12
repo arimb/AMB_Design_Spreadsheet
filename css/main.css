@@ -1,13 +1,21 @@
 :root {
-    --white: #EEECE8;
-    --light: #a0bca0;
-    --med-light: #608F60;
-    --med-dark: #588157;
-    --dark: #405a3f;
-    --selected: #E9EA6A; 
-    background-color: var(--white);
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-    font-size: 0.9em;
+    --white: #ffffff;
+    --light: #ffffff;        /* card background */
+    --med-light: #3f7d4a;    /* accent: buttons, highlights */
+    --med-dark: #2f5d36;     /* header */
+    --dark: #2f5d36;
+    --selected: #e8f3ea;
+    --page: #f3f5f4;
+    --line: #dfe4e1;
+    --muted: #5d6b62;
+    --text: #1d2621;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(16, 24, 20, .06), 0 2px 8px rgba(16, 24, 20, .04);
+    background-color: var(--page);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
 }
 
 html.wait {
@@ -26,14 +34,16 @@ div.header-title {
 
 h1 {
     margin: 0;
-    font-size: 1.8em;
+    font-size: 1.5em;
+    font-weight: 650;
 }
 
 input.title {
     background-color: transparent;
-    color: black;
+    color: #fff;
+    font: inherit;
     border: none;
-    border-bottom: 1px solid black;
+    border-bottom: 1px solid rgba(255, 255, 255, .4);
     width: 20em;
     border-radius: 0;
 }
@@ -66,21 +76,22 @@ body {
     max-width: 1200px;
     margin: 0 auto;
     min-height: 100vh;
-    overflow-y: overlay;
+    overflow-x: hidden;
 }
 
 a {
     text-decoration: none;
-    color: black;
+    color: inherit;
 }
 
 header {
     display: flex;
     background-color: var(--med-dark);
+    color: #fff;
     width: 100vw;
-    padding: 0.5em 2.5em;
-    box-shadow: 0 4px 4px gray;
-    margin-bottom: 6px;
+    padding: 0.6em 2em;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+    margin-bottom: 16px;
     justify-content: flex-start;
     flex-wrap: nowrap;
     align-items: center;
@@ -115,8 +126,12 @@ button {
     align-items: center;
     justify-content: center;
     background-color: var(--med-light);
-    padding: 5px;
-    border: 1px solid black;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 6px;
     margin: 8px;
     cursor: pointer;
 }
@@ -125,39 +140,59 @@ button:hover {
     background-color: var(--dark);
 }
 
+button.header-button {
+    background-color: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .35);
+    font-size: .8em;
+    letter-spacing: .4px;
+}
+
+button.header-button:hover {
+    background-color: rgba(255, 255, 255, .25);
+}
+
+input[type=number], input[type=text]:not(.title), select {
+    border: 1px solid #c9d1cc;
+    border-radius: 6px;
+    padding: 4px 6px;
+    background-color: #fff;
+    font: inherit;
+    color: inherit;
+}
+
+input[type=number]:focus, input[type=text]:not(.title):focus, select:focus {
+    outline: 2px solid rgba(63, 125, 74, .35);
+    border-color: var(--med-light);
+}
+
+/* tooltips (tipso sets background + arrow color from the JS option) */
+body .tipso_bubble {  /* body: beats tipso.min.css, which loads later */
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    text-align: left;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+body .tipso_bubble .tipso_content {
+    padding: 8px 12px;
+}
+
 footer {
     align-self: center;
     display: flex;
     justify-content: center;
-    align-items: flex-end;
     width: 100vw;
-    margin-top: 5px;
+    margin-top: 16px;
+    padding: 12px 1em;
+    box-sizing: border-box;
     flex-shrink: 0;
-}
-
-footer a.fun-logo {
-    margin-right: auto;
-    /* margin-left: 5px; */
-}
-
-footer img {
-    height: 40px;
-    margin-bottom: -3px;
-}
-
-footer div {
-    width: 40px;
-    margin-left: auto;
-}
-
-footer span {
-    margin: auto 1em;
-}
-
-input[type=number] {
-    size: 20;
+    color: var(--muted);
+    font-size: .85em;
+    text-align: center;
 }
 
 button[data-tipso] {
-    border-bottom: 1px solid black;
+    border-bottom: 1px solid rgba(0, 0, 0, .3);
 }

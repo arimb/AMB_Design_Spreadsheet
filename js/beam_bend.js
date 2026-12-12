@@ -3,8 +3,8 @@ $(function(){
     // Handle tabs
     // noinspection JSJQueryEfficiency
     $("div.tab").on("click", function(){
-        $("div.tab").css("background-color", "var(--med-light)");
-        $(this).css("background-color", "var(--selected)").children("input").prop("checked", true);
+        $("div.tab").css("background-color", "var(--page)");
+        $(this).css("background-color", "var(--light)").children("input").prop("checked", true);
         $("div.tab-content").hide();
         $(`div#${this.id}-content`).show().find("select.cross_section").trigger("change");
     });

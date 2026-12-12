@@ -29,7 +29,7 @@ div.tab {
     height: 45px;
     min-width: 12em;
     cursor: pointer;
-    border: 1px solid black;
+    border: 1px solid var(--line);
     border-bottom: 0;
     border-top-right-radius: 10px;
     border-top-left-radius: 10px;
@@ -47,7 +47,7 @@ div.tab input {
 
 div.tab-body {
     background-color: var(--light);
-    border: 1px solid black;
+    border: 1px solid var(--line);
     padding: 1em;
     justify-content: center;
 }
@@ -83,7 +83,7 @@ div.cross_section {
 
 img.diagram {
     align-self: center;
-    border: 2px solid black;
+    border: 1px solid var(--line);
     max-width: min(600px, 100%);
 }
 

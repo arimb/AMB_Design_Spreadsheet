@@ -10,11 +10,18 @@ button.sheet {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    border-width: 3px;
     min-width: 340px;
     padding: 15px;
-    border-radius: 15px;
-    box-shadow: 5px 5px 5px rgb(0,0,0,0.5);
+    background-color: var(--light);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+button.sheet:hover {
+    background-color: #f4f8f5;
+    border-color: var(--med-light);
 }
 
 button.sheet img {

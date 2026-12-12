@@ -48,5 +48,5 @@ div.graphs {
 
 canvas {
     background-color: white;
-    border: 2px solid black;
+    border: 1px solid var(--line);
 }

@@ -26,7 +26,7 @@ $(function(){
     $("[data-tipso]").tipso({
         width: null,
         maxWidth: 300,
-        background: "#405a3f",
+        background: "#1d2621",
         color: "#fff",
         speed: 200
     });
@@ -50,7 +50,7 @@ $(function(){
 
     let userAgent = navigator.userAgent.toLowerCase();
     if (userAgent.indexOf(' electron/') > -1) {
-        $("a.fun-logo, a.contact").on("click", e => e.preventDefault());
+        $("a.contact").on("click", e => e.preventDefault());
     }
 
     // window.onbeforeunload = function() {

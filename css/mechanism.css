@@ -1,5 +1,6 @@
+/* cards that share a row stretch to the same height */
 main {
-    align-items: flex-start;
+    align-items: stretch;
 }
 
 /* Every row of cards spans the same width: full cards take the row, paired cards split it evenly */
@@ -45,7 +46,7 @@ span.tip {
     display: inline-flex;
     align-items: center;
     margin-left: 6px;
-    color: var(--dark);
+    color: #8a978f;
     font-size: 0.9rem;
     font-weight: normal;
     cursor: help;
@@ -72,7 +73,7 @@ div#ratio-tester {
     flex: 0 0 auto;
     flex-direction: column;
     padding-left: 20px;
-    border-left: 2px solid var(--dark);
+    border-left: 1px solid var(--line);
 }
 
 div#ratio-tester h3 {
@@ -126,12 +127,13 @@ span.step-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.6em;
-    height: 1.6em;
+    flex: 0 0 auto;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
-    background-color: var(--dark);
-    color: var(--white);
-    font-size: 0.8em;
+    background-color: var(--med-light);
+    color: #fff;
+    font-size: 0.85rem;
 }
 
 /* Mechanism type cards */
@@ -148,11 +150,14 @@ button.preset-card {
     gap: 4px;
     width: 8.5em;
     padding: 10px 6px;
-    border: 2px solid var(--dark);
-    border-radius: 8px;
-    background-color: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background-color: #fff;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+    margin: 0;
     cursor: pointer;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 button.preset-card span.icon {
@@ -160,14 +165,18 @@ button.preset-card span.icon {
 }
 
 button.preset-card:hover {
-    background-color: var(--med-light);
-    color: var(--white);
+    background-color: #f4f8f5;
+    border-color: var(--med-light);
 }
 
 button.preset-card.selected {
     background-color: var(--selected);
-    color: black;
-    box-shadow: 0 0 0 3px var(--dark);
+    border-color: var(--med-light);
+    box-shadow: 0 0 0 2px var(--med-light);
+}
+
+p.blurb {
+    color: var(--muted);
 }
 
 p.blurb, p#recommendation {
@@ -180,7 +189,7 @@ p#recommendation {
 }
 
 small.hint {
-    color: #233523;
+    color: var(--muted);
     margin: -2px 0 6px 5px;
     font-size: 0.85em;
 }
@@ -195,7 +204,12 @@ div.field > label:first-child, div#pos-vel > span:first-child {
     flex: 0 0 auto;
     min-width: 8em;
     white-space: nowrap;
-    margin: auto 5px;
+    margin: auto 10px auto 0;
+    color: var(--muted);
+}
+
+div.field {
+    min-height: 2em;
 }
 
 div.field input[type=number] {
@@ -221,6 +235,7 @@ div.ratio-field input#rat {
     max-width: 5em;
     font-size: 1.2em;
     font-weight: bold;
+    border: 2px solid var(--med-light);
 }
 
 button#use-recommended {
@@ -241,9 +256,9 @@ ul#checks li {
     gap: 8px;
     padding: 6px 10px;
     margin: 4px 0;
-    border-radius: 5px;
-    background-color: var(--white);
-    border-left: 6px solid gray;
+    border-radius: 8px;
+    background-color: #f7f9f8;
+    border-left: 4px solid gray;
 }
 
 ul#checks li span.mark {
@@ -275,10 +290,11 @@ details[open] > summary {
 
 details.page-element {
     display: block;
-    border: 3px solid black;
-    border-radius: 5px;
-    margin: 10px;
-    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 8px;
+    padding: 16px 20px;
     background-color: var(--light);
 }
 
@@ -311,4 +327,45 @@ div#pos-vel label {
 /* the shared 20em minimum is wider than this card needs */
 select#motor {
     min-width: 0;
+}
+
+p.ff-notes {
+    margin: 8px 0 0 0;
+    color: var(--muted);
+    font-size: 0.85em;
+    line-height: 1.45;
+}
+
+/* cards stretch to their row's height: keep content at the top */
+div.page-element.step, div.page-element.graph-el, div.page-element#ff {
+    justify-content: flex-start;
+}
+
+/* every card title looks the same, h2 or h3 */
+div.page-element > h2, div.page-element > h3, details.page-element > summary h3 {
+    font-size: 1.1em;
+    font-weight: 650;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+details.page-element > summary h3 {
+    display: inline;
+    margin: 0;
+}
+
+/* feedforward reads top to bottom, left-aligned with its notes */
+div#ff div.form {
+    align-self: stretch;
+    margin: 0;
+}
+
+div#ff div.field > label:first-child {
+    min-width: 3em;
+}
+
+div#ratio-tester div.tester-grid small {
+    color: var(--muted);
 }
