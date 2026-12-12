@@ -58,9 +58,14 @@
                         <span class="tip tipso-nounderline" tabindex="0" data-tipso="Drive motors in the whole drivetrain: both sides of a tank drive, or one per module on a swerve drive (not the steering motors)">ⓘ</span>
                     </div>
                     <div class="field">
-                        <label for="ilim">Current limit per motor</label>
-                        <input id="ilim" type="number" step="any" min="0" value="80" placeholder="none">
-                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Supply current limit set in your motor controller code. 40–60 A is common for drive motors. Leave blank for no limit.">ⓘ</span>
+                        <label for="ilim">Stator current limit per motor</label>
+                        <input id="ilim" type="number" step="any" min="0" value="100" placeholder="none">
+                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Stator current limit set in your motor controller code (the current through the motor, not the battery). Sets how hard the robot can accelerate; 80–120 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
+                    </div>
+                    <div class="field">
+                        <label for="slim">Supply current limit per motor</label>
+                        <input id="slim" type="number" step="any" min="0" value="50" placeholder="none">
+                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Supply current limit set in your motor controller code (the current drawn from the battery). Keeps the battery from sagging into a brownout; 40–70 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="eff">Gearbox efficiency</label>
@@ -125,13 +130,13 @@
                         <summary>Advanced: wheel grip</summary>
                         <div class="field">
                             <label for="cofs">Static CoF</label>
-                            <input id="cofs" type="number" step="any" min="0" value="1.1">
-                            <span class="tip tipso-nounderline" tabindex="0" data-tipso="Grip of the tread on carpet before the wheel slips">ⓘ</span>
+                            <input id="cofs" type="number" step="any" min="0" value="1.6">
+                            <span class="tip tipso-nounderline" tabindex="0" data-tipso="Grip of the tread on carpet before the wheel slips. About 1.6 for molded spike treads (SDS MK5, WCP X2), about 1.1 for smooth treads (nitrile, Colson, HiGrip)">ⓘ</span>
                         </div>
                         <div class="field">
                             <label for="cofk">Dynamic CoF</label>
-                            <input id="cofk" type="number" step="any" min="0" value="1.0">
-                            <span class="tip tipso-nounderline" tabindex="0" data-tipso="Grip of the tread while the wheel is slipping">ⓘ</span>
+                            <input id="cofk" type="number" step="any" min="0" value="1.4">
+                            <span class="tip tipso-nounderline" tabindex="0" data-tipso="Grip of the tread while the wheel is slipping. About 1.4 for molded spike treads, about 1.0 for smooth treads">ⓘ</span>
                         </div>
                     </details>
                     <details id="battery-adv">

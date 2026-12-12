@@ -147,15 +147,16 @@ $(function(){
         if (rec && Number.isFinite(sim.time) && (ratio < rec.min * 0.999 || ratio > rec.max * 1.001))
             checks.push({ level: "warn", text: `${(sim.time - fastest).toFixed(2)} s slower than the recommended ${fmtR(rec.best)}:1. ` +
                 (ratio < rec.min ? "A smaller ratio has a higher top speed, but the robot takes longer to get going." : "A bigger ratio gets going quickly, but its top speed is too low for this distance.") });
-        const slipEnd = sim.slip.lastIndexOf(true), slipTime = slipEnd >= 0 ? sim.t[slipEnd] : 0;
+        // wheels skidding while braking is expected; only slip while speeding up wastes battery
+        const slipEnd = sim.slip.slice(0, sim.brakeStart).lastIndexOf(true), slipTime = slipEnd >= 0 ? sim.t[slipEnd] : 0;
         if (slipTime >= MIN_SLIP_NOTICE)
             checks.push({ level: "warn", text: `The wheels spin on the carpet for the first ${slipTime.toFixed(2)} s, wasting battery. ` +
-                `A current limit of about ${Math.floor(sim.pushCurrent)} A per motor would stop that.` });
+                `A stator current limit of about ${Math.floor(sim.pushCurrent)} A per motor would stop that.` });
         else
             checks.push({ level: "ok", text: (slipTime > 0 ? "The wheels keep their grip, apart from a brief slip at the start" : "The wheels keep their grip the whole way") +
-                (limit > 0 && limit < sim.pushCurrent ? `, thanks to your ${limit} A current limit` : "") });
+                (limit > 0 && limit < sim.pushCurrent ? `, thanks to your ${limit} A stator current limit` : "") });
         checks.push(sim.minBattery < brownout
-            ? { level: "bad", text: `The battery dips to ${sim.minBattery.toFixed(1)} V. Below ${brownout} V the roboRIO browns out and cuts power to the motors. Set or lower the current limit.` }
+            ? { level: "bad", text: `The battery dips to ${sim.minBattery.toFixed(1)} V. Below ${brownout} V the roboRIO browns out and cuts power to the motors. Set or lower the supply current limit.` }
             : { level: "ok", text: `The battery stays above ${sim.minBattery.toFixed(1)} V, so no brownouts` });
         const marks = { ok: "✓", warn: "⚠", bad: "✗", info: "ℹ" };
         $("#checks").html(checks.map(c => `<li class="${c.level}"><span class="mark">${marks[c.level]}</span>${c.text}</li>`).join(""));
@@ -367,6 +368,8 @@ function simulate(ratio) {
     const Vrest = parseFloat($("#vrest").val());
     const Rtot = $("#resistance").val() / 1000;
     const Imax = $("#ilim").val() ? $("#ilim").val() * $("#mot_num").val() : Infinity;
+    const Isupply = $("#slim").val() ? $("#slim").val() * $("#mot_num").val() : Infinity;
+    const Pmax = Isupply < Infinity ? Math.max(0, Isupply * (Vrest - Rtot * Isupply)) : Infinity;  // motor power the battery gives at the supply limit
     const dVmax = ($("#vramp").val() ? $("#vramp").val() : 1200) * dt;
 
     const m = $("#weight").val() * $("#weight-u").val();
@@ -380,59 +383,85 @@ function simulate(ratio) {
     const L = 1e-4;  // [H], approximately
     const Tslip_s = 9.8 * m * mu_s * r;
     const Tslip_k = 9.8 * m * mu_k * r;
-    const Tloss = Ts * (1 - eff);
     const vmax = wf / ratio * r;
     const stopAtEnd = $("#stop-type").val() !== "No Stop";
     const method = $("#stop-method").val();
-    // braking and reversing are limited by wheel grip; coasting only by gearbox friction
-    const decel = method === "Coast" ? 2 * Tloss / r / m : 9.8 * mu_k;
+    const stopped = s => s.v < 0.1;
+
+    // One time step of state s = { x, v, a, V, Vbus, I, Ibatt, slip }. While braking the motors are shorted (Brake),
+    // disconnected (Coast, so only the motors' own friction slows the robot) or given full reverse voltage (Reverse).
+    function step(s, braking) {
+        const connected = !(braking && method === "Coast");
+        let I = connected ? (s.V + L / dt * s.I - s.v * ratio / r * ke) / (R + L / dt) : 0;
+        I = Math.min(Math.abs(I), Imax) * Math.sign(I);
+        // supply limit: lower the motor current until the motors' power I·(I·R + emf) is what the battery gives at the limit
+        const emf = s.v * ratio / r * ke;
+        if (connected && !(braking && method !== "Reverse") && I * (I * R + emf) > Pmax)
+            I = (-emf + Math.sign(I) * Math.sqrt(emf ** 2 + 4 * R * Pmax)) / (2 * R);
+
+        // the gearbox loses power whichever way it flows: the wheels get less torque than the motors make,
+        // and need more than the motors take when the motors hold them back
+        let Tmotor = (I - If) * km;
+        const gear = Tmotor * s.v >= 0 ? ratio * eff : ratio / eff;
+        let T = Tmotor * gear;
+
+        // slip detection
+        if (s.slip && Math.abs(T) < Tslip_k) s.slip = false;
+        else if (!s.slip && Math.abs(T) > Tslip_s) s.slip = true;
+        if (s.slip) {
+            T = Tslip_k * Math.sign(T);
+            Tmotor = T / gear;
+            I = Tmotor / km + If;
+        }
+
+        s.a = T / r / m;
+        s.v += s.a * dt;
+        s.x += s.v * dt + 0.5 * s.a * dt ** 2;
+        s.I = I;
+        // The controller passes the motors only the voltage they use (less than the battery's while current-limited),
+        // so the battery supplies the motors' power, not their current. Shorted or disconnected motors draw nothing.
+        const Vmotor = Math.max(-s.Vbus, Math.min(s.Vbus, I * R + emf));
+        const P = braking && method !== "Reverse" ? 0 : I * Vmotor;
+        // battery voltage that delivers P through Rtot: Vbus² - Vrest·Vbus + Rtot·P = 0
+        // shortcut: past the battery's peak power (Vrest²/4Rtot) it holds Vbus at Vrest/2 instead of cutting motor current
+        const disc = Vrest ** 2 - 4 * Rtot * P;
+        s.Vbus = disc > 0 ? (Vrest + Math.sqrt(disc)) / 2 : Vrest / 2;
+        s.Ibatt = P / s.Vbus;
+        const Vnew = !braking ? s.Vbus : method === "Reverse" ? -s.Vbus : 0;
+        s.V = Math.abs(Vnew - s.V) > dVmax ? s.V + dVmax * Math.sign(Vnew - s.V) : Vnew;
+    }
+
+    // Stopping distance from each speed, read off one stop simulated from free speed at the battery's resting voltage.
+    // shortcut: assumes a stop depends only on the speed it starts from (ignores the ~10 ms voltage ramp); upgrade if dt gets coarse
+    const brakeV = [], brakeX = [];
+    if (stopAtEnd) {
+        const s = { x: 0, v: vmax * Math.max(1, Vrest / 12), V: Vrest, Vbus: Vrest, I: 0, slip: false };
+        // coasting can take longer than the sim. time, so let this run up to a minute
+        for (let k = 0; k < Math.max(tmax, 60) / dt && !stopped(s); k++) { brakeV.push(s.v); brakeX.push(s.x); step(s, true); }
+        brakeV.push(s.v); brakeX.push(s.x);
+    }
+    const stopDist = v => {  // brakeV falls as the stop goes on: find the first entry at or below v
+        let lo = 0, hi = brakeV.length - 1;
+        while (lo < hi) { const mid = (lo + hi) >> 1; brakeV[mid] <= v ? hi = mid : lo = mid + 1; }
+        return brakeX[brakeX.length - 1] - brakeX[lo];
+    };
 
     const out = { t: [], x: [], v: [], a: [], current: [], battery: [], slip: [], time: Infinity, minBattery: Vrest,
         freeSpeed: vmax / $("#free_speed-u").val(),
         pushCurrent: (Tslip_k / ratio / (km * eff) + If) / $("#mot_num").val() };
 
-    let t = 0, x = 0, v = 0, a, V = Vrest, Vnew, I = 0, slip = false, T, Tmotor, F, stop = false, connected = true;
+    const s = { x: 0, v: 0, V: Vrest, Vbus: Vrest, I: 0, slip: false };
+    let t = 0, braking = false;
     while (t < tmax) {
-        // current calculation
-        I = connected ? (V + L / dt * I - v * ratio / r * ke) / (R + L / dt) : 0;
-        I = Math.min(Math.abs(I), Imax) * Math.sign(I);
+        // start braking once the distance left is no more than the stopping distance
+        if (stopAtEnd && !braking && s.x + stopDist(s.v) >= xmax) { braking = true; out.brakeStart = out.t.length; }
+        step(s, braking);
 
-        // torque calculation
-        Tmotor = (I - If) * km;
-        T = Tmotor * ratio * eff - Tloss * (v / vmax) - (stop ? Tloss / eff : 0);
-
-        // slip detection
-        if (slip && Math.abs(T) < Tslip_k) slip = false;
-        else if (!slip && Math.abs(T) > Tslip_s) slip = true;
-        if (slip) {
-            T = Tslip_k * Math.sign(T);
-            Tmotor = T / (ratio * eff);
-            I = (Math.abs(Tmotor / km) + If) * Math.sign(Tmotor);
-        }
-
-        // acceleration calculation
-        F = T / r;
-        a = F / m;
-        v += a * dt;
-        x += v * dt + 0.5 * a * dt ** 2;
-
-        if (stop && method !== "Reverse") I = 0;  // braking and coasting draw no battery current
-        const battery = Vrest - Rtot * Math.abs(I);
-        out.t.push(t); out.x.push(x); out.v.push(v); out.a.push(a); out.current.push(I); out.slip.push(slip); out.battery.push(battery);
+        const battery = s.Vbus;
+        out.t.push(t); out.x.push(s.x); out.v.push(s.v); out.a.push(s.a); out.current.push(s.I); out.slip.push(s.slip); out.battery.push(battery);
         out.minBattery = Math.min(out.minBattery, battery);
 
-        if (!stopAtEnd) {
-            if (x > xmax) { out.time = t; break; }
-        } else {
-            // start braking once the distance left equals the braking distance
-            if (x > xmax - v ** 2 / (2 * decel)) stop = true;
-            if (stop && v < 0.1) { out.time = t; break; }
-        }
-
-        if (!stop) Vnew = Vrest - Rtot * I;
-        else if (method === "Reverse") Vnew = -(Vrest - Rtot * Math.abs(I));
-        else { Vnew = 0; connected = method !== "Coast"; }
-        V = (Math.abs(Vnew - V) > dVmax ? V + dVmax * Math.sign(Vnew - V) : Vnew);
+        if (stopAtEnd ? braking && stopped(s) : s.x > xmax) { out.time = t; break; }
         t += dt;
     }
     return out;
