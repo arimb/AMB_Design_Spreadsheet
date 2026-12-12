@@ -280,6 +280,12 @@ details summary {
     margin: 4px 0;
 }
 
+/* fold-outs inside a card (Motor specs, Advanced: ...) are quieter than card titles */
+div.page-element details > summary {
+    font-weight: normal;
+    color: var(--muted);
+}
+
 details summary h3 {
     display: inline;
 }

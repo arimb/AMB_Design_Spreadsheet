@@ -1,3 +1,27 @@
+// Links only store the fields the student changed, so a link means "these values, plus the defaults of its day".
+// The link's version is the key holding the page title: ?2=Title&... Old pages used ?=Title (version 1), and each
+// page restores the old defaults for those links (see CLAUDE.md before changing any default, id or option value).
+const LINK_VERSION = "2";
+const isVersionKey = key => /^\d+$/.test(key);
+const linkVersion = (() => {
+    const keys = [...new URLSearchParams(window.location.search).keys()];
+    return keys.length ? +(keys.find(isVersionKey) || 1) : +LINK_VERSION;
+})();
+const isLegacyLink = linkVersion < 2;
+
+// Old pages restored motor specs listed after the motor even for a stock motor (left over from an earlier
+// Custom pick), and computed with them. Returns those [id, value] pairs; the page shows them as Custom.
+function legacyMotorSpecs(params) {
+    const list = [...params.entries()], last = list.map(([k]) => k).lastIndexOf("motor");
+    return list.slice(last + 1).filter(([k, v]) => v && ["mot_wf", "mot_ts", "mot_ts-u", "mot_if", "mot_is"].includes(k));
+}
+function applyLegacyMotorSpecs(params) {
+    const specs = legacyMotorSpecs(params);
+    if (!specs.length || $("#motor").val() === "Custom") return;
+    $("#motor").val("Custom").trigger("change");
+    for (const [k, v] of specs) $("#" + k).val(v).data("unit-factor", v).trigger("change");
+}
+
 $(function(){
 
     $("select[id$=-u]").each((i, el) => $(el).data("unit-factor", $(el).val())).on("change", update_units);
@@ -75,9 +99,11 @@ function update_units(){
 
 function url_query(){
     var params = new URLSearchParams(window.location.search);
-    $("input.title").val(params.get(""));
+    $("input.title").val(params.get([...params.keys()].find(isVersionKey) ?? ""));
     for ([key, val] of params.entries()) {
-        if (!key || !val) continue;
+        if (!key || isVersionKey(key)) continue;
+        // old pages ignored blank values (showing the default), so old links keep doing that; a blank select means nothing
+        if (val === "" && (isLegacyLink || $("#" + key).is("select, [type=radio], [type=checkbox]"))) continue;
         console.log("Setting", key, "to", val);
         let input = $("#" + key);
         if (val === "^")
@@ -109,5 +135,8 @@ function url_query_set(){
     } else {
         params.set(this.id, this.value);
     }
-    window.history.replaceState({}, "", "?" + params.toString());
+    // the title goes first, under the current version's key
+    const title = $("input.title").val() ?? "";
+    const rest = [...params].filter(([k]) => k && !isVersionKey(k));
+    window.history.replaceState({}, "", "?" + new URLSearchParams([[LINK_VERSION, title], ...rest]).toString());
 }

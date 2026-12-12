@@ -11,17 +11,30 @@ $(function(){
 
     // Read before calculators.js rewrites the URL (it adds "?=" for the title)
     const initialParams = new URLSearchParams(window.location.search);
-    const hasSavedState = [...initialParams.keys()].some(k => k);
+    const hasSavedState = [...initialParams.keys()].some(k => k && !isVersionKey(k)) || isLegacyLink;
+    const fromStartup = window.location.hash === "#startup";
 
     // Links only store changed fields, so restore the old pages' defaults before url_query runs:
     // old Ratio page radius was 1 in; old Startup page (redirects here with #startup) fell back to 60 A
     const legacyDefaults = [];  // re-triggered after url_query so they get written into the link
-    if (hasSavedState) {
-        const fromStartup = window.location.hash === "#startup";
-        if (!fromStartup && !initialParams.has("radius") && !initialParams.has("preset"))
+    if (isLegacyLink) {
+        if (!fromStartup && !initialParams.get("radius") && !initialParams.has("preset"))
             legacyDefaults.push($("#radius").val(1));
-        if (fromStartup && !initialParams.has("maxI"))
+        if (fromStartup && !initialParams.get("maxI"))
             legacyDefaults.push($("#maxI").val(60));
+    }
+
+    // Old Ratio-page links may set the ratio through a speed, current, etc.: replay them once the link is read and motors are known
+    let restored = false, legacyPending = isLegacyLink;
+    function applyLegacyRatio() {
+        if (!restored || !legacyPending || !motors) return;
+        legacyPending = false;
+        applyLegacyMotorSpecs(initialParams);
+        if (fromStartup) return;
+        const r = legacyRatio(initialParams, motors);
+        if (!(r > 0)) return;
+        followRecommendation = false;
+        $("#rat").val(+r.toPrecision(6)).trigger("change");
     }
 
     // Follow the recommended ratio until the student picks their own
@@ -158,7 +171,12 @@ $(function(){
         const name = $("#motor").val();
         $("#motor-specs").prop("open", name === "Custom");
         if (name === "Custom") {
-            $(".motor-prop").prop("disabled", false);
+            // Custom starts from the specs showing (the first motor's on a fresh load, as on the old pages);
+            // store them in the link so it doesn't depend on which motor was picked before
+            if (motors) [["#mot_wf", 0], ["#mot_ts", 1], ["#mot_if", 2], ["#mot_is", 3]].forEach(([sel, i]) => {
+                if ($(sel).val() === "") $(sel).val(motors[Object.keys(motors)[0]][i]);
+            });
+            $(".motor-prop").prop("disabled", false).trigger("change");
         } else if (motors && motors[name]) {
             const m = motors[name];
             $("#mot_wf").val(m[0]);
@@ -179,6 +197,7 @@ $(function(){
         // url_query may have run before the motor list existed
         const fromUrl = initialParams.get("motor");
         $("#motor").val(fromUrl && (motors[fromUrl] || fromUrl === "Custom") ? fromUrl : names[0]).trigger("change");
+        applyLegacyRatio();
     }).catch(error => console.error(error));
 
     // ---- Step 3: goal; rotation and distance are linked through the radius ----
@@ -505,6 +524,8 @@ $(function(){
         if (hasSavedState) {
             relabel($("#preset").val());
             legacyDefaults.forEach(el => el.trigger("change"));
+            restored = true;
+            applyLegacyRatio();
             // old Startup links stored the ratio as sim-ratio
             if ($("#sim-ratio").val() && !$("#rat").val()) {
                 followRecommendation = false;

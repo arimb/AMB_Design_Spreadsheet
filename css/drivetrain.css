@@ -13,6 +13,15 @@ main {
     flex-wrap: nowrap;
 }
 
+/* fields sit at their natural width in a column; cap them at the card so a dropdown shrinks instead of poking out */
+div.page-element div.field {
+    max-width: 100%;
+}
+
+div.page-element div.field > select {
+    min-width: 0;
+}
+
 /* the three input cards share one row on wide screens */
 #step-motor, #step-robot, #step-sprint {
     flex: 1 1 calc(33% - 28px);  /* minus card margins and main's 1em gap */
@@ -25,11 +34,6 @@ div.page-element#intro p {
 
 details#robot-adv, details#battery-adv, details#sim-adv {
     margin: 4px 0;
-}
-
-details#robot-adv summary, details#battery-adv summary, details#sim-adv summary {
-    font-weight: normal;
-    color: var(--muted);
 }
 
 /* feedforward needs less room than the ratio graph next to it */

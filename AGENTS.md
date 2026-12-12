@@ -126,3 +126,21 @@ bd prime                # Refresh Beads context
 
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
+
+## Saved links (URL parameters) — check on every change
+
+Calculator pages save their state in the URL, and people keep those links (team docs, Chief Delphi posts). A saved link must open with **exactly the same inputs and the same results** as when it was saved. The only allowed difference is a calculation error that was fixed on purpose, and then it must be named in the commit message.
+
+How links work (`js/calculators.js`):
+- A link stores **only the fields the student changed**. Everything else means "the default of the day the link was saved". So changing a default changes what every older link means.
+- The link's version is the key holding the page title: current pages write `?2=Title&...` (`LINK_VERSION`, currently `2`). Pre-refactor pages wrote `?=Title&...` (version 1, `isLegacyLink`); for those each page restores that era's defaults for fields the link doesn't list, and writes them back into the link. `linkVersion` gives the number for any future version.
+- Old links skipped blank values (`ilim=` showed the default); version 2 links load blanks as blank.
+- Old pages (`master`, before the refactor): `mechanism.html` (old Ratio page), `startup.html` (now redirects to `mechanism.html#startup`), `drivetrain.html`. Their legacy handling lives in `js/mechanism.js`, `js/mechanism_legacy.js` (replays old "solve the ratio from a speed/current/load/voltage" links in order) and `js/drivetrain.js`.
+
+Before committing any change to a calculator page, check:
+1. **Changed a default value?** Old links depend on it. Add the previous default to that page's legacy defaults for links of the older version (and bump `LINK_VERSION`, keyed on `linkVersion`, if version 2 links would change meaning).
+2. **Renamed or removed a field id, or changed a select's option values or a unit factor?** Map the old id/value to the new one when loading (keep a hidden option if needed, as `drivetrain.html` does for `Stop After`).
+3. **Changed how a field is used in a calculation?** Old links must still compute the same, except for a deliberately fixed error.
+4. **Run the link check** and explain every difference it reports:
+   - `node test/<name>.test.js` for every file in `test/` (includes `mechanism_legacy.test.js`, checked against the old page).
+   - Browser comparison against the last release: `git worktree add <dir>/old master`, junction or symlink this working tree as `<dir>/new`, serve `<dir>` (`python -m http.server 8124 --directory <dir>`), open it and run `test/link_compat.js` (usage at the top of the file) for mechanism, startup and drivetrain. Every field of the old page is changed in turn and loaded into both versions; any field whose loaded value differs is listed.

@@ -13,13 +13,20 @@ $(function(){
     const initialParams = new URLSearchParams(window.location.search);
     // Follow the recommended ratio until the student picks their own
     let followRecommendation = !initialParams.get("rat");
-    // Old links stored up to three gear stages (g1a : g1b ...); turn them into one ratio
-    if (followRecommendation && [1, 2, 3].some(i => initialParams.get(`g${i}a`) || initialParams.get(`g${i}b`))) {
-        let r = 1;
-        for (const i of [1, 2, 3])
-            r *= toNumber(initialParams.get(`g${i}b`), 1) / toNumber(initialParams.get(`g${i}a`), 1);
-        $("#rat").val(+r.toFixed(3));
-        followRecommendation = false;
+    // Old links (no v=) mean the old page's defaults for whatever they don't list (see CLAUDE.md);
+    // re-triggered after url_query so they get written into the link
+    const legacyDefaults = [];
+    if (isLegacyLink) {
+        for (const [id, val] of Object.entries({ ilim: "", slim: "", cofs: "1.1", cofk: "1.0", tmax: "4", dist: "" }))
+            if (!initialParams.get(id)) legacyDefaults.push($("#" + id).val(val));
+        // the old page took up to three gear stages (g1a : g1b ...), each blank stage counting as 1:1
+        if (followRecommendation) {
+            let r = 1;
+            for (const i of [1, 2, 3])
+                r *= toNumber(initialParams.get(`g${i}b`), 1) / toNumber(initialParams.get(`g${i}a`), 1);
+            legacyDefaults.push($("#rat").val(+r.toPrecision(6)));
+            followRecommendation = false;
+        }
     }
 
     let ratioChart, simChart, powerChart, pending, graphData = null;
@@ -40,6 +47,7 @@ $(function(){
         }
         $(".motor-prop").prop("disabled", !!m);
         $("#motor-specs").prop("open", !m);
+        if (!m) $(".motor-prop").trigger("change");  // store Custom's starting specs so the link doesn't depend on the motor picked before
     });
     const request = new XMLHttpRequest();
     request.open("GET", "ref/motors.json", false);
@@ -139,7 +147,7 @@ $(function(){
         const checks = [];
         checks.push(Number.isFinite(sim.time)
             ? { level: "ok", text: `Covers ${nice(dist)} ${distU} in ${sim.time.toFixed(2)} s` +
-                ($("#stop-type").val() === "Predictive" ? ", including stopping" : "") }
+                ($("#stop-type").val() !== "No Stop" ? ", including stopping" : "") }
             : { level: "bad", text: `Doesn't cover ${nice(dist)} ${distU} within ${tmax} s` });
         if (rec && Number.isFinite(sim.time) && (ratio < rec.min * 0.999 || ratio > rec.max * 1.001))
             checks.push({ level: "warn", text: `${(sim.time - fastest).toFixed(2)} s slower than the recommended ${fmtR(rec.best)}:1. ` +
@@ -339,8 +347,8 @@ $(function(){
 
     // ---- Start-up: after calculators.js has restored any URL state ----
     setTimeout(() => {
-        // old links may hold the removed "Stop After" option
-        if (!$("#stop-type").val()) $("#stop-type").val("Predictive");
+        legacyDefaults.forEach(el => el.trigger("change"));
+        if (isLegacyLink) applyLegacyMotorSpecs(initialParams);
         $("#stop-method-field").toggle($("#stop-type").val() !== "No Stop");
         fitLabels();
         schedule();
@@ -382,6 +390,7 @@ function simulate(ratio) {
     const Tslip_k = 9.8 * m * mu_k * r;
     const vmax = wf / ratio * r;
     const stopAtEnd = $("#stop-type").val() !== "No Stop";
+    const stopAfter = $("#stop-type").val() === "Stop After";  // old links only: full power past the distance, then stop
     const method = $("#stop-method").val();
     const stopped = s => s.v < 0.1;
 
@@ -453,7 +462,7 @@ function simulate(ratio) {
     let t = 0, braking = false;
     while (t < tmax) {
         // start braking once the distance left is no more than the stopping distance
-        if (stopAtEnd && !braking && s.x + stopDist(s.v) >= xmax) { braking = true; out.brakeStart = out.t.length; }
+        if (stopAtEnd && !braking && (stopAfter ? s.x > xmax : s.x + stopDist(s.v) >= xmax)) { braking = true; out.brakeStart = out.t.length; }
         step(s, braking);
 
         const battery = s.Vbus;

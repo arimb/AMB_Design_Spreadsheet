@@ -58,14 +58,14 @@
                         <span class="tip tipso-nounderline" tabindex="0" data-tipso="Drive motors in the whole drivetrain: both sides of a tank drive, or one per module on a swerve drive (not the steering motors)">ⓘ</span>
                     </div>
                     <div class="field">
-                        <label for="ilim">Stator current limit per motor</label>
+                        <label for="ilim">Stator current limit</label>
                         <input id="ilim" type="number" step="any" min="0" value="100" placeholder="none">
-                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Stator current limit set in your motor controller code (the current through the motor, not the battery). Sets how hard the robot can accelerate; 80–120 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
+                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Stator current limit for each motor, set in your motor controller code (the current through the motor, not the battery). Sets how hard the robot can accelerate; 80–120 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
-                        <label for="slim">Supply current limit per motor</label>
+                        <label for="slim">Supply current limit</label>
                         <input id="slim" type="number" step="any" min="0" value="50" placeholder="none">
-                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Supply current limit set in your motor controller code (the current drawn from the battery). Keeps the battery from sagging into a brownout; 40–70 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
+                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Supply current limit for each motor, set in your motor controller code (the current drawn from the battery). Keeps the battery from sagging into a brownout; 40–70 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="eff">Gearbox efficiency</label>
@@ -181,6 +181,7 @@
                         <select id="stop-type">
                             <option value="No Stop">still be moving fast</option>
                             <option value="Predictive" selected>come to a stop</option>
+                            <option value="Stop After" hidden>pass the distance, then stop (old links)</option>
                         </select>
                     </div>
                     <div class="field" id="stop-method-field">
