@@ -10,6 +10,16 @@ function formatValue(value, digits = 3) {
     return +(toNumber(value).toFixed(digits));
 }
 
+// Display rounding: about 3 significant figures, whole numbers from 100 up
+function nice(v) {
+    return !Number.isFinite(v) ? "" : Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3);
+}
+
+// Gear ratios: whole numbers from 10 up
+function fmtR(r) {
+    return r >= 10 ? Math.round(r) : nice(r);
+}
+
 function loadJson(path) {
     return new Promise((resolve, reject) => {
         const request = new XMLHttpRequest();
@@ -33,5 +43,5 @@ function loadJson(path) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { toNumber, formatValue, loadJson };
+    module.exports = { toNumber, formatValue, nice, fmtR, loadJson };
 }

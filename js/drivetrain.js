@@ -8,9 +8,6 @@ const TIPSO = { width: null, maxWidth: 300, background: "#1d2621", color: "#fff"
 
 $(function(){
     const num = sel => toNumber($(sel).val());
-    // Display rounding: about 3 significant figures, whole numbers from 100 up
-    const nice = v => !Number.isFinite(v) ? "" : Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3);
-    const fmtR = r => r >= 10 ? Math.round(r) : nice(r);
 
     // Read before calculators.js rewrites the URL (it adds "?=" for the title)
     const initialParams = new URLSearchParams(window.location.search);
