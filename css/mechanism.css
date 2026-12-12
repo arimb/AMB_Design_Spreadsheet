@@ -1,124 +1,206 @@
-div.page-element#motor-el {
-    flex-direction: row;
-    align-content: space-around;
-    padding-top: 1.5em;
-    padding-bottom: 1.5em;
+main {
+    align-items: flex-start;
 }
 
-div.page-element#load-el {
-    align-items: flex-end;
-    justify-content: space-between;
-    padding-top: 1.5em;
-    padding-bottom: 1.5em;
-}
-
-div.page-element#load span {
-    min-width: calc(4.5em - 3px);
-    box-sizing: border-box;
-}
-
-div.page-element#load select {
-    min-width: 4.5em;
-    box-sizing: border-box;
-}
-
-div.page-element#calculation {
-    flex-direction: row;
-    max-width: 100%;
-    align-items: center;
-}
-
-div.inputs {
+div.page-element.step, details.page-element, div.page-element.graph-el {
     flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
+    align-items: stretch;
+    gap: 4px;
 }
 
-div.inputs span {
-    min-width: calc(4.5em - 3px);
-    box-sizing: content-box;
+div.page-element.step#step-type {
+    max-width: 1100px;
+    flex-basis: 100%;
 }
 
-div.inputs select {
-    min-width: 4.5em;
-    box-sizing: content-box;
+div.page-element.step#step-motor, div.page-element.step#step-load {
+    flex: 1 1 380px;
+    max-width: 540px;
 }
 
-div.graph {
-    width: 50vw;
-    max-width: 700px;
+div.page-element.step#step-answer {
+    flex-basis: 100%;
+    max-width: 1100px;
 }
 
-div.max-buttons {
-    flex-direction: row;
-    flex-wrap: wrap;
-    font-size: large;
-    margin-top: 8px;
+div.page-element.graph-el {
+    flex: 1 1 460px;
+    max-width: 540px;
 }
 
-button.max {
+div.page-element h2 {
+    margin: 0 0 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+span.step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    background-color: var(--dark);
+    color: var(--white);
     font-size: 0.8em;
 }
 
-button.max:hover {
-    background-color: var(--dark);
+/* Mechanism type cards */
+div#presets {
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
 }
 
-input[type=radio] {
-    display: none;
-}
-
-canvas#graph {
-    background-color: white;
-}
-
-div.graph {
+button.preset-card {
+    display: flex;
     flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 8.5em;
+    padding: 10px 6px;
+    border: 2px solid var(--dark);
+    border-radius: 8px;
+    background-color: var(--white);
+    cursor: pointer;
+    font-weight: bold;
 }
 
-div.graph-limits {
-    gap: 0.3em;
+button.preset-card span.icon {
+    font-size: 2em;
 }
 
-div.graph-limits input {
-    width: 3em;
+button.preset-card:hover {
+    background-color: var(--med-light);
+    color: var(--white);
 }
 
-h4 {
-    margin: -3px 1em 0 1em;
+button.preset-card.selected {
+    background-color: var(--selected);
+    color: black;
+    box-shadow: 0 0 0 3px var(--dark);
+}
+
+p.blurb, p#recommendation {
+    margin: 6px 4px;
+    line-height: 1.4;
+}
+
+p#recommendation {
+    font-size: 1.15em;
+}
+
+small.hint {
+    color: #233523;
+    margin: -2px 0 6px 5px;
+    font-size: 0.85em;
+}
+
+div.field {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+div.field label {
+    min-width: 10em;
+}
+
+div.field select {
+    margin-left: 3px;
+}
+
+div#pos-vel label {
+    min-width: 0;
+    margin-right: 12px;
+}
+
+div.ratio-field input#rat {
+    max-width: 5em;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+button#use-recommended {
+    margin-left: 10px;
+    cursor: pointer;
+}
+
+/* Pass / warn / fail checks */
+ul#checks {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0;
+}
+
+ul#checks li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 10px;
+    margin: 4px 0;
+    border-radius: 5px;
+    background-color: var(--white);
+    border-left: 6px solid gray;
+}
+
+ul#checks li span.mark {
+    font-weight: bold;
+    width: 1.2em;
     text-align: center;
+}
+
+ul#checks li.ok { border-left-color: #2e9e44; }
+ul#checks li.ok span.mark { color: #2e9e44; }
+ul#checks li.warn { border-left-color: #d08a00; }
+ul#checks li.warn span.mark { color: #d08a00; }
+ul#checks li.bad { border-left-color: #c62828; }
+ul#checks li.bad span.mark { color: #c62828; }
+
+details summary {
+    cursor: pointer;
+    font-weight: bold;
+    margin: 4px 0;
+}
+
+details summary h3 {
+    display: inline;
+}
+
+details[open] > summary {
+    margin-bottom: 6px;
+}
+
+details.page-element {
+    display: block;
+    flex-basis: 100%;
+    max-width: 1100px;
+    border: 3px solid black;
+    border-radius: 5px;
+    margin: 10px;
+    padding: 10px;
+    background-color: var(--light);
+}
+
+details#ratio-tester div.field input {
+    max-width: 4em;
 }
 
 input#total-ratio {
     cursor: pointer;
-    background-color: lightgray;
-    border: 1px solid gray;
 }
 
-div.page-element#examples {
-    max-width: none;
+div.max-buttons {
+    gap: 10px;
+    margin: 8px 0;
 }
 
-summary > * {
+button.max {
+    padding: 6px 10px;
     cursor: pointer;
-    display: inline;
 }
 
-/* div#examples h3 {
-    font-size: 1.5em;
-} */
-
-p {
-    margin-block: 0.3em;
-}
-
-@media only screen and (max-width: 600px) {
-    div.graph {
-        display: none;
-    }
-}
-
-button.copy {
-    font-size: small;
-    margin: 0 auto;
+canvas#ratio-graph {
+    cursor: crosshair;
 }

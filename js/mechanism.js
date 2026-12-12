@@ -1,375 +1,328 @@
-let wf, Ts, If, Is, radius, load, motors;
+let motors;
 
 $(function(){
-    let ready = false;
+    const P = MechanismPresets, A = MechanismAdvice, S = StartupMath;
+    const num = sel => toNumber($(sel).val());
+    // Value at full precision: update_units keeps the unrounded value in data("full-val")
+    function fullVal(sel) {
+        const el = $(sel), shown = parseFloat(el.val()), fv = el.data("full-val");
+        return (fv && +(+fv).toFixed(3) === shown) ? fv : toNumber(el.val());
+    }
+    const fmtR = r => r >= 10 ? Math.round(r) : formatValue(r, 1);
 
-    function refreshIfReady() {
-        if (!ready) {
-            return;
-        }
-        graph_lims();
-        update_vals();
+    // Read before calculators.js rewrites the URL (it adds "?=" for the title)
+    const initialParams = new URLSearchParams(window.location.search);
+    const hasSavedState = [...initialParams.keys()].some(k => k);
+
+    // Links only store changed fields, so restore the old pages' defaults before url_query runs:
+    // old Ratio page radius was 1 in; old Startup page (redirects here with #startup) fell back to 60 A
+    const legacyDefaults = [];  // re-triggered after url_query so they get written into the link
+    if (hasSavedState) {
+        const fromStartup = window.location.hash === "#startup";
+        if (!fromStartup && !initialParams.has("radius") && !initialParams.has("preset"))
+            legacyDefaults.push($("#radius").val(1));
+        if (fromStartup && !initialParams.has("maxI"))
+            legacyDefaults.push($("#maxI").val(60));
     }
 
-    // Copy to startup calculator
-    $("button.copy").on("click", function(){
-        var mass = $("#load").val() * ({ 1: 0.10197}[$("#load-u").val()] ?? 1);
-        var mass_u = {4.448: 0.4535}[$("#load-u").val()] ?? 1;
-        window.open("startup.html?" + 
-            "&motor=" + $("#motor").val() +
-            "&mot_num=" + $("#mot_num").val() +
-            "&volt=" + $("#volt").val() +
-            "&radius=" + $("#radius").val() +
-            "&radius-u=" + $("#radius-u").val() +
-            "&load=" + $("#load").val() +
-            "&load-u=" + $("#load-u").val() +
-            "&mass=" + mass +
-            "&mass-u=" + mass_u +
-            "&gbx_eff=" + $("#gbx_eff").val() +
-            "&sim-ratio=" + $("#rat").val()
-            , "_blank");
-    });
+    // Follow the recommended ratio until the student picks their own
+    let followRecommendation = !initialParams.get("rat");
+    let last = null;  // {ss, radius, load} from the latest recompute, for the MAX buttons
+    let ratioChart, simChart, pending;
+    function schedule() {
+        clearTimeout(pending);
+        pending = setTimeout(recompute, 30);
+    }
 
-    // Set motor properties
-    $("select#motor").on("change", () => {
-        if($("select#motor").val() === "Custom"){
+    // ---- Step 1: mechanism type ----
+    for (const [key, p] of Object.entries(P))
+        $("#presets").append(`<button type="button" class="preset-card" data-preset="${key}"><span class="icon">${p.icon}</span>${p.name}</button>`);
+    $("#presets").on("click", "button.preset-card", function(){ applyPreset($(this).data("preset")); });
+    $("#preset").on("change", function(){ relabel(this.value); });
+
+    const presetOf = () => P[$("#preset").val()];
+
+    function relabel(key) {
+        const p = P[key] || P.custom;
+        $(".preset-card").removeClass("selected").filter(`[data-preset="${key}"]`).addClass("selected");
+        $("#preset-blurb").text(P[key] ? p.blurb : "Pick the closest match. It fills in starting values you can change.");
+        for (const f of ["radius", "mass", "load"]) {
+            $(`#${f}-label`).text(p[f + "Label"]);
+            $(`#${f}-hint`).text(p[f + "Hint"]);
+        }
+    }
+
+    function setWithUnit(id, value, unit) {
+        const sel = $(`#${id}-u`);
+        sel.val(String(unit)).data("unit-factor", sel.val()).trigger("change");
+        $(`#${id}`).removeData("full-val").val(value).trigger("change");
+    }
+
+    function applyPreset(key) {
+        const p = P[key], d = p.defaults, kind = p.target.type;
+        $("#preset").val(key).trigger("change");
+        setWithUnit("radius", d.radius, d.radiusUnit);
+        setWithUnit("mass", d.mass, d.massUnit);
+        setWithUnit("load", d.load, d.loadUnit);
+        $("#volt").val(d.volt ?? 12).trigger("change");
+        $(kind === "pos" ? "#by_pos" : "#by_vel").prop("checked", true).trigger("change");
+        setWithUnit(`stop-${kind}-${p.target.unitKind}`, p.target.value, p.target.unit);
+        if (kind === "pos")
+            $("#stop-type").val("At Speed").trigger("change");
+        followRecommendation = true;
+        schedule();
+    }
+
+    // ---- Step 2: motor ----
+    $("#motor").on("change", () => {
+        const name = $("#motor").val();
+        if (name === "Custom") {
             $(".motor-prop").prop("disabled", false);
-        }else{
-            $("input#mot_wf").val(motors[$("select#motor").val()][0]);
-            $("input#mot_ts").val(motors[$("select#motor").val()][1]);
-            $("select#mot_ts-u").val($("select#mot_ts-u").children()[0].value);
-            $("input#mot_if").val(motors[$("select#motor").val()][2]);
-            $("input#mot_is").val(motors[$("select#motor").val()][3]);
+        } else if (motors && motors[name]) {
+            const m = motors[name];
+            $("#mot_wf").val(m[0]);
+            $("#mot_ts").val(m[1]);
+            $("#mot_ts-u").val($("#mot_ts-u").children()[0].value).data("unit-factor", $("#mot_ts-u").val());
+            $("#mot_if").val(m[2]);
+            $("#mot_is").val(m[3]);
             $(".motor-prop").prop("disabled", true);
         }
-        $("input#mot_num").trigger("change");
+        schedule();
     });
 
-    // Update motor properties
-    $(".motor-prop, input#mot_num, input#volt, input#gbx_eff").on("change", () => {
-        wf = toNumber($("input#mot_wf").val()) * (Math.PI/30) * (toNumber($("input#volt").val())/12);
-        Ts = toNumber($("input#mot_ts").val()) * toNumber($("select#mot_ts-u").val()) * (toNumber($("input#volt").val())/12) * (toNumber($("input#gbx_eff").val())/100) * toNumber($("input#mot_num").val());
-        If = toNumber($("input#mot_if").val()) * (toNumber($("input#volt").val())/12) * toNumber($("input#mot_num").val());
-        Is = toNumber($("input#mot_is").val()) * (toNumber($("input#volt").val())/12) * toNumber($("input#mot_num").val());
-
-        refreshIfReady();
-    });
-
-    // Load motor properties
     loadJson("ref/motors.json").then(data => {
         motors = data;
-        const motor_names = Object.keys(motors);
-        for (let i = motor_names.length-1; i >= 0; i--) {
-            $("select#motor").prepend("<option>" + motor_names[i] + "</option>");
-        }
-        $("select#motor").val(motor_names[0]).trigger("change");
-        ready = true;
-        refreshIfReady();
-    }).catch(error => {
-        console.error(error);
+        const names = Object.keys(motors);
+        for (let i = names.length - 1; i >= 0; i--)
+            $("#motor").prepend("<option>" + names[i] + "</option>");
+        // url_query may have run before the motor list existed
+        const fromUrl = initialParams.get("motor");
+        $("#motor").val(fromUrl && (motors[fromUrl] || fromUrl === "Custom") ? fromUrl : names[0]).trigger("change");
+    }).catch(error => console.error(error));
+
+    // ---- Step 3: goal; rotation and distance are linked through the radius ----
+    function updateGoal() {
+        const pos = $("#by_pos").prop("checked");
+        $(".pos").toggle(pos);
+        $(".vel").toggle(!pos);
+    }
+    $("input[name=pos-vel]").on("change", updateGoal);
+
+    function syncTarget(kind, from) {
+        const r = fullVal("#radius") * num("#radius-u");
+        const rotU = num(`#stop-${kind}-rot-u`), linU = num(`#stop-${kind}-lin-u`);
+        if (!(r > 0) || !rotU || !linU) return;
+        const [src, dst, factor] = from === "rot"
+            ? [`#stop-${kind}-rot`, `#stop-${kind}-lin`, rotU * r / linU]
+            : [`#stop-${kind}-lin`, `#stop-${kind}-rot`, linU / r / rotU];
+        const val = fullVal(src) * factor;
+        $(dst).data("full-val", val).val(formatValue(val));
+    }
+    for (const kind of ["pos", "vel"])
+        for (const from of ["rot", "lin"])
+            $(`#stop-${kind}-${from}`).on("change", () => syncTarget(kind, from));
+    $("#radius").on("change", () => {
+        // keep whichever the mechanism type thinks in (an elevator keeps its travel distance)
+        const from = presetOf() && presetOf().target.unitKind === "lin" ? "lin" : "rot";
+        syncTarget("pos", from);
+        syncTarget("vel", from);
     });
 
-    // Update radius
-    $("input#radius, select#radius-u").on("change", () => {
-        radius = toNumber($("input#radius").val()) * toNumber($("select#radius-u").val());
-        refreshIfReady();
-    });
-    $("input#radius").trigger("change");
+    // ---- Step 4: ratio ----
+    $("#rat").on("input", () => { followRecommendation = false; });
+    $("#use-recommended").on("click", () => { followRecommendation = true; schedule(); });
 
-    // Update load
-    $("input#load, select#load-u").on("change", () => {
-        load = toNumber($("input#load").val()) * toNumber($("select#load-u").val());
-        refreshIfReady();
-    });
-    $("input#load").trigger("change");
+    function setRatio(r) {
+        if (!(r > 0)) return;
+        followRecommendation = false;
+        $("#rat").val(fmtR(r)).trigger("change");
+    }
 
-    // Ratio tester
-    $("div#ratio-tester input").on("change", () => {
+    $("#ratio-tester input").on("change", () => {
         let ratio = 1;
-        $("input.gearB").each((i,el) => { ratio *= toNumber($(el).val(), 1); });
-        $("input.gearA").each((i,el) => { ratio /= toNumber($(el).val(), 1); });
-        $("input#total-ratio").val(formatValue(ratio, 2));
+        $("input.gearB").each((i, el) => { ratio *= toNumber($(el).val(), 1); });
+        $("input.gearA").each((i, el) => { ratio /= toNumber($(el).val(), 1); });
+        $("#total-ratio").val(formatValue(ratio, 2));
     });
-    $("input#total-ratio").on("click", () => {
-        if ($("input#total-ratio").val() !== "")
-            $("input#rat").val($("input#total-ratio").val()).trigger("change");
-    });
+    $("#total-ratio").on("click", () => setRatio(num("#total-ratio")));
 
-    // Calculate outputs from ratio
-    function calculate_vals(ratio){
-        return MechanismMath.calculateMechanismValues({
-            wf,
-            Ts,
-            If,
-            Is,
-            radius,
-            load,
-            motorCount: toNumber($("input#mot_num").val()),
-            voltage: toNumber($("input#volt").val()),
-            rotFUnit: toNumber($("select#rot_f-u").val()),
-            linFUnit: toNumber($("select#lin_f-u").val()),
-            stLoadUnit: toNumber($("select#st_load-u").val()),
-            rotLUnit: toNumber($("select#rot_l-u").val()),
-            linLUnit: toNumber($("select#lin_l-u").val())
-        }, ratio);
+    $("#max_power").on("click", () => last && setRatio(2 * last.load * last.radius / last.ss.Ts));
+    $("#max_eff").on("click", () => last && setRatio(last.radius * last.load / last.ss.Ts * (1 + Math.sqrt(last.ss.Is / last.ss.If))));
+    $("#stall").on("click", () => last && setRatio(last.radius * last.load / last.ss.Ts));
+
+    $("main").on("change", "input, select", schedule);
+
+    // ---- Calculation ----
+    function showMessage(html) {
+        $("#recommendation").html(html);
+        $("#checks").empty();
     }
 
-    // Update ratio based on driving output
-    function update_vals(){
-        let ratio;
-        switch( $("input[type=radio][name=driving]:checked").attr("id") ) {
-            case "rat-c":
-                if ($("input#rat").val() === "") {
-                    draw_graph(0);
-                    return;
-                }
-                ratio = parseFloat($("input#rat").val());
-                break;
-            case "rot_f-c":
-                let rot_speed_free = toNumber($("input#rot_f").val()) * toNumber($("select#rot_f-u").val());
-                ratio = wf / rot_speed_free;
-                break;
-            case "rot_l-c":
-                let rot_speed_loaded = toNumber($("input#rot_l").val()) * toNumber($("select#rot_l-u").val());
-                if (rot_speed_loaded === 0) {
-                    ratio = NaN;
-                    break;
-                }
-                ratio = wf/(2*rot_speed_loaded) * (1 + Math.sqrt(1 - 4*(radius*load/Ts)*(rot_speed_loaded/wf)));
-                break;
-            case "lin_f-c":
-                let lin_speed_free = toNumber($("input#lin_f").val()) * toNumber($("select#lin_f-u").val());
-                ratio = wf / lin_speed_free * radius;
-                break;
-            case "lin_l-c":
-                let lin_speed_loaded = toNumber($("input#lin_l").val()) * toNumber($("select#lin_l-u").val());
-                if (lin_speed_loaded === 0) {
-                    ratio = NaN;
-                    break;
-                }
-                ratio = wf/(2*lin_speed_loaded/radius) * (1 + Math.sqrt(1 - 4*(radius*load/Ts)*(lin_speed_loaded/radius/wf)));
-                break;
-            case "current-c":
-                let current = toNumber($("input#current").val());
-                ratio = radius*load / (Ts/(Is-If)) / (toNumber($("input#mot_num").val()) * current - If);
-                break;
-            case "st_load-c":
-                let stall_load = toNumber($("input#st_load").val()) * toNumber($("select#st_load-u").val());
-                ratio = radius*stall_load/Ts;
-                break;
-            case "st_volt-c":
-                let stall_volt = toNumber($("input#st_volt").val());
-                ratio = radius*load/(Ts * stall_volt / $("input#volt").val() );
-                break;
-            case "max_power-c":
-                ratio = 2*load*radius/Ts;
-                break;
-            case "max_eff-c":
-                ratio = radius*load / Ts * (1 + Math.sqrt(Is/If));
-                break;
-            case "stall-c":
-                ratio = radius*load / Ts;
-                break;
-        }
-        
-        if (!isNaN(ratio)) {
-            let vals = calculate_vals(ratio);
-            $("input#rat").val(formatValue(ratio, 2));
-            $("input#rot_f").val(formatValue(vals[0], 2));
-            $("input#lin_f").val(formatValue(vals[1], 2));
-            $("input#st_load").val(formatValue(vals[2], 2));
-            $("input#rot_l").val(formatValue(vals[3], 2));
-            $("input#lin_l").val(formatValue(vals[4], 2));
-            $("input#current").val(formatValue(vals[5], 2));
-            $("input#st_volt").val(formatValue(vals[6], 2));
-            $("input#eff").val(formatValue(vals[7]*100, 1));
-            draw_graph(formatValue(ratio, 2));
+    function recompute() {
+        if (!motors) return;
+        const n = Math.max(1, Math.round(num("#mot_num")));
+        const volt = num("#volt"), eff = num("#gbx_eff") / 100;
+        const wf0 = num("#mot_wf") * Math.PI / 30, Ts0 = num("#mot_ts") * num("#mot_ts-u"), If0 = num("#mot_if"), Is0 = num("#mot_is");
+        const limit = num("#maxI") || 60;  // per motor; the old Startup page also fell back to 60 A
+        const radius = fullVal("#radius") * num("#radius-u");
+        const mass = fullVal("#mass") * num("#mass-u");
+        const load = fullVal("#load") * num("#load-u");
+        const byPos = $("#by_pos").prop("checked");
+        const kind = byPos ? "pos" : "vel";
+        const target = { type: kind, value: fullVal(`#stop-${kind}-rot`) * num(`#stop-${kind}-rot-u`) };
+
+        if (!(wf0 > 0 && Ts0 > 0 && Is0 > If0 && If0 >= 0))
+            return showMessage("Fill in the motor specs (under <b>Advanced</b>) to see results.");
+        if (!(radius > 0 && mass > 0 && target.value > 0 && volt > 0 && eff > 0))
+            return showMessage("Fill in a radius, weight, goal, voltage and efficiency above zero to see results.");
+
+        const p = { wf: wf0, Ts: Ts0 * eff * n, If: If0 * n, Is: Is0 * n, voltage: volt, currentLimit: limit * n,
+            radius, mass, load, target, stopType: byPos ? $("#stop-type").val() : "At Speed", dt: (num("#dt") || 1) / 1000 };
+        // Steady-state math scales the motor to the battery voltage, as the old Ratio page did
+        const vs = volt / 12;
+        const ss = { wf: wf0 * vs, Ts: Ts0 * vs * eff * n, If: If0 * vs * n, Is: Is0 * vs * n, radius, load, motorCount: n, voltage: volt,
+            rotFUnit: num("#rot_f-u"), linFUnit: num("#lin_f-u"), stLoadUnit: 1, rotLUnit: num("#rot_l-u"), linLUnit: num("#lin_l-u") };
+        last = { ss, radius, load };
+
+        // Most force the motors can push with at a ratio: stall torque, or less if the current limit kicks in
+        const kT = p.Ts / (p.Is - p.If);
+        const maxPush = r => Math.min(ss.Ts * r / radius, kT * (p.currentLimit - p.If) * r / radius);
+        const holdOk = r => A.holdCheck(maxPush(r), load).level !== "bad";
+
+        let minR = num("#min-ratio") || 1, maxR = num("#max-ratio") || 1000;
+        if (!(maxR > minR && minR > 0)) [minR, maxR] = [1, 1000];
+        p.tmax = A.autoMaxTime(p, minR, maxR);
+        $("#tmax").val(formatValue(p.tmax, 2));
+        const sweep = A.sweepRatios(p, minR, maxR, 60);
+        const rec = A.recommendRange(sweep, holdOk);
+
+        if (!rec) {
+            $("#recommendation").html(`<b>No gear ratio between ${fmtR(minR)}:1 and ${fmtR(maxR)}:1 works.</b> The motors can't move this load, or can't reach the goal within ${formatValue(p.tmax, 1)} s. Try more motors, a stronger motor, a higher current limit, or a lighter load.`);
         } else {
-            let id = $("input[type=radio][name=driving]:checked").attr("id").split("-")[0];
-            $("input#" + id).css('background-color', "#bd2d2d");
-            $("div.inputs input:not(#" + id + ")").val("");
-            draw_graph(0);
+            $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(rec.best)}:1</b>` +
+                (rec.max > rec.min ? `. Anything from ${fmtR(rec.min)}:1 to ${fmtR(rec.max)}:1 is nearly as fast.` : "."));
+            if (followRecommendation)
+                $("#rat").val(fmtR(rec.best));
         }
-        
-    }
-    $("div.field select").on("change", update_vals);
+        $("#use-recommended").toggle(!followRecommendation && !!rec);
 
-    $("div.inputs input[type=number]").on("change", function(){
-        $(this).siblings("input[type=radio]").prop("checked", true).trigger("change");
-        if ($(this).val() === "") {
-            $("div.inputs input").not(this).val("");
-            draw_graph(0);
-            return
-        }
-        if ($(this).val() <= 0) {
-            $(this).css('background-color', "#bd2d2d");
-            $("div.inputs input").not(this).val("");
-            draw_graph(0);
+        const ratio = num("#rat");
+        drawRatioGraph(sweep, rec, minR, maxR, p.tmax, ratio);
+        if (!(ratio > 0)) {
+            $("#checks").html('<li class="info"><span class="mark">ℹ</span>Enter a gear ratio to check it.</li>');
             return;
         }
-        update_vals();
-    });
 
-    $("input[type=radio]").on("change", function(){
-        $("button.max").css("background-color", "var(--med-light)");
-        $("div.inputs input[type=number]").css("background-color", "white");
-        $("input[type=radio]:checked").siblings("input[type=number]").css("background-color", "var(--selected)");
-    })
+        // Give the chosen ratio the full time budget: a slower-but-valid ratio shouldn't show as failing
+        const simP = { ...p, tmax: 30 };
+        const sim = S.simulateMechanism(simP, ratio);
+        const time = S.timeToTarget(sim, simP);
+        const hold = A.holdCheck(maxPush(ratio), load);
+        const vals = MechanismMath.calculateMechanismValues(ss, ratio);
+        const checks = [
+            Number.isFinite(time)
+                ? { level: "ok", text: `Reaches the goal in ${time.toFixed(2)} s` }
+                : { level: "bad", text: `Doesn't reach the goal within ${formatValue(simP.tmax, 1)} s` },
+            hold
+        ];
+        // "while moving" current makes no sense if it can't move
+        if (hold.level !== "bad")
+            checks.push(A.currentCheck(vals[5], limit));
+        const firstFree = sim.limited.findIndex(l => !l);
+        if (Number.isFinite(time) && firstFree > 1)
+            checks.push({ level: "info", text: `The current limit holds it back for the first ${sim.t[firstFree].toFixed(2)} s. That's normal for a fast start.` });
+        const marks = { ok: "✓", warn: "⚠", bad: "✗", info: "ℹ" };
+        $("#checks").html(checks.map(c => `<li class="${c.level}"><span class="mark">${marks[c.level]}</span>${c.text}</li>`).join(""));
 
-    $("button.max").on("click", function(){
-        $("button.max").css("background-color", "var(--med-light)");
-        $(this).find("input").prop("checked", true).trigger("change");
-        $(this).css("background-color", "var(--selected)");
-        update_vals();
-    });
-    $("button.max").on("mouseenter", function(){
-        if (!$(this).children("input").prop("checked"))
-            $(this).css("background-color", "var(--dark)");
-    }).on("mouseleave", function(){
-        if (!$(this).children("input").prop("checked"))
-            $(this).css("background-color", "var(--med-light)");
-    });
+        // Details table (stall load converted to its own unit here, since stLoadUnit is 1)
+        const ids = ["rot_f", "lin_f", "st_load", "rot_l", "lin_l", "current", "st_volt", "eff"];
+        vals[2] /= num("#st_load-u");
+        vals[7] *= 100;
+        ids.forEach((id, i) => $(`#${id}`).removeData("full-val").val(Number.isFinite(vals[i]) ? formatValue(vals[i], 2) : ""));
 
-    // Update graph limits
-    function graph_lims(){
-        const limits = MechanismMath.calculateMechanismGraphLimits({
-            load,
-            radius,
-            Ts,
-            Is,
-            If
-        });
-        $("input#gr-min").val(formatValue(limits.min, 2));
-        $("input#gr-max").val(formatValue(limits.max, 2));
+        drawSimGraph(sim, simP, n);
     }
 
-    // Draw graph
-    function draw_graph(ratio){
-        $("canvas#graph").remove();
-        $("div.graph").prepend('<canvas id="graph"></canvas>');
-        
-        let ratios = [];
-        let data = [];
-        const min = parseFloat($("input#gr-min").val());
-        const max = parseFloat($("input#gr-max").val());
-        for (let r = min; r < max+1e-3; r*=Math.pow(max/min, 1/30)) {
-            ratios.push(r);
-            data.push(calculate_vals(r));
-        }
-        new Chart("graph", {
+    // ---- Graphs ----
+    function drawRatioGraph(sweep, rec, minR, maxR, tmax, ratio) {
+        const pts = sweep.map(s => ({ x: s.ratio, y: Number.isFinite(s.time) ? s.time : null }));
+        const band = rec ? pts.filter(pt => pt.x >= rec.min * (1 - 1e-9) && pt.x <= rec.max * (1 + 1e-9)) : [];
+        const datasets = [
+            { data: pts, borderColor: "black", pointRadius: 0, spanGaps: false },
+            { data: band, borderColor: "#2e9e44", borderWidth: 6, pointRadius: 0 }
+        ];
+        // Zoom to the interesting part: up to 4x the fastest time
+        const fastest = Math.min(...sweep.map(s => s.time));
+        const yMax = Number.isFinite(fastest) ? Math.min(tmax, 4 * fastest) : tmax;
+        if (ratio > 0)
+            datasets.push({ data: [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], borderColor: "red", borderDash: [5, 5], pointRadius: 0 });
+        if (ratioChart) ratioChart.destroy();
+        ratioChart = new Chart("ratio-graph", {
             type: "line",
-            data: {
-                labels: ratios,
-                datasets: [{
-                    data: data.map(function(value,_) { return value[0]*$("select#rot_f-u").val()/6.283; }),
-                    label: "Free Rot. Speed",
-                    borderColor: "red",
-                    fill: false,
-                    pointRadius: 0
-                },{
-                    data: data.map(function(value,_) { return value[3]*$("select#rot_l-u").val()/6.283; }),
-                    label: "Loaded Rot. Speed",
-                    borderColor: "magenta",
-                    fill: false,
-                    pointRadius: 0
-                },{
-                    data: data.map(function(value,_) { return value[5]; }),
-                    label: "Current",
-                    borderColor: "orange",
-                    fill: false,
-                    pointRadius: 0,
-                    yAxisID: "y3"
-                },{
-                    data: data.map(function(value,_) { return value[6]; }),
-                    label: "Stall Voltage",
-                    borderColor: "green",
-                    fill: false,
-                    yAxisID: "y2",
-                    pointRadius: 0
-                },{
-                    data: data.map(function(value,_) { return 100*value[7]; }),
-                    label: "Efficiency",
-                    borderColor: "blue",
-                    fill: false,
-                    pointRadius: 0,
-                    yAxisID: "y3"
-                },
-                {
-                    data: [{x: (ratio ? ratio : 0), y: 0}, {x: (ratio ? ratio : 0), y: (ratio ? 1 : 0)}],
-                    borderColor: "red",
-                    borderDash: [5, 5],
-                    fill: false,
-                    pointRadius: 0,
-                    yAxisID: "hidden",
-                    hiddenLegend: true
-                }]
-            },
+            data: { datasets },
             options: {
-                responsive: true,
-                animation: {
-                    duration: 0
-                },
+                animation: { duration: 0 },
+                onClick: (e, _, chart) => setRatio(chart.scales.x.getValueForPixel(e.x)),
                 scales: {
-                    x: {
-                        display: true,
-                        type: "logarithmic",
-                        title: {
-                            display: true,
-                            text: "Gear Ratio (X:1)",
-                            padding: {
-                                top: 0
-                            }
-                        },
-                        min: min,
-                        max: max
-                    },
-                    y: {
-                        display: true,
-                        position: "left",
-                        title: {
-                            display: true,
-                            text: "Speed (rev/s)"
-                        }
-                    },
-                    y3: {
-                        display: true,
-                        position: "right",
-                        title: {
-                            display: true,
-                            text: "Current (A), Efficiency (%)"
-                        }
-                    },
-                    y2: {
-                        display: true,
-                        position: "right",
-                        title: {
-                            display: true,
-                            text: "Voltage (V)"
-                        }
-                    },
-                    hidden: {
-                        display: false,
-                        position: "right"
-                    }
+                    x: { type: "logarithmic", min: minR, max: maxR, title: { display: true, text: "Gear ratio (X:1)" } },
+                    y: { min: 0, max: yMax * 1.05, title: { display: true, text: "Time to reach goal (s)" } }
                 },
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: "top",
-                        labels: {
-                            filter: function(legend_item, _) {
-                                return legend_item["lineDash"].length === 0;
-                            },
-                            font: {
-                                size: 11
-                            },
-                            color: "black"
-                        }
-                    }
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            }
+        });
+    }
+
+    function drawSimGraph(sim, p, n) {
+        const lin = presetOf() ? presetOf().target.unitKind === "lin" : false;
+        const uSel = `#stop-${p.target.type}-${lin ? "lin" : "rot"}-u`;
+        const uVal = num(uSel), uName = $(uSel + " option:selected").text();
+        const toDisp = q => lin ? q * p.radius / uVal : q / uVal;
+        const step = Math.max(1, Math.ceil(sim.t.length / 400));
+        const series = (arr, f) => sim.t.filter((_, i) => i % step === 0).map((t, j) => ({ x: t, y: f(arr[j * step]) }));
+        const tEnd = sim.t[sim.t.length - 1];
+
+        const datasets = [];
+        if (p.target.type === "pos")
+            datasets.push({ label: "Position", data: series(sim.x, toDisp), borderColor: "blue", pointRadius: 0, yAxisID: "y" });
+        const byPos = p.target.type === "pos";
+        datasets.push(
+            { label: "Speed", data: series(sim.v, toDisp), borderColor: "green", pointRadius: 0, yAxisID: byPos ? "yv" : "y" },
+            { label: "Goal", data: [{ x: 0, y: toDisp(p.target.value) }, { x: tEnd, y: toDisp(p.target.value) }], borderColor: "red", borderDash: [5, 5], pointRadius: 0, yAxisID: "y" },
+            { label: "Current per motor", data: series(sim.current, c => c / n), borderColor: "orange", pointRadius: 0, yAxisID: "y2" },
+            { label: "Acceleration", data: series(sim.a, a => a), borderColor: "magenta", pointRadius: 0, yAxisID: "y3", hidden: true }
+        );
+        const yTitle = byPos ? `Position (${uName})` : `Speed (${uName})`;
+        if (simChart) simChart.destroy();
+        simChart = new Chart("sim-graph", {
+            type: "line",
+            data: { datasets },
+            options: {
+                animation: { duration: 0 },
+                scales: {
+                    x: { type: "linear", min: 0, max: tEnd, title: { display: true, text: "Time (s)" } },
+                    y: { position: "left", title: { display: true, text: yTitle } },
+                    yv: { position: "right", display: "auto", title: { display: true, text: `Speed (${uName}/s)` }, grid: { drawOnChartArea: false } },
+                    y2: { position: "right", title: { display: true, text: "Current (A)" }, grid: { drawOnChartArea: false } },
+                    y3: { position: "right", display: "auto", title: { display: true, text: "Acceleration (rad/s²)" }, grid: { drawOnChartArea: false } }
                 }
             }
-        })
+        });
     }
-    setTimeout(() => { draw_graph(); }, 100);
-    $("div.graph-limits input").on("change", draw_graph);
+
+    // ---- Start-up: after calculators.js has restored any URL state ----
+    setTimeout(() => {
+        updateGoal();
+        if (hasSavedState) {
+            relabel($("#preset").val());
+            legacyDefaults.forEach(el => el.trigger("change"));
+            // old Startup links stored the ratio as sim-ratio
+            if ($("#sim-ratio").val() && !$("#rat").val()) {
+                followRecommendation = false;
+                $("#rat").val($("#sim-ratio").val());
+            }
+            schedule();
+        } else {
+            applyPreset("arm");
+        }
+    });
 });

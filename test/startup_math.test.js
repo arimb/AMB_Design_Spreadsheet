@@ -1,0 +1,59 @@
+const assert = require("node:assert/strict");
+const { simulateMechanism, timeToTarget } = require("../js/startup_math.js");
+
+function runTest(name, fn) {
+    try {
+        fn();
+        console.log(`ok - ${name}`);
+    } catch (error) {
+        console.error(`not ok - ${name}`);
+        throw error;
+    }
+}
+
+const motor = { wf: 6380 * Math.PI / 30, Ts: 4.69, If: 1.5, Is: 257, voltage: 12, currentLimit: 60 };
+const arm = { ...motor, radius: 0.6, mass: 5, load: 20, target: { type: "pos", value: Math.PI / 2 }, stopType: "Full Speed", dt: 0.001, tmax: 3 };
+
+runTest("load too high returns not reached", () => {
+    const p = { ...arm, radius: 0.0254, load: 10000 };
+    assert.equal(timeToTarget(simulateMechanism(p, 1), p), Infinity);
+});
+
+runTest("arm reaches 90deg", () => {
+    const t = timeToTarget(simulateMechanism(arm, 100), arm);
+    assert.ok(t > 0.05 && t < 3, `time ${t}`);
+});
+
+runTest("higher current limit is not slower", () => {
+    const hi = { ...arm, currentLimit: 120 };
+    const lo = { ...arm, currentLimit: 40 };
+    assert.ok(timeToTarget(simulateMechanism(hi, 100), hi) <= timeToTarget(simulateMechanism(lo, 100), lo));
+});
+
+runTest("velocity target stops at speed", () => {
+    const p = { ...motor, radius: 0.05, mass: 1, load: 0, target: { type: "vel", value: 300 }, stopType: "Full Speed", dt: 0.001, tmax: 3 };
+    const r = simulateMechanism(p, 1);
+    assert.ok(r.v[r.v.length - 1] >= 300);
+    assert.ok(Number.isFinite(timeToTarget(r, p)));
+});
+
+runTest("stopped type ends near target at low speed", () => {
+    const p = { ...arm, stopType: "Stopped" };
+    const r = simulateMechanism(p, 100);
+    assert.ok(Number.isFinite(timeToTarget(r, p)));
+    assert.ok(Math.abs(r.v[r.v.length - 1]) < Math.max(...r.v) * 0.2);
+});
+
+runTest("zero mass returns not-reached without hanging", () => {
+    const p = { ...arm, mass: 0 };
+    const r = simulateMechanism(p, 100);
+    assert.equal(timeToTarget(r, p), Infinity);
+    assert.ok(r.t.every(Number.isFinite));
+});
+
+runTest("unstable stiff sim is not reported as reached", () => {
+    // light roller at a huge ratio: top speed 1.8 rad/s can never reach 180 rad/s
+    const p = { wf: 6000 * Math.PI / 30, Ts: 6.38, If: 2, Is: 366, voltage: 12, currentLimit: 40, radius: 0.0254, mass: 0.227, load: 4.448,
+        target: { type: "vel", value: 180 }, stopType: "At Speed", dt: 0.001, tmax: 1 };
+    assert.equal(timeToTarget(simulateMechanism(p, 355), p), Infinity);
+});

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <title>Mechanism Ratio Calculator - AMB Robotics Calculator</title>
+        <title>Mechanism Calculator - AMB Robotics Calculator</title>
         <link rel="icon" href="img/logo.png">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,6 +14,9 @@
         <script src="js/tipso.min.js"></script>
         <script src="js/shared.js"></script>
         <script src="js/mechanism_math.js"></script>
+        <script src="js/startup_math.js"></script>
+        <script src="js/mechanism_advice.js"></script>
+        <script src="js/mechanism_presets.js"></script>
         <script src="js/calculators.js"></script>
         <script src="js/mechanism.js"></script>
     </head>
@@ -23,7 +26,7 @@
                 <img src="img/logo.png" class="logo" alt="logo">
             </a>
             <div class="header-title">
-                <h1>Mechanism Ratio Calculator</h1>
+                <h1>Mechanism Calculator</h1>
                 <input class="title" type="text">
             </div>
             <div style="flex: 1;"></div>
@@ -38,49 +41,83 @@
             </div>
         </header>
         <main>
-            <div class="page-element" id="motor-el">
-                <select id="motor">
-                    <option>Custom</option>
-                </select>
-                <div class="break"></div>
+            <!-- Kept hidden so links from the old Ratio/Startup pages still load -->
+            <input type="hidden" id="preset">
+            <input type="hidden" id="dt" value="1">
+            <input type="hidden" id="tmax" value="3">
+            <input type="hidden" id="sim-ratio">
+
+            <div class="page-element step" id="step-type">
+                <h2><span class="step-num">1</span> What are you building?</h2>
+                <div id="presets"></div>
+                <p id="preset-blurb" class="blurb"></p>
+            </div>
+
+            <div class="page-element step" id="step-motor">
+                <h2><span class="step-num">2</span> What's driving it?</h2>
                 <div class="field">
-                    <label for="mot_wf">Free Speed</label>
-                    <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                    &nbsp;rpm
-                </div>
-                <div class="field">
-                    <label for="mot_ts">Stall Torque</label>
-                    <input id="mot_ts" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                    <select id="mot_ts-u" class="motor-update motor-prop">
-                        <option value="1">Nm</option>
-                        <option value="0.00706">oz-in</option>
-                        <option value="1.35582">ft-lbs</option>
+                    <label for="motor">Motor</label>
+                    <select id="motor">
+                        <option>Custom</option>
                     </select>
                 </div>
                 <div class="field">
-                    <label for="mot_if">Free Current</label>
-                    <input id="mot_if" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                    &nbsp;Amps
-                </div>
-                <div class="field">
-                    <label for="mot_is">Stall Current</label>
-                    <input id="mot_is" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
-                    &nbsp;Amps
-                </div>
-                <div class="field">
-                    <label for="mot_num">Number of Motors</label>
+                    <label for="mot_num">Number of motors</label>
                     <input id="mot_num" class="motor-update" type="number" min="1" step="1" value="1">
                 </div>
                 <div class="field">
-                    <label for="volt" data-tipso="Voltage at the motor leads">Provided Voltage</label>
-                    <input id="volt" class="motor-update" type="number" step="any" min="0" value="12">
-                    &nbsp;Volts
+                    <label for="maxI">Current limit per motor</label>
+                    <input id="maxI" type="number" step="any" min="0" value="40">
+                    <span>&nbsp;A</span>
                 </div>
+                <small class="hint">The most current your motor controller lets each motor draw. 40 A is a safe starting point.</small>
+                <details id="advanced">
+                    <summary>Advanced</summary>
+                    <div class="field">
+                        <label for="volt">Battery voltage</label>
+                        <input id="volt" class="motor-update" type="number" step="any" min="0" value="12">
+                        <span>&nbsp;V</span>
+                    </div>
+                    <small class="hint">Voltage at the motor. Use ~10 V for things that run late in a match.</small>
+                    <div class="field">
+                        <label for="gbx_eff">Gearbox efficiency</label>
+                        <input id="gbx_eff" type="number" step="any" min="0" max="100" value="90">
+                        <span>&nbsp;%</span>
+                    </div>
+                    <small class="hint">How much power survives the gears, chains and belts. 90% is typical; use ~80% for long chains.</small>
+                    <div class="field">
+                        <label for="mot_wf">Free speed</label>
+                        <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                        <span>&nbsp;rpm</span>
+                    </div>
+                    <div class="field">
+                        <label for="mot_ts">Stall torque</label>
+                        <input id="mot_ts" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                        <select id="mot_ts-u" class="motor-update motor-prop">
+                            <option value="1">Nm</option>
+                            <option value="0.00706">oz-in</option>
+                            <option value="1.35582">ft-lbs</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="mot_if">Free current</label>
+                        <input id="mot_if" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                        <span>&nbsp;A</span>
+                    </div>
+                    <div class="field">
+                        <label for="mot_is">Stall current</label>
+                        <input id="mot_is" class="motor-update motor-prop" type="number" step="any" min="0" disabled>
+                        <span>&nbsp;A</span>
+                    </div>
+                    <small class="hint">Motor specs are filled in for you. Pick "Custom" motor to type your own.</small>
+                </details>
             </div>
-            <div class="page-element" id="load-el">
+
+            <div class="page-element step" id="step-load">
+                <h2><span class="step-num">3</span> Tell us about it</h2>
                 <div class="field">
-                    <label for="radius" data-tipso="Distance from the axis of rotation to the point the load force is applied. Also the radius used to translate rotational to linear motion">Radius</label>
-                    <input id="radius" type="number" step="any" min="0" value="1">
+                    <label for="radius" id="radius-label">Radius</label>
+                    <input id="radius" type="number" step="any" min="0" value="24">
                     <select id="radius-u">
                         <option value="0.0254" class="imperial">inch</option>
                         <option value="0.001" class="metric">mm</option>
@@ -88,8 +125,18 @@
                         <option value="1">meter</option>
                     </select>
                 </div>
+                <small class="hint" id="radius-hint"></small>
                 <div class="field">
-                    <label for="load" data-tipso="Steady-state force applied on the mechanism at the above radius">Load Force</label>
+                    <label for="mass" id="mass-label">Mass</label>
+                    <input id="mass" type="number" step="any" min="0" value="10">
+                    <select id="mass-u">
+                        <option value="0.4535" class="imperial">lbs</option>
+                        <option value="1" class="metric">kg</option>
+                    </select>
+                </div>
+                <small class="hint" id="mass-hint"></small>
+                <div class="field">
+                    <label for="load" id="load-label">Load Force</label>
                     <input id="load" type="number" step="any" min="0" value="50">
                     <select id="load-u">
                         <option value="4.448" class="imperial">lbs</option>
@@ -97,166 +144,148 @@
                         <option value="1" class="metric">N</option>
                     </select>
                 </div>
-                <div class="field">
-                    <label for="gbx_eff" data-tipso="Percent of mechanical power transferred from the motor to the mechanism output">Efficiency</label>
-                    <input id="gbx_eff" type="number" step="any" min="0" max="100" value="90">
-                    <span>&nbsp;%</span>
+                <small class="hint" id="load-hint"></small>
+
+                <div class="field" id="pos-vel">
+                    <span>Goal:&nbsp;</span>
+                    <label><input type="radio" id="by_pos" name="pos-vel" checked> move a distance</label>
+                    <label><input type="radio" id="by_vel" name="pos-vel"> reach a speed</label>
                 </div>
-                <button class="copy">
-                    <span>COPY TO STARTUP CALC</span>
-                </button>
+                <div class="field pos">
+                    <label for="stop-pos-rot">Distance</label>
+                    <input id="stop-pos-rot" type="number" step="any" min="0" value="90">
+                    <select id="stop-pos-rot-u">
+                        <option value="0.01745">degrees</option>
+                        <option value="6.2832">rotations</option>
+                        <option value="1">radians</option>
+                    </select>
+                    <span>&nbsp;or&nbsp;</span>
+                    <input id="stop-pos-lin" type="number" step="any" min="0" value="3.141">
+                    <select id="stop-pos-lin-u">
+                        <option value="0.3048" class="imperial">feet</option>
+                        <option value="1" class="metric">meter</option>
+                        <option value="0.0254">inch</option>
+                        <option value="0.001">mm</option>
+                    </select>
+                </div>
+                <div class="field pos">
+                    <label for="stop-type">At the end it should</label>
+                    <select id="stop-type">
+                        <option value="At Speed">still be moving fast</option>
+                        <option value="Stopped">come to a stop</option>
+                    </select>
+                </div>
+                <div class="field vel">
+                    <label for="stop-vel-rot">Speed</label>
+                    <input id="stop-vel-rot" type="number" step="any" min="0" value="5000">
+                    <select id="stop-vel-rot-u">
+                        <option value="0.10472">rpm</option>
+                        <option value="6.2832">rev/s</option>
+                        <option value="1">rad/s</option>
+                    </select>
+                    <span>&nbsp;or&nbsp;</span>
+                    <input id="stop-vel-lin" type="number" step="any" min="0" value="1047.41">
+                    <select id="stop-vel-lin-u">
+                        <option value="0.3048" class="imperial">ft/s</option>
+                        <option value="1" class="metric">m/s</option>
+                        <option value="0.0254">in/s</option>
+                        <option value="0.001">mm/s</option>
+                    </select>
+                </div>
+                <small class="hint">Rotation and straight-line distance are linked through the radius. Fill in whichever you know.</small>
             </div>
-            <div class="page-element" id="ratio-tester">
-                <h4 data-tipso="Sandbox to test different reductions. Click on the total ratio to copy below.">Ratio Tester</h4>
-                <div class="field">
-                    <input class="gearA" id="gA1" type="number" step="any" min="0">
-                    <span>&nbsp;:&nbsp;</span>
-                    <input class="gearB" id="gB1" type="number" step="any" min="0">
-                </div>
-                <div class="field">
-                    <input class="gearA" id="gA2" type="number" step="any" min="0">
-                    <span>&nbsp;:&nbsp;</span>
-                    <input class="gearB" id="gB2" type="number" step="any" min="0">
-                </div>
-                <div class="field">
-                    <input class="gearA" id="gA3" type="number" step="any" min="0">
-                    <span>&nbsp;:&nbsp;</span>
-                    <input class="gearB" id="gB3" type="number" step="any" min="0">
-                </div>
-                <div class="field">
-                    <input class="gearA" id="gA4" type="number" step="any" min="0">
-                    <span>&nbsp;:&nbsp;</span>
-                    <input class="gearB" id="gB4" type="number" step="any" min="0">
-                </div>
-                <div class="field">
-                    <label>Total: </label>
-                    <input id="total-ratio" type="number" step="any" min="0" readonly>
-                    <span>&nbsp;: 1</span>
-                </div>
-            </div>
+
             <div class="break"></div>
-            <div class="page-element" id="calculation">
-                <div class="inputs">
+
+            <div class="page-element step" id="step-answer">
+                <h2><span class="step-num">4</span> Your gear ratio</h2>
+                <p id="recommendation"></p>
+                <div class="field ratio-field">
+                    <label for="rat">Gear ratio</label>
+                    <input id="rat" type="number" step="any" min="0">
+                    <span>&nbsp;: 1</span>
+                    <button id="use-recommended" type="button">use recommended</button>
+                </div>
+                <small class="hint">Motor turns per output turn. Type your own, or click the graph below.</small>
+                <ul id="checks"></ul>
+                <details id="ratio-tester">
+                    <summary>Build this ratio from gears, sprockets or pulleys</summary>
+                    <small class="hint">One stage per row: driving (smaller) : driven (bigger) teeth. Click the total to use it.</small>
+                    <div class="field"><input class="gearA" id="gA1" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB1" type="number" step="any" min="0"></div>
+                    <div class="field"><input class="gearA" id="gA2" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB2" type="number" step="any" min="0"></div>
+                    <div class="field"><input class="gearA" id="gA3" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB3" type="number" step="any" min="0"></div>
+                    <div class="field"><input class="gearA" id="gA4" type="number" step="any" min="0"><span>&nbsp;:&nbsp;</span><input class="gearB" id="gB4" type="number" step="any" min="0"></div>
                     <div class="field">
-                        <label for="rat" data-tipso="Reduction ratio between motor(s) and output">Gear Ratio</label>
-                        <input id="rat" type="number" step="any" min="0">
+                        <label for="total-ratio">Total</label>
+                        <input id="total-ratio" type="number" step="any" min="0" readonly>
                         <span>&nbsp;: 1</span>
-                        <input id="rat-c" type="radio" name="driving" checked>
                     </div>
-                    <div class="field">
-                        <label for="rot_f" data-tipso="Maximum rotational output speed when no load is applied">Free Rotational Speed</label>
-                        <input id="rot_f" type="number" step="any" min="0">
-                        <select id="rot_f-u">
-                            <option value="6.283">rev/s</option>
-                            <option value="0.10472">rpm</option>
-                            <option value="1">rad/s</option>
-                        </select>
-                        <input id="rot_f-c" type="radio" name="driving">
-                    </div>
-                    <div class="field">
-                        <label for="rot_l" data-tipso="Rotational output speed when the load is applied">Loaded Rotational Speed</label>
-                        <input id="rot_l" type="number" step="any" min="0">
-                        <select id="rot_l-u">
-                            <option value="6.283">rev/s</option>
-                            <option value="0.10472">rpm</option>
-                            <option value="1">rad/s</option>
-                        </select>
-                        <input id="rot_l-c" type="radio" name="driving">
-                    </div>
-                    <div class="field">
-                        <label for="lin_f" data-tipso="Maximum linear output speed of the load radius when no load is applied">Free Linear Speed</label>
-                        <input id="lin_f" type="number" step="any" min="0">
-                        <select id="lin_f-u">
-                            <option value="0.3048" class="imperial">feet/s</option>
-                            <option value="1" class="metric">m/s</option>
-                            <option value="0.0254">inch/s</option>
-                        </select>
-                        <input id="lin_f-c" type="radio" name="driving">
-                    </div>
-                    <div class="field">
-                        <label for="lin_l" data-tipso="Linear output speed of the load radius when the load is applied">Loaded Linear Speed</label>
-                        <input id="lin_l" type="number" step="any" min="0">
-                        <select id="lin_l-u">
-                            <option value="0.3048" class="imperial">feet/s</option>
-                            <option value="1" class="metric">m/s</option>
-                            <option value="0.0254">inch/s</option>
-                        </select>
-                        <input id="lin_l-c" type="radio" name="driving">
-                    </div>
-                    <div class="field">
-                        <label for="current" data-tipso="Current drawn by each motor when load is applied">Current Per Motor</label>
-                        <input id="current" type="number" step="any" min="0">
-                        <span>&nbsp;Amps</span>
-                        <input id="current-c" type="radio" name="driving">
-                    </div>
-                    <div class="field">
-                        <label for="st_load" data-tipso="Load force needed to apply at the given radius (instead of the load specified above) to stall the system">Stall Load</label>
-                        <input id="st_load" type="number" step="any" min="0">
-                        <select id="st_load-u">
-                            <option value="4.448" class="imperial">lbs</option>
-                            <option value="9.81">kg</option>
-                            <option value="1" class="metric">N</option>
-                        </select>
-                        <input id="st_load-c" type="radio" name="driving">
-                    </div>
-                    <div class="field">
-                        <label for="st_volt" data-tipso="Voltage to give the motor (instead of the voltage specified above) to stall the system with the specified load">Stall Voltage</label>
-                        <input id="st_volt" type="number" step="any" min="0">
-                        <span>&nbsp;Volts</span>
-                        <input id="st_volt-c" type="radio" name="driving">
-                    </div>
-                    <div class="field">
-                        <label for="eff" data-tipso="Efficiency of converting electrical energy at the motor input to mechanical energy at the motor output">Motor Efficiency</label>
-                        <input id="eff" type="number" step="any" readonly>
-                        <span>&nbsp;%</span>
-                    </div>
-                    <div class="max-buttons">
-                        <button class="max" id="max_power" data-tipso="Set the gear ratio so that the motor(s) are working at their maximum output power for the provided load">
-                            <a></a>
-                            <input id="max_power-c" type="radio" name="driving">
-                            MAX POWER
-                        </button>
-                        <button class="max" id="max_eff" data-tipso="Set the gear ratio so that the motor(s) are working at their maximum efficiency for the provided load">
-                            <input id="max_eff-c" type="radio" name="driving">
-                            MAX EFFICIENCY
-                        </button>
-                        <button class="max" id="stall" data-tipso="Set the gear ratio so that the motor(s) are stalled for the provided load">
-                            <input id="stall-c" type="radio" name="driving">
-                            STALL
-                        </button>
-                    </div>
-                </div>
-                <div class="graph">
-                    <canvas id="graph"></canvas>
-                    <div class="graph-limits">
-                        <input id="gr-min" type="number" step="any">
-                        <label for="gr-min" data-tipso="Graph minimum ratio (default is the max power ratio)">min</label>
-                        <div style="flex: 1;"></div>
-                        <label for="gr-max" data-tipso="Graph maximum ratio (default is the max efficiency ratio)">max</label>
-                        <input id="gr-max" type="number" step="any">
-                    </div>
-                </div>
-            </div>
-            <div style="width: 100%; height: 15px;"></div>
-            <div class="page-element" id="examples">
-                <details>
-                    <summary>
-                        <h3>
-                            Example Uses
-                        </h3>
-                    </summary>
-                    <div style="width: 100%; height: 10px;"></div>
-                    <p>
-                        <b>Winch:</b> As an endgame, you need to winch up the robot by spinning a cable around a circular drum. For radius, enter the drum's radius. For load, enter the weight of the robot (154lb max = 125lb robot + 15lb bumpers + 14lb battery). Since this is an end game task, change Voltage Applied to 10V to account for battery drop throughout the match. Then specify a desired loaded linear speed that the winch should climb, a maximum allowable current draw to keep the breakers from tripping, or a maximum allowable stall load to protect the motors. Change the number and type of motors to find a combination that gives acceptable values. Then use the ratio tester to find a set of reductions (e.g. spur gears, chains, belts, planetaries) that approximates the desired ratio.
-                    </p>
-                    <p>
-                        <b>Elevator:</b> You need to lift a load with a motor connected to a linear elevator system. For radius, enter the radius of the pulley, sprocket, or drum driving the elevator. For load, enter the weight of the elevator carriage. Then specify a desired loaded linear speed that the elevator should raise, a maximum allowable current draw to keep the breakers from tripping, or a maximum allowable stall load to protect the motors. Change the number and type of motors to find a combination that gives acceptable values. Then use the ratio tester to find a set of reductions (e.g. spur gears, chains, belts, planetaries) that approximates the desired ratio.
-                    </p>
-                    <p>
-                        <b>Arm:</b> You need to lift a load using an arm driven by a motor. For radius, enter the length of the arm (specifically the distance from axis of rotation to arm's center of mass). For load, enter the weight of the arm + the load it needs to lift. Then specify a desired loaded rotational speed that the arm should rotate, a maximum allowable current draw to keep the breakers from tripping, or a maximum allowable stall load to protect the motors. Change the number and type of motors to find a combination that gives acceptable values. Then use the ratio tester to find a set of reductions (e.g. spur gears, chains, belts, planetaries) that approximates the desired ratio.
-                    </p>
                 </details>
             </div>
+
+            <div class="page-element graph-el">
+                <h3>How long it takes at each ratio</h3>
+                <small class="hint">Green = recommended. Too small a ratio and the motor can't push hard enough; too big and it's slow. Click to try a ratio.</small>
+                <canvas id="ratio-graph"></canvas>
+            </div>
+
+            <div class="page-element graph-el">
+                <h3>What the motion looks like</h3>
+                <small class="hint">Click legend items to show or hide lines.</small>
+                <canvas id="sim-graph"></canvas>
+                <small class="hint">This assumes full power until the goal is reached. Real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.</small>
+            </div>
+
+            <details class="page-element" id="details">
+                <summary><h3>Show me the details</h3></summary>
+                <small class="hint">The numbers below are for the gear ratio above.</small>
+                <div class="field">
+                    <label for="rot_f" data-tipso="Output speed with nothing pushing back">Free speed</label>
+                    <input id="rot_f" type="number" readonly>
+                    <select id="rot_f-u"><option value="6.283">rev/s</option><option value="0.10472">rpm</option><option value="1">rad/s</option></select>
+                    <input id="lin_f" type="number" readonly>
+                    <select id="lin_f-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select>
+                </div>
+                <div class="field">
+                    <label for="rot_l" data-tipso="Output speed while pushing the load">Loaded speed</label>
+                    <input id="rot_l" type="number" readonly>
+                    <select id="rot_l-u"><option value="6.283">rev/s</option><option value="0.10472">rpm</option><option value="1">rad/s</option></select>
+                    <input id="lin_l" type="number" readonly>
+                    <select id="lin_l-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select>
+                </div>
+                <div class="field">
+                    <label for="current" data-tipso="Current each motor draws while pushing the load at steady speed">Current per motor</label>
+                    <input id="current" type="number" readonly>
+                    <span>&nbsp;A</span>
+                </div>
+                <div class="field">
+                    <label for="st_load" data-tipso="The load that would stall the motors at this ratio (ignoring the current limit)">Stall load</label>
+                    <input id="st_load" type="number" readonly>
+                    <select id="st_load-u"><option value="4.448" class="imperial">lbs</option><option value="9.81">kg</option><option value="1" class="metric">N</option></select>
+                </div>
+                <div class="field">
+                    <label for="st_volt" data-tipso="The voltage at which the motors could just barely hold the load">Stall voltage</label>
+                    <input id="st_volt" type="number" readonly>
+                    <span>&nbsp;V</span>
+                </div>
+                <div class="field">
+                    <label for="eff" data-tipso="How much of the electrical power becomes motion">Motor efficiency</label>
+                    <input id="eff" type="number" readonly>
+                    <span>&nbsp;%</span>
+                </div>
+                <div class="field max-buttons">
+                    <button class="max" id="max_power" type="button" data-tipso="Ratio where the motors put out the most power for this load">MAX POWER</button>
+                    <button class="max" id="max_eff" type="button" data-tipso="Ratio where the motors are most efficient for this load">MAX EFFICIENCY</button>
+                    <button class="max" id="stall" type="button" data-tipso="Ratio where the motors just barely stall on this load">STALL</button>
+                </div>
+                <div class="field">
+                    <label for="min-ratio">Graph ratios from</label>
+                    <input id="min-ratio" type="number" value="1">
+                    <span>&nbsp;:1 to&nbsp;</span>
+                    <input id="max-ratio" type="number" value="1000">
+                    <span>&nbsp;:1</span>
+                </div>
+            </details>
         </main>
         <footer>
             <a href="https://firstupdatesnow.com/" class="fun-logo">

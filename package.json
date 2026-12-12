@@ -19,7 +19,7 @@
     "start": "electron-forge start",
     "package": "electron-forge package",
     "make": "electron-forge make",
-    "test": "node test/mechanism_math.test.js"
+    "test": "node test/mechanism_math.test.js && node test/startup_math.test.js && node test/mechanism_advice.test.js && node test/mechanism_presets.test.js"
   },
   "repository": {
     "type": "git",
