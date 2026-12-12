@@ -1,7 +1,7 @@
 # Mechanism Calculator v2: measurement-only inputs, flywheel 80% rule, intake steady state, feedforward section, even card widths
 
 **Date:** 2026-12-12
-**Status:** COMPLETED (implemented, unit-tested, browser-verified; NOT committed)
+**Status:** COMPLETED and committed (`4a9199a` on `refactor`, not pushed)
 **Bead(s):** amb-iv6 (closed). Earlier this session: amb-2yb (closed, committed as fdff5b7). Still open: amb-vbr (epic), amb-vbr.6 (deferred minors)
 **Epic:** follow-on polish to the Combined Mechanism Calculator (epic amb-vbr)
 **Chain:** `amb-2yb, amb-iv6` seq `2`
@@ -36,7 +36,7 @@ The Mechanism Calculator (`mechanism.html`, ambcalc.com, also in the Electron ap
 
 ## Where We Are
 
-- Branch `refactor`, HEAD `fdff5b7`. Working tree: 7 files modified (+469 / −311), plus this new handoff. Nothing committed for this change set.
+- Branch `refactor`, HEAD `4a9199a` "Mechanism calculator v2: measurement-only inputs, feedforward, even layout" (7 source/test files + this handoff). Working tree clean. Not pushed (no upstream).
 - `npm test`: 28 `ok` lines (startup_math 7, advice 9, presets 9… see table) + mechanism_math "all tests passed"; 0 failures.
 - `js/mechanism_presets.js`:
   - helpers rewritten: each `fields` entry is `[label, default, unit, visible(v)?]`; `compute(v)` returns `{ radius, mass, load }` in SI.
@@ -260,13 +260,20 @@ Other direction this session:
 - The user gives precise physics modelling instructions (rod + end weight, cascade vs continuous, disc, 80% voltage) and expects them followed literally; hands over UI details.
 - Global: concise, token-frugal; handoffs via /handoff.
 
+## After This Handoff Was First Written
+
+- User asked "why motor selector so wide?" Cause: shared `css/calculators.css:46` sets `select#motor { min-width: 20em; }` for every calculator page. Fix (this page only): appended `select#motor { min-width: 0; }` to `css/mechanism.css`. Measured width 133 px (sized to the longest motor name). Other pages untouched on purpose.
+- Noticed in the same screenshot: for the arm, the goal row's "reach a speed" radio wraps to a second line under "Goal:" (label column is wide). Cosmetic, not fixed.
+- User said "commit" → `4a9199a` includes the v2 rework, the motor select fix and this handoff.
+- User then ran `/handoff`; this file was updated in place instead of writing a near-duplicate seq 3.
+
 ## Where We're Going
 
-1. User reviews the page (`python -m http.server 8123` → `http://localhost:8123/mechanism.html`; preview config "static" in `.claude/launch.json`) and decides on commit of the 7 files + this handoff.
-2. Confirm the open questions below (roller at 100% vs 80% voltage; elevator counterbalance location; arm counterbalance location).
+1. User reviews the live page and answers the open questions below (roller at 100% vs 80% voltage; elevator counterbalance location; arm counterbalance location; continuous-rigging model).
+2. Optional cosmetic: keep the goal radios on one line for the arm (e.g. put the radios on their own row, or a narrower label column for that row).
 3. Optional: amb-vbr.6 deferred minors (dt clamp, MAX buttons at zero load/If=0, stale `rat` after "use recommended", overhauling loads in the top-speed guard).
 4. Optional: angle-dependent arm gravity (cos θ) in `startup_math.js` — the arm still uses constant worst-case load, so arm times run long.
-5. Optional: update `docs/mechanism.pdf` and rebuild Electron `out/` for the desktop app.
+5. Optional: update `docs/mechanism.pdf` and rebuild Electron `out/`; push `refactor` / open a PR to `master` when the user wants.
 
 ## Risks & Blockers
 
@@ -298,10 +305,10 @@ css/mechanism.css
 npm test            # expect 28 "ok" + "all tests passed"
 python -m http.server 8123   # open http://localhost:8123/mechanism.html, click each mechanism card
 # Next action
-Ask the user to review and give the OK to commit the 7 modified files + this handoff on branch refactor.
+Ask the user which open question to settle first (roller voltage rule is the most visible).
 ```
 
 ## Session Closed
 **Closed at:** 2026-12-12
-**Commit:** none — conservative profile; the earlier commit OK covered only the previous change set. Branch `refactor` has no upstream (not pushed).
+**Commit:** `4a9199a` (v2 + motor select fix + this handoff); this update is committed as a follow-up `session:` commit. Not pushed: branch `refactor` has no upstream and the project profile is conservative.
 **Session status:** Handed off to next session
