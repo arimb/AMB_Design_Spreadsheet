@@ -12,15 +12,15 @@ button.sheet {
     justify-content: flex-start;
     min-width: 340px;
     padding: 15px;
-    background-color: var(--light);
+    background-color: #dff0e1;
     color: var(--text);
-    border: 1px solid var(--line);
+    border: 1px solid #b9dcbe;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
 }
 
 button.sheet:hover {
-    background-color: #f4f8f5;
+    background-color: #cbe7cf;
     border-color: var(--med-light);
 }
 

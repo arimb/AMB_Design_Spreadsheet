@@ -64,29 +64,31 @@ function insert_motor(i){
             <select id="motor-type${i}" class="motor-type">
                 <option>Custom</option>
             </select>
-            <label>Free Speed</label>
-            <div class="field">
-                <input id="mot_wf${i}" class="mot_wf motor-prop" type="number" step="any" min="0" disabled>
-                &nbsp;rpm
-            </div>
-            <label>Stall Torque</label>
-            <div class="field">
-                <input id="mot_ts${i}" class="mot_ts motor-prop" type="number" step="any" min="0" disabled>
-                <select id="mot_ts-u${i}" class="mot_ts-u motor-update motor-prop">
-                    <option value="1">Nm</option>
-                    <option value="0.00706">oz-in</option>
-                    <option value="1.35582">ft-lbs</option>
-                </select>
-            </div>
-            <label>Free Current</label>
-            <div class="field">
-                <input id="mot_if${i}" class="mot_if motor-prop" type="number" step="any" min="0" disabled>
-                &nbsp;Amps
-            </div>
-            <label>Stall Current</label>
-            <div class="field">
-                <input id="mot_is${i}" class="mot_is motor-prop" type="number" step="any" min="0" disabled>
-                &nbsp;Amps
+            <div class="motor-specs">
+                <label>Free Speed</label>
+                <div class="field">
+                    <input id="mot_wf${i}" class="mot_wf motor-prop" type="number" step="any" min="0" disabled>
+                    &nbsp;rpm
+                </div>
+                <label>Stall Torque</label>
+                <div class="field">
+                    <input id="mot_ts${i}" class="mot_ts motor-prop" type="number" step="any" min="0" disabled>
+                    <select id="mot_ts-u${i}" class="mot_ts-u motor-update motor-prop">
+                        <option value="1">Nm</option>
+                        <option value="0.00706">oz-in</option>
+                        <option value="1.35582">ft-lbs</option>
+                    </select>
+                </div>
+                <label>Free Current</label>
+                <div class="field">
+                    <input id="mot_if${i}" class="mot_if motor-prop" type="number" step="any" min="0" disabled>
+                    &nbsp;Amps
+                </div>
+                <label>Stall Current</label>
+                <div class="field">
+                    <input id="mot_is${i}" class="mot_is motor-prop" type="number" step="any" min="0" disabled>
+                    &nbsp;Amps
+                </div>
             </div>
             <label data-tipso="Voltage at the motor leads">Voltage</label>
             <div class="field">
@@ -133,6 +135,7 @@ function insert_motor(i){
             el.find("input.mot_is").val(motors[el.find("select.motor-type").val()][3]);
             el.find(".motor-prop").prop("disabled", true);
         }
+        el.find("div.motor-specs").toggle(el.find("select.motor-type").val() === "Custom");
     });
     $("div.motor:last select.motor-type").val(motor_names[0]).trigger("change");
     

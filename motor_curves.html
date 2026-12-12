@@ -46,29 +46,31 @@
                         <select class="motor-type" disabled>
                             <option>Custom</option>
                         </select>
-                        <label>Free Speed</label>
-                        <div class="field">
-                            <input class="mot_wf motor-prop" type="number" step="any" min="0" disabled>
-                            &nbsp;rpm
-                        </div>
-                        <label>Stall Torque</label>
-                        <div class="field">
-                            <input class="mot_ts motor-prop" type="number" step="any" min="0" disabled>
-                            <select class="mot_ts-u motor-update motor-prop" disabled>
-                                <option value="1">Nm</option>
-                                <option value="0.00706">oz-in</option>
-                                <option value="1.35582">ft-lbs</option>
-                            </select>
-                        </div>
-                        <label>Free Current</label>
-                        <div class="field">
-                            <input class="mot_if motor-prop" type="number" step="any" min="0" disabled>
-                            &nbsp;Amps
-                        </div>
-                        <label>Stall Current</label>
-                        <div class="field">
-                            <input class="mot_is motor-prop" type="number" step="any" min="0" disabled>
-                            &nbsp;Amps
+                        <div class="motor-specs">
+                            <label>Free Speed</label>
+                            <div class="field">
+                                <input class="mot_wf motor-prop" type="number" step="any" min="0" disabled>
+                                &nbsp;rpm
+                            </div>
+                            <label>Stall Torque</label>
+                            <div class="field">
+                                <input class="mot_ts motor-prop" type="number" step="any" min="0" disabled>
+                                <select class="mot_ts-u motor-update motor-prop" disabled>
+                                    <option value="1">Nm</option>
+                                    <option value="0.00706">oz-in</option>
+                                    <option value="1.35582">ft-lbs</option>
+                                </select>
+                            </div>
+                            <label>Free Current</label>
+                            <div class="field">
+                                <input class="mot_if motor-prop" type="number" step="any" min="0" disabled>
+                                &nbsp;Amps
+                            </div>
+                            <label>Stall Current</label>
+                            <div class="field">
+                                <input class="mot_is motor-prop" type="number" step="any" min="0" disabled>
+                                &nbsp;Amps
+                            </div>
                         </div>
                         <label data-tipso="Voltage at the motor leads">Voltage</label>
                         <div class="field">

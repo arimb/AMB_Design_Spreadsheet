@@ -1,52 +1,136 @@
-div.page-element#motor-el {
-    flex-direction: row;
+/* Layout and look come from mechanism.css; this only places the drivetrain's cards */
+#intro, #step-answer, #graph-sim, details#details {
+    flex: 1 1 100%;
 }
 
-div.page-element#electrical {
-    align-items: flex-end;
+/* a little wider than the Mechanism page so the three input cards fit on one row */
+main {
+    max-width: 1180px;
 }
 
-div.page-element#electrical span {
-    min-width: 3em;
+/* keep each input on one line with its unit and ⓘ */
+#step-motor div.field, #step-robot div.field, #step-sprint div.field {
+    flex-wrap: nowrap;
 }
 
-div.page-element#robot-specs {
-    align-items: flex-end;
+/* the three input cards share one row on wide screens */
+#step-motor, #step-robot, #step-sprint {
+    flex: 1 1 calc(33% - 28px);  /* minus card margins and main's 1em gap */
+    min-width: 330px;
 }
 
-div.page-element#robot-specs span {
-    min-width: calc(3.5em - 3px);
-    box-sizing: border-box;
+div.page-element#intro p {
+    margin: 2px 0;
 }
 
-div.page-element#robot-specs select {
-    min-width: 3.5em;
-    box-sizing: border-box;
+details#robot-adv, details#battery-adv, details#sim-adv {
+    margin: 4px 0;
 }
 
-div.page-element#gear-ratio {
+details#robot-adv summary, details#battery-adv summary, details#sim-adv summary {
+    font-weight: normal;
+    color: var(--muted);
+}
+
+/* feedforward needs less room than the ratio graph next to it */
+#ff {
+    flex: 1 1 calc(36% - 28px);
+    min-width: 320px;
+}
+
+#graph-ratio {
+    flex: 1 1 calc(64% - 28px);
+    min-width: 360px;
+}
+
+/* table centered across the card, kept at the top */
+div#ff div.form {
+    align-self: center;
+    margin: 0 auto;
+}
+
+table#ff-table th, table#ff-table td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+table#ff-table td:nth-child(2) {
+    width: auto;
+}
+
+/* one legend for both sprint graphs */
+div#sim-legend {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    font-size: 0.85em;
+    color: var(--muted);
+}
+
+div#sim-legend span.item {
+    display: inline-flex;
     align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
 }
 
-div.page-element#outputs {
-    align-items: center;
+div#sim-legend span.item i {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
 }
 
-div.page-element#sim-settings {
-    align-items: center;
-    justify-content: space-evenly;
+div#sim-legend span.item.off {
+    text-decoration: line-through;
+    opacity: 0.5;
 }
 
-div.graphs {
-    flex-direction: column;
-    align-items: stretch;
-    width: 70vw;
-    min-width: min(700px, 100vw);
-    max-width: 100%;
-    gap: 5px;
+/* step 4: recommendation and ratio span the card; checks and the results for this ratio share the row below */
+div#step-answer div.answer {
+    margin-top: 6px;
 }
 
-canvas {
-    background-color: white;
-    border: 1px solid var(--line);
+ul#checks {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+div#ratio-details {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    margin: 4px 0;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background-color: #f7f9f8;
+}
+
+/* results, not inputs: plain bold numbers */
+div#ratio-details input[readonly] {
+    width: 4.5em;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0 2px 0 0;
+    text-align: right;
+    font-weight: 650;
+    color: var(--text);
+    pointer-events: none;
+}
+
+/* Units row sits on the same rhythm as the table rows below it */
+div#ff div.form > div.field {
+    min-height: 37px;
+    margin-bottom: 2px;
+}
+
+table#ff-table {
+    border-collapse: collapse;
+}
+
+table#ff-table th, table#ff-table td {
+    height: 37px;
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
 }

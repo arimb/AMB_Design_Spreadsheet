@@ -107,3 +107,9 @@ canvas {
         display: none;
     }
 } */
+
+/* motor stats only show for Custom motors */
+div.motor-specs {
+    display: flex;
+    flex-direction: column;
+}

@@ -1,413 +1,439 @@
-let wf, Ts, If, Is, eff, G, motors;
-let ratio_graph_data = [[],[],[],[]];
-let min = 3;
-let max = 20;
-    
+let motors;
+let wf, Ts, If, Is, eff;  // whole-drivetrain motor model, set by readMotor()
+
+const KP_RESPONSE = 0.1;  // s: wheel kP chosen to fix a speed error in about this long
+const PATH_RESPONSE = 0.2;  // s: path kP chosen to fix a path error in about this long
+const MIN_SLIP_NOTICE = 0.1;  // s: shorter slips at the start aren't worth a warning
+const TIPSO = { width: null, maxWidth: 300, background: "#1d2621", color: "#fff", speed: 200 };  // same as calculators.js
 
 $(function(){
+    const num = sel => toNumber($(sel).val());
+    // Display rounding: about 3 significant figures, whole numbers from 100 up
+    const nice = v => !Number.isFinite(v) ? "" : Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3);
+    const fmtR = r => r >= 10 ? Math.round(r) : nice(r);
 
-    // Set motor properties
-    $("select#motor").on("change", function(){
-        if($("select#motor").val() === "Custom"){
-            $(".motor-prop").prop("disabled", false);
-        }else{
-            $("input#mot_wf").val(motors[$("select#motor").val()][0]);
-            $("input#mot_ts").val(motors[$("select#motor").val()][1]);
-            $("select#mot_ts-u").val($("select#mot_ts-u").children()[0].value);
-            $("input#mot_if").val(motors[$("select#motor").val()][2]);
-            $("input#mot_is").val(motors[$("select#motor").val()][3]);
-            $(".motor-prop").prop("disabled", true);
+    // Read before calculators.js rewrites the URL (it adds "?=" for the title)
+    const initialParams = new URLSearchParams(window.location.search);
+    // Follow the recommended ratio until the student picks their own
+    let followRecommendation = !initialParams.get("rat");
+    // Old links stored up to three gear stages (g1a : g1b ...); turn them into one ratio
+    if (followRecommendation && [1, 2, 3].some(i => initialParams.get(`g${i}a`) || initialParams.get(`g${i}b`))) {
+        let r = 1;
+        for (const i of [1, 2, 3])
+            r *= toNumber(initialParams.get(`g${i}b`), 1) / toNumber(initialParams.get(`g${i}a`), 1);
+        $("#rat").val(+r.toFixed(3));
+        followRecommendation = false;
+    }
+
+    let ratioChart, simChart, powerChart, pending, graphData = null;
+    function schedule() {
+        clearTimeout(pending);
+        pending = setTimeout(recompute, 30);
+    }
+
+    // ---- Motor ----
+    $("#motor").on("change", function(){
+        const m = motors && motors[this.value];
+        if (m) {
+            $("#mot_wf").val(m[0]);
+            $("#mot_ts").val(m[1]);
+            $("#mot_ts-u").val($("#mot_ts-u").children()[0].value).data("unit-factor", $("#mot_ts-u").val());
+            $("#mot_if").val(m[2]);
+            $("#mot_is").val(m[3]);
         }
-        update_motor();
+        $(".motor-prop").prop("disabled", !!m);
+        $("#motor-specs").prop("open", !m);
     });
-
-    // Load motor properties
     const request = new XMLHttpRequest();
-    request.onload = function() {
-        motors = JSON.parse(this.responseText);
-        const motor_names = Object.keys(motors);
-        for (let i = motor_names.length-1; i >= 0; i--) {
-            $("select#motor").prepend("<option>" + motor_names[i] + "</option>");
-        }
-        $("select#motor").val(motor_names[0]);
-        $("select#motor").trigger("change");
-    };
     request.open("GET", "ref/motors.json", false);
     request.send();
+    motors = JSON.parse(request.responseText);
+    for (const name of Object.keys(motors).reverse())
+        $("#motor").prepend(`<option>${name}</option>`);
+    $("#motor").val(Object.keys(motors)[0]).trigger("change");
 
-    // Update motor properties
-    function update_motor(){
-        wf = $("input#mot_wf").val() * (Math.PI/30);
-        Ts = $("input#mot_ts").val() * $("select#mot_ts-u").val() * $("input#mot_num").val();
-        eff = $("input#eff").val() / 100;
-        If = $("input#mot_if").val() * $("input#mot_num").val();
-        Is = $("input#mot_is").val() * $("input#mot_num").val();
+    // ---- Ratio ----
+    function setRatio(r) {
+        if (!(r > 0)) return;
+        followRecommendation = false;
+        $("#rat").val(fmtR(r)).trigger("change");
     }
-    $("div#motor-el *").on("change", update_motor);
+    $("#rat").on("input", () => { followRecommendation = false; });
+    $("#use-recommended").on("click", () => { followRecommendation = true; schedule(); });
 
-    // Update gear ratio
-    $("div#gear-ratio input:not(disabled)").on("change", function(){
-        G = ($("input#g1b").val() ? $("input#g1b").val() : 1) /
-            ($("input#g1a").val() ? $("input#g1a").val() : 1) *
-            ($("input#g2b").val() ? $("input#g2b").val() : 1) /
-            ($("input#g2a").val() ? $("input#g2a").val() : 1) *
-            ($("input#g3b").val() ? $("input#g3b").val() : 1) /
-            ($("input#g3a").val() ? $("input#g3a").val() : 1);
-        $("input#total_ratio").val(+(G.toFixed(2)));
+    $("main").on("change", "input, select", schedule);
+    $("#stop-type").on("change", function(){ $("#stop-method-field").toggle(this.value !== "No Stop"); fitLabels(); });
+    // hovering is mirrored into the other graph, so leaving either one clears both tooltips
+    $("#sim-graph, #power-graph").on("mouseleave", () => {
+        for (const c of [simChart, powerChart]) {
+            if (!c) continue;
+            c.setActiveElements([]);
+            c.tooltip.setActiveElements([], { x: 0, y: 0 });
+            c.update();
+        }
     });
-    $("div#gear-ratio input:first").trigger("change");
 
-    function update(){ 
-        let output = simulate(G);
-        update_graph(output);
-        $("input#free_speed").val(+(output[2].toFixed(2)));
-        $("input#push_current").val(+(output[3].toFixed(1)));
-        $("input#sprint_time").val(+(output[0].slice(-1)[0].toFixed(2)));
+    // ---- Labels: one column per card so inputs line up ----
+    function fitLabels() {
+        $("div.form").each((i, form) => {
+            const labels = $(form).find("div.field > label:first-child").css("width", "");
+            const w = Math.max(0, ...labels.map((j, l) => l.scrollWidth).get());
+            if (w) labels.css("width", w + "px");
+        });
+    }
+    $("details").on("toggle", fitLabels);
+    $(window).on("resize", fitLabels);
+    $("span.tip").on("focus", function(){ $(this).tipso("show"); }).on("blur", function(){ $(this).tipso("hide"); });
+
+    // ---- Calculation ----
+    function showMessage(html) {
+        $("#recommendation").html(html);
+        $("#checks").empty();
     }
 
+    function recompute() {
+        readMotor();
+        const tmax = num("#tmax"), dist = num("#dist");
+        if (!(wf > 0 && Ts > 0 && Is > If && If >= 0))
+            return showMessage("Fill in the motor specs (under <b>Motor specs</b>) to see results.");
+        if (!(num("#weight") > 0 && num("#wheel_diam") > 0 && dist > 0 && num("#vrest") > 0 && eff > 0 && tmax > 0 && num("#dt") > 0))
+            return showMessage("Fill in a weight, wheel size, distance, voltage and efficiency above zero to see results.");
+
+        // Sweep wide, then zoom to the ratios near the fastest one
+        const sweep = (lo, hi, steps) => Array.from({ length: steps + 1 }, (_, i) => {
+            const ratio = lo * Math.pow(hi / lo, i / steps);
+            return { ratio, time: simulate(ratio).time };
+        });
+        let lo = 1.5, hi = 40, sw = sweep(lo, hi, 30);
+        let fastest = Math.min(...sw.map(s => s.time));
+        if (Number.isFinite(fastest)) {
+            const near = sw.filter(s => s.time <= 2 * fastest).map(s => s.ratio);
+            [lo, hi] = [Math.max(1, Math.min(...near) / 1.3), Math.max(...near) * 1.3];
+            sw = sweep(lo, hi, 50);
+            fastest = Math.min(...sw.map(s => s.time));
+        }
+        graphData = { sw, lo, hi, fastest, tmax };
+
+        let rec = null;
+        if (Number.isFinite(fastest)) {
+            const best = sw.find(s => s.time === fastest);
+            const band = sw.filter(s => s.time <= fastest * 1.05).map(s => s.ratio);  // within 5% of the fastest
+            rec = { best: best.ratio, min: Math.min(...band), max: Math.max(...band) };
+            $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(rec.best)}:1</b>` +
+                (fmtR(rec.max) > fmtR(rec.min) ? `. Anything from ${fmtR(rec.min)}:1 to ${fmtR(rec.max)}:1 is within 5% as fast.` : "."));
+        } else {
+            $("#recommendation").html(`<b>No gear ratio covers the distance within ${tmax} s.</b> Check the robot weight and motors, or raise the max sim. time under <b>Advanced: simulation</b>.`);
+        }
+        if (rec && followRecommendation)
+            $("#rat").val(fmtR(rec.best));
+        $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");
+
+        const ratio = num("#rat");
+        if (!(ratio > 0)) {
+            drawRatioGraph(rec, ratio, Infinity);
+            $("#checks").html('<li class="info"><span class="mark">ℹ</span>Enter a gear ratio to check it.</li>');
+            return;
+        }
+
+        const sim = simulate(ratio);
+        const brownout = num("#brownout") || 6.75;  // roboRIO 2 default
+        const distU = $("#dist-u option:selected").text();
+        const limit = num("#ilim");
+        const checks = [];
+        checks.push(Number.isFinite(sim.time)
+            ? { level: "ok", text: `Covers ${nice(dist)} ${distU} in ${sim.time.toFixed(2)} s` +
+                ($("#stop-type").val() === "Predictive" ? ", including stopping" : "") }
+            : { level: "bad", text: `Doesn't cover ${nice(dist)} ${distU} within ${tmax} s` });
+        if (rec && Number.isFinite(sim.time) && (ratio < rec.min * 0.999 || ratio > rec.max * 1.001))
+            checks.push({ level: "warn", text: `${(sim.time - fastest).toFixed(2)} s slower than the recommended ${fmtR(rec.best)}:1. ` +
+                (ratio < rec.min ? "A smaller ratio has a higher top speed, but the robot takes longer to get going." : "A bigger ratio gets going quickly, but its top speed is too low for this distance.") });
+        const slipEnd = sim.slip.lastIndexOf(true), slipTime = slipEnd >= 0 ? sim.t[slipEnd] : 0;
+        if (slipTime >= MIN_SLIP_NOTICE)
+            checks.push({ level: "warn", text: `The wheels spin on the carpet for the first ${slipTime.toFixed(2)} s, wasting battery. ` +
+                `A current limit of about ${Math.floor(sim.pushCurrent)} A per motor would stop that.` });
+        else
+            checks.push({ level: "ok", text: (slipTime > 0 ? "The wheels keep their grip, apart from a brief slip at the start" : "The wheels keep their grip the whole way") +
+                (limit > 0 && limit < sim.pushCurrent ? `, thanks to your ${limit} A current limit` : "") });
+        checks.push(sim.minBattery < brownout
+            ? { level: "bad", text: `The battery dips to ${sim.minBattery.toFixed(1)} V. Below ${brownout} V the roboRIO browns out and cuts power to the motors. Set or lower the current limit.` }
+            : { level: "ok", text: `The battery stays above ${sim.minBattery.toFixed(1)} V, so no brownouts` });
+        const marks = { ok: "✓", warn: "⚠", bad: "✗", info: "ℹ" };
+        $("#checks").html(checks.map(c => `<li class="${c.level}"><span class="mark">${marks[c.level]}</span>${c.text}</li>`).join(""));
+
+        $("#free_speed").removeData("full-val").val(nice(sim.freeSpeed));
+        $("#push_current").val(nice(sim.pushCurrent));
+        $("#sprint_time").val(Number.isFinite(sim.time) ? sim.time.toFixed(2) : "");
+        $("#min_volt").val(sim.minBattery.toFixed(1));
+
+        showFeedforward(ratio);
+        drawRatioGraph(rec, ratio, sim.time);
+        drawSimGraph(sim, limit, brownout);
+    }
+
+    // ---- Feedforward + PID: V = kS + kV·speed + kA·acceleration, from the motor model at this ratio ----
+    function showFeedforward(ratio) {
+        const r = num("#wheel_diam") / 2 * num("#wheel_diam-u");
+        const m = num("#weight") * num("#weight-u");
+        const sel = $("#ff-u option:selected")[0], name = sel.dataset.name;
+        const u = sel.value === "motor" ? 2 * Math.PI * r / ratio : +sel.value;  // m/s per display unit/s
+        const lin = sel.value === "motor" ? "m" : name;  // path followers work in distance, not motor turns
+        const kV = 12 * ratio / (wf * r) * u;  // 12 V spins the motors at free speed
+        const kA = 12 * m * r / (Ts * eff * ratio) * u;  // 12 V on every motor gives stall torque
+        const rows = [
+            ["kV", `${nice(kV)} V per ${name}/s`, "Voltage per unit of speed"],
+            ["kA", `${nice(kA)} V per ${name}/s²`, "Voltage per unit of acceleration"],
+            ["Wheel kP", `${nice(kA / KP_RESPONSE)} V per ${name}/s`, `Speed loop on each motor controller. Fixes a speed error in about ${KP_RESPONSE} s. kI = kD = 0`],
+            ["Path kP", `${nice(1 / PATH_RESPONSE)} ${lin}/s per ${lin}`, `Path-following translation controller (PathPlanner, Choreo): extra speed per unit of distance off the path, chosen to fix a path error in about ${PATH_RESPONSE} s. Use the same number for rotation (rad/s per rad). kI = kD = 0`]
+        ];
+        $("#ff-table").html(rows.map(([k, v, why]) => `<tr><th>${k}</th><td>${v}</td><td><span class="tip tipso-nounderline" tabindex="0" data-tipso="${why}">ⓘ</span></td></tr>`).join(""));
+        $("#ff-table [data-tipso]").tipso(TIPSO).on("focus", function(){ $(this).tipso("show"); }).on("blur", function(){ $(this).tipso("hide"); });
+    }
+
+    // ---- Graphs ----
+    const GREEN = "#2e9e44", RED = "#c62828", BLUE = "#1f5fbf", ORANGE = "#e08600";
+    // Log axes: label only 1, 2, 5 × 10^n so the ticks stay readable
+    const logTick = v => { const m = v / 10 ** Math.floor(Math.log10(v) + 1e-9); return [1, 2, 5].some(k => Math.abs(m - k) < 1e-6) ? v : ""; };
+
+    function drawRatioGraph(rec, ratio, time) {
+        if (!graphData) return;
+        const { sw, lo, hi, fastest, tmax } = graphData;
+        const minR = ratio > 0 ? Math.min(lo, ratio / 1.2) : lo, maxR = ratio > 0 ? Math.max(hi, ratio * 1.2) : hi;
+        const pts = sw.map(s => ({ x: s.ratio, y: Number.isFinite(s.time) ? s.time : null }));
+        const band = rec ? pts.filter(pt => pt.x >= rec.min * (1 - 1e-9) && pt.x <= rec.max * (1 + 1e-9)) : [];
+        const yMax = (Number.isFinite(fastest) ? Math.min(tmax, 2 * fastest) : tmax) * 1.05;
+        const datasets = [
+            { label: "Time", data: pts, borderColor: "#333", borderWidth: 2, pointRadius: 0, spanGaps: false },
+            { label: "Recommended", data: band, borderColor: GREEN, borderWidth: 6, pointRadius: 0, fill: "origin", backgroundColor: "rgba(46,158,68,0.2)" }
+        ];
+        if (ratio > 0) {
+            datasets.push({ label: "Your ratio", data: [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], borderColor: RED, borderDash: [5, 5], pointRadius: 0 });
+            if (Number.isFinite(time) && time <= yMax)
+                datasets.push({ label: "Your ratio", data: [{ x: ratio, y: time }], borderColor: RED, backgroundColor: RED, pointRadius: 6, showLine: false });
+        }
+        if (ratioChart) ratioChart.destroy();
+        ratioChart = new Chart("ratio-graph", {
+            type: "line",
+            data: { datasets },
+            options: {
+                animation: { duration: 0 },
+                interaction: { mode: "nearest", axis: "x", intersect: false },
+                onClick: (e, _, chart) => setRatio(chart.scales.x.getValueForPixel(e.x)),
+                scales: {
+                    x: { type: "logarithmic", min: minR, max: maxR, title: { display: true, text: "Gear ratio (X:1)" },
+                        ticks: { autoSkip: false, maxRotation: 0, callback: logTick } },
+                    y: { min: 0, max: yMax, ticks: { includeBounds: false }, title: { display: true, text: "Sprint time (s)" } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { filter: item => item.datasetIndex === 0, displayColors: false,
+                        callbacks: { title: items => `${fmtR(items[0].parsed.x)}:1`, label: item => `${item.parsed.y.toFixed(2)} s (click to use)` } }
+                }
+            }
+        });
+    }
+
+    // Lines the student hid by clicking the shared legend; kept across recalculations
+    const hiddenLines = new Set();
+
+    function drawSimGraph(sim, limit, brownout) {
+        const du = num("#dist-u"), dName = $("#dist-u option:selected").text() === "meters" ? "m" : "ft";
+        const n = Math.max(1, num("#mot_num"));
+        const step = Math.max(1, Math.ceil(sim.t.length / 400));
+        const ts = sim.t.filter((_, i) => i % step === 0);
+        // every line has a point at each sampled time, so both graphs' hover index means the same moment
+        const series = (arr, f) => ts.map((t, j) => ({ x: t, y: f(arr[j * step], j * step) }));
+        const flat = y => ts.map(x => ({ x, y }));
+        const overlay = (pts, on) => pts.map((p, j) => ({ x: p.x, y: on(p.y, j * step) ? p.y : null }));
+        // the first step is an artifact of the inrush calculation: start these lines at the next plotted value
+        const fromNext = pts => { if (pts.length > 1) pts[0].y = pts[1].y; return pts; };
+        // group: the legend entry that shows or hides this line
+        const line = (label, data, color, yAxisID, extra) => ({ label, group: label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, yAxisID, ...extra });
+        const thick = { borderWidth: 5, spanGaps: false, order: -1, tooltip: false };  // overlays draw on top
+        const dashed = pattern => ({ borderDash: pattern, borderWidth: 1, tooltip: false });  // reference lines, not data
+        const units = { Position: dName, Goal: dName, Speed: `${dName}/s`, Acceleration: `${dName}/s²`,
+            "Current per motor": "A", "Current limit": "A", "Battery voltage": "V", "Brownout voltage": "V" };
+
+        const speed = series(sim.v, v => v / du);
+        const battery = fromNext(series(sim.battery, v => v));
+        const motion = [
+            line("Position", series(sim.x, x => x / du), BLUE, "y"),
+            line("Goal", flat(num("#dist")), BLUE, "y", { group: "Position", ...dashed([6, 4]), borderWidth: 2 }),
+            line("Speed", speed, GREEN, "yv"),
+            line("Wheels slipping", overlay(speed, (v, i) => sim.slip[i]), "#333", "yv", { group: "Speed", ...thick }),
+            line("Acceleration", fromNext(series(sim.a, a => a / du)), "#7e2f8e", "ya")
+        ];
+        const power = [
+            line("Current per motor", fromNext(series(sim.current, c => c / n)), ORANGE, "y"),
+            line("Battery voltage", battery, "magenta", "yb"),
+            line("Browned out", overlay(battery, v => v < brownout), RED, "yb", { group: "Battery voltage", ...thick }),
+            line("Brownout voltage", flat(brownout), "magenta", "yb", { group: "Battery voltage", ...dashed([6, 4]) })
+        ];
+        if (limit > 0)
+            power.push(line("Current limit", flat(limit), ORANGE, "y", { group: "Current per motor", ...dashed([2, 3]) }));
+        for (const d of [...motion, ...power]) d.hidden = hiddenLines.has(d.group);
+
+        const charts = () => [simChart, powerChart];
+        // hovering either graph shows the same moment in both
+        function syncHover(e, active, chart) {
+            const other = charts().find(c => c !== chart);
+            if (!other) return;
+            const idx = active.length ? active[0].index : null;
+            const els = idx === null ? [] : other.data.datasets
+                .map((d, datasetIndex) => ({ datasetIndex, index: idx }))
+                .filter(el => other.isDatasetVisible(el.datasetIndex) && other.data.datasets[el.datasetIndex].data[idx]?.y != null);
+            other.setActiveElements(els);
+            other.tooltip.setActiveElements(els, { x: e.x, y: other.chartArea.top });
+            other.update();
+        }
+        const AXIS_W = 60;  // fixed axis widths so the two stacked plots line up
+        const side = (position, text, color, extra, slots = 1) => ({ position, title: { display: true, text, color }, afterFit: a => { a.width = AXIS_W * slots; }, ...extra });
+        const options = (scales, xTitle) => ({
+            aspectRatio: 4,  // full-width card, two graphs stacked
+            animation: { duration: 0 },
+            interaction: { mode: "index", intersect: false },
+            onHover: syncHover,
+            scales: { x: { type: "linear", min: 0, max: ts[ts.length - 1], title: { display: xTitle, text: "Time (s)" }, ticks: { maxRotation: 0 } }, ...scales },
+            plugins: {
+                legend: { display: false },  // one shared HTML legend above both graphs
+                tooltip: { filter: item => item.parsed.y !== null && item.dataset.tooltip !== false,
+                    callbacks: { title: items => `t = ${items[0].parsed.x.toFixed(2)} s`,
+                    label: item => `${item.dataset.label}: ${formatValue(item.parsed.y, 2)} ${units[item.dataset.label]}` } }
+            }
+        });
+
+        if (simChart) simChart.destroy();
+        simChart = new Chart("sim-graph", {
+            type: "line",
+            data: { datasets: motion },
+            options: options({
+                y: side("left", `Position (${dName})`, BLUE, { min: 0 }),
+                yv: side("right", `Speed (${dName}/s)`, GREEN, { min: 0, grid: { drawOnChartArea: false } }),
+                ya: side("right", `Acceleration (${dName}/s²)`, "#7e2f8e", { grid: { drawOnChartArea: false } })
+            }, false)
+        });
+        if (powerChart) powerChart.destroy();
+        powerChart = new Chart("power-graph", {
+            type: "line",
+            data: { datasets: power },
+            options: options({
+                y: side("left", "Current per motor (A)", ORANGE, { suggestedMin: 0 }),
+                yb: side("right", "Battery (V)", "magenta", { min: 0, suggestedMax: 13, grid: { drawOnChartArea: false } }, 2)  // as wide as the top graph's two right axes
+            }, true)
+        });
+
+        // Shared legend: one entry per group, toggling that group's lines in both graphs
+        const entries = [...motion, ...power].filter(d => d.label === d.group);
+        $("#sim-legend").html(entries.map(d => `<span class="item${hiddenLines.has(d.group) ? " off" : ""}" data-group="${d.group}"><i style="background:${d.borderColor}"></i>${d.label}</span>`).join(""));
+
+        $("#slip-note").html("<b style=\"color:#333\">Thick black</b> on the speed line: the wheels are spinning on the carpet. " +
+            `<b style="color:${RED}">Thick red</b> on the battery line: below the ${brownout} V brownout voltage, where the roboRIO cuts power to the motors. ` +
+            "Dashed lines: the goal distance and the brownout voltage" + (limit > 0 ? ". Dotted line: your current limit." : "."));
+    }
+    $("#sim-legend").on("click", "span.item", function(){
+        const group = this.dataset.group, hide = !hiddenLines.has(group);
+        hide ? hiddenLines.add(group) : hiddenLines.delete(group);
+        $(this).toggleClass("off", hide);
+        for (const chart of [simChart, powerChart]) {
+            chart.data.datasets.forEach((d, i) => { if (d.group === group) chart.setDatasetVisibility(i, !hide); });
+            chart.update();
+        }
+    });
+
+    // ---- Start-up: after calculators.js has restored any URL state ----
     setTimeout(() => {
-        $("input, select").on("change", update);
-        $("input:not(.gear), select").on("change", update_all_ratios);
-        update();
-        update_all_ratios();
-    }, 100);
-    
+        // old links may hold the removed "Stop After" option
+        if (!$("#stop-type").val()) $("#stop-type").val("Predictive");
+        $("#stop-method-field").toggle($("#stop-type").val() !== "No Stop");
+        fitLabels();
+        schedule();
+    });
 });
 
-function simulate(ratio){
-    console.log(ratio);
-    const xmax = $("input#dist").val() * $("select#dist-u").val();
-    const tmax = $("input#tmax").val();
-    const dt = $("input#dt").val() / 1000;
+function readMotor() {
+    const n = $("#mot_num").val();
+    wf = $("#mot_wf").val() * (Math.PI / 30);
+    Ts = $("#mot_ts").val() * $("#mot_ts-u").val() * n;
+    eff = $("#eff").val() / 100;
+    If = $("#mot_if").val() * n;
+    Is = $("#mot_is").val() * n;
+}
 
-    const Vrest = parseFloat($("input#vrest").val());
-    const Rtot = $("input#resistance").val() / 1000;
-    const Imax = $("input#ilim").val() ? $("input#ilim").val() * $("input#mot_num").val() : Infinity;
-    const dVmax = ($("input#vramp").val() ? $("input#vramp").val() : 1200) * dt;
+// Straight-line sprint at full power, with battery sag, current limit and wheel slip. SI units throughout.
+function simulate(ratio) {
+    const xmax = $("#dist").val() * $("#dist-u").val();
+    const tmax = $("#tmax").val();
+    const dt = $("#dt").val() / 1000;
 
-    const m = $("input#weight").val() * $("select#weight-u").val();
-    const r = $("input#wheel_diam").val()/2 * $("select#wheel_diam-u").val();
-    const mu_s = $("input#cofs").val() * ($("input#driven_weight").val() / 100);
-    const mu_k = $("input#cofk").val() * ($("input#driven_weight").val() / 100);
+    const Vrest = parseFloat($("#vrest").val());
+    const Rtot = $("#resistance").val() / 1000;
+    const Imax = $("#ilim").val() ? $("#ilim").val() * $("#mot_num").val() : Infinity;
+    const dVmax = ($("#vramp").val() ? $("#vramp").val() : 1200) * dt;
 
-    const km = Ts/(Is-If);
-    const ke = 12/wf;
-    const R = 12/(Is-If);
+    const m = $("#weight").val() * $("#weight-u").val();
+    const r = $("#wheel_diam").val() / 2 * $("#wheel_diam-u").val();
+    const mu_s = $("#cofs").val() * ($("#driven_weight").val() / 100);
+    const mu_k = $("#cofk").val() * ($("#driven_weight").val() / 100);
+
+    const km = Ts / (Is - If);
+    const ke = 12 / wf;
+    const R = 12 / (Is - If);
     const L = 1e-4;  // [H], approximately
-    const Tslip_s = 9.8*m*mu_s*r;
-    const Tslip_k = 9.8*m*mu_k*r;
-    const Tloss = Ts * (1-eff);
-    const vmax = wf/ratio*r;
+    const Tslip_s = 9.8 * m * mu_s * r;
+    const Tslip_k = 9.8 * m * mu_k * r;
+    const Tloss = Ts * (1 - eff);
+    const vmax = wf / ratio * r;
+    const stopAtEnd = $("#stop-type").val() !== "No Stop";
+    const method = $("#stop-method").val();
+    // braking and reversing are limited by wheel grip; coasting only by gearbox friction
+    const decel = method === "Coast" ? 2 * Tloss / r / m : 9.8 * mu_k;
 
-    const stop_type = $("select#stop-type").val();
-    const stop_method = $("select#stop-method").val();
+    const out = { t: [], x: [], v: [], a: [], current: [], battery: [], slip: [], time: Infinity, minBattery: Vrest,
+        freeSpeed: vmax / $("#free_speed-u").val(),
+        pushCurrent: (Tslip_k / ratio / (km * eff) + If) / $("#mot_num").val() };
 
-    const free_speed = vmax / $("select#free_speed-u").val();
-    const push_current = (Tslip_k/ratio/(km*eff) + If) / $("input#mot_num").val();
-
-    // console.clear();
-    // console.log(Vrest, Rtot, Imax, dVmax, m, r, mu_s, mu_k, xmax, tmax, dt, km, Tslip_s, Tslip_k, Tloss, vmax);
-
-    var t=0, x=0, v=0, a, V=Vrest, Vnew, I=0, slip=false, T, Tmotor, F, stop=false, connected=true;
-    var times = [], data = [];
-    main: while (t < tmax) {
+    let t = 0, x = 0, v = 0, a, V = Vrest, Vnew, I = 0, slip = false, T, Tmotor, F, stop = false, connected = true;
+    while (t < tmax) {
         // current calculation
-        I = connected ? (V + L/dt*I - v*ratio/r*ke)/(R + L/dt) : 0;
+        I = connected ? (V + L / dt * I - v * ratio / r * ke) / (R + L / dt) : 0;
         I = Math.min(Math.abs(I), Imax) * Math.sign(I);
 
         // torque calculation
-        Tmotor = (I-If)*km;
-        T = Tmotor*ratio*eff - Tloss*(v/vmax) - (stop ? Tloss/eff : 0);
+        Tmotor = (I - If) * km;
+        T = Tmotor * ratio * eff - Tloss * (v / vmax) - (stop ? Tloss / eff : 0);
 
         // slip detection
         if (slip && Math.abs(T) < Tslip_k) slip = false;
         else if (!slip && Math.abs(T) > Tslip_s) slip = true;
         if (slip) {
             T = Tslip_k * Math.sign(T);
-            Tmotor = T/(ratio*eff);
-            I = (Math.abs(Tmotor/km) + If) * Math.sign(Tmotor);
+            Tmotor = T / (ratio * eff);
+            I = (Math.abs(Tmotor / km) + If) * Math.sign(Tmotor);
         }
-        
+
         // acceleration calculation
-        F = T/r;
-        a = F/m;
-        v += a*dt;
-        x += v*dt + 0.5*a*dt**2;
+        F = T / r;
+        a = F / m;
+        v += a * dt;
+        x += v * dt + 0.5 * a * dt ** 2;
 
-        // console.log(t, stop, x, v, a, V, connected, slip, T, Tmotor, I);
+        if (stop && method !== "Reverse") I = 0;  // braking and coasting draw no battery current
+        const battery = Vrest - Rtot * Math.abs(I);
+        out.t.push(t); out.x.push(x); out.v.push(v); out.a.push(a); out.current.push(I); out.slip.push(slip); out.battery.push(battery);
+        out.minBattery = Math.min(out.minBattery, battery);
 
-        if (stop_method !== "Reverse" && stop) I = 0;
-        times.push(t);
-        data.push([x, v, a, I, V, T, slip]);
-
-        
-        switch (stop_type) {
-            case "No Stop":
-                if (x > xmax) {
-                    break main;
-                }
-                break;
-            case "Stop After":
-                if (x > xmax) {
-                    stop = true;
-                    if (v < 0.1) break main;
-                }
-                break;
-            case "Predictive":
-                if (x > xmax - v**2/(2*(stop_method === "Coast" ? 2*Tloss/r/m : 9.8*mu_k))) {
-                    stop = true;
-                }
-                if (stop && v < 0.1) break main;
-                break;
-        }
-        
-        if (!stop) {
-            Vnew = Vrest - Rtot*I;
+        if (!stopAtEnd) {
+            if (x > xmax) { out.time = t; break; }
         } else {
-            switch (stop_method) {
-                case "Coast":
-                    Vnew = 0;
-                    connected = false;
-                    break;
-                case "Brake":
-                    Vnew = 0;
-                    break;
-                case "Reverse":
-                    Vnew = -(Vrest - Rtot*I);
-                    break;
-            }
+            // start braking once the distance left equals the braking distance
+            if (x > xmax - v ** 2 / (2 * decel)) stop = true;
+            if (stop && v < 0.1) { out.time = t; break; }
         }
-        V = (Math.abs(Vnew-V)>dVmax ? V+dVmax*Math.sign(Vnew-V) : Vnew);
+
+        if (!stop) Vnew = Vrest - Rtot * I;
+        else if (method === "Reverse") Vnew = -(Vrest - Rtot * Math.abs(I));
+        else { Vnew = 0; connected = method !== "Coast"; }
+        V = (Math.abs(Vnew - V) > dVmax ? V + dVmax * Math.sign(Vnew - V) : Vnew);
         t += dt;
     }
-    console.log(data.slice(720)[0].map((_, colIndex) => data.slice(720).map(row => row[colIndex])))
-    return [times, data, free_speed, push_current];
-}
-
-function update_all_ratios(){
-    ratio_graph_data = [[],[],[],[]];
-    for (let r = min; r <= max+1e-3; r*=Math.pow(max/min, 1/30)) {
-        ratio_graph_data[0].push(r);
-        let output = simulate(r);
-        ratio_graph_data[1].push(output[0][output[0].length-1]);
-        ratio_graph_data[2].push(output[2]);
-        ratio_graph_data[3].push(output[3]);
-    }
-    update_ratios_graph();
-}
-    
-function update_graph(output){
-    const times = output[0];
-    const data = output[1];
-    $("canvas#simulation").remove();
-    $("div.graphs").prepend('<canvas id="simulation"></canvas>');
-    let dist_unit = $("select#dist-u option:selected").text() === "meters" ? "m" : "ft";
-    var graph = new Chart("simulation", {
-        type: "line",
-        data: {
-            labels: times.map(time => time.toFixed(3)),
-            datasets: [{
-                data: data.map(function(value,index) { return value[0] / $("select#dist-u").val(); }),
-                label: "Position",
-                borderColor: "blue",
-                fill: false,
-                pointRadius: 0
-            },{
-                data: data.map(function(value,index) { return value[1] / $("select#dist-u").val(); }),
-                label: "Velocity",
-                borderColor: "green",
-                fill: false,
-                pointRadius: 0
-            },{
-                data: data.map(function(value,index) { return value[6] ? value[2] / $("select#dist-u").val() : NaN; }),
-                label: "Slip",
-                borderColor: "black",
-                fill: false,
-                pointRadius: 0,
-                yAxisID: "y3"
-            },{
-                data: data.map(function(value,index) { return value[2] / $("select#dist-u").val(); }),
-                label: "Acceleration",
-                borderColor: "red",
-                fill: false,
-                pointRadius: 0,
-                yAxisID: "y3"
-            },{
-                data: data.map(function(value,index) { return value[3] / $("input#mot_num").val(); }),
-                label: "Current Per Motor",
-                borderColor: "orange",
-                fill: false,
-                pointRadius: 0,
-                yAxisID: "y2"
-            },{
-                data: data.map(function(value,index) { return value[4]; }),
-                label: "System Voltage",
-                borderColor: "magenta",
-                fill: false,
-                pointRadius: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                x: {
-                    display: true,
-                    title: {
-                        display: true,
-                        text: "Time (s)",
-                        padding: {
-                            top: 0
-                        }
-                    },
-                    ticks: {
-                        callback: function(value, index, ticks) {
-                            return times[index].toFixed(2);
-                        }
-                    }
-                },
-                y: {
-                    type: "linear",
-                    display: true,
-                    position: "left",
-                    title: {
-                        display: true,
-                        text: `Position (${dist_unit}), Velocity (${dist_unit}/s), Voltage (V)`
-                    }
-                },
-                y3: {
-                    type: "linear",
-                    display: true,
-                    position: "right",
-                    title: {
-                        display: true,
-                        text: `Acceleration (${dist_unit}/s²)`
-                    }
-                },
-                y2: {
-                    type: "linear",
-                    display: true,
-                    position: "right",
-                    title: {
-                        display: true,
-                        text: "Current (A)"
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    labels: {
-                        font: {
-                            size: 10
-                        }
-                    }
-                }
-            }
-        }
-    });
-
-    update_ratios_graph();
-}
-
-function update_ratios_graph(){
-    $("canvas#ratios").remove();
-    $("div.graphs").append('<canvas id="ratios"></canvas>');
-    var graph = new Chart("ratios", {
-        type: "line",
-        data: {
-            labels: ratio_graph_data[0].map(x => +(x.toFixed(2))),
-            datasets: [{
-                data: ratio_graph_data[1],
-                label: "Sprint Time",
-                borderColor: "black",
-                fill: false,
-                pointRadius: 2
-            },{
-                data: ratio_graph_data[2],
-                label: "Free Speed",
-                borderColor: "red",
-                fill: false,
-                pointRadius: 2,
-                yAxisID: "y2"
-            },{
-                data: ratio_graph_data[3],
-                label: "Push Current",
-                borderColor: "green",
-                fill: false,
-                pointRadius: 2,
-                yAxisID: "y3"
-            },{
-                data: [{x: (G ? G : 0), y: 0}, {x: (G ? G : 0), y: (G ? 1 : 0)}],
-                borderColor: "red",
-                borderDash: [5, 5],
-                fill: false,
-                pointRadius: 0,
-                yAxisID: "y4",
-                hiddenLegend: true
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                x: {
-                    display: true,
-                    type: "linear",
-                    title: {
-                        display: true,
-                        text: "Gear Ratio (X:1)",
-                        padding: {
-                            top: 0
-                        }
-                    },
-                    min: min,
-                    max: max
-                },
-                y: {
-                    display: true,
-                    type: "linear",
-                    title: {
-                        display: true,
-                        text: "Time (s)",
-                    }
-                },
-                y2: {
-                    display: true,
-                    type: "linear",
-                    title: {
-                        display: true,
-                        text: `Velocity (${$("select#free_speed-u option:selected").text()})`,
-                    },
-                    position: "right"
-                },
-                y3: {
-                    display: true,
-                    type: "linear",
-                    title: {
-                        display: true,
-                        text: "Current (A)",
-                    },
-                    position: "right"
-                },
-                y4: {
-                    display: false,
-                    type: "linear",
-                    title: {
-                        display: false
-                    },
-                    position: "right"
-                }
-            },
-            plugins: {
-                legend: {
-                    labels: {
-                        filter: function(legend_item, data) {
-                            return legend_item["lineDash"].length === 0;
-                        },
-                        font: {
-                            size: 10
-                        }
-                    }
-                }
-            }
-        }
-    });
+    return out;
 }
