@@ -82,6 +82,12 @@ $(function(){
     }
     $("select#clr1, select#clr4").on("change", show_custom_clearance);
 
+    // value outside the min<id>/max<id> limits; 1e-9 keeps a gear exactly at a limit (22T OD 22/20+0.1 = 1.2000000000000002 > 1.2)
+    function outside(v, id){
+        const min = $("input#min" + id).val(), max = $("input#max" + id).val();
+        return (min !== "" && v < min/$("select#min" + id + "-u").val() - 1e-9) || (max !== "" && v > max/$("select#max" + id + "-u").val() + 1e-9);
+    }
+
     //Calculate Gearbox Options
     function calc_gearbox(){
         if (Object.keys(gears).length === 0)
@@ -97,16 +103,14 @@ $(function(){
         gear1options = gear1options.filter(function(gear){
             if ($("input#min1").val() && gear[0] < $("input#min1").val()) return false;
             if ($("input#max1").val() && gear[0] > $("input#max1").val()) return false;
-            if ($("input#min1d").val() && gear.last()/20+0.1 < $("input#min1d").val()/$("select#min1d-u").val()) return false;
-            if ($("input#max1d").val() && gear.last()/20+0.1 > $("input#max1d").val()/$("select#max1d-u").val()) return false;
+            if (outside((gear.last()+2)/20, "1d")) return false;
             return true;
         });
         var gear4options = gears[$("select#type4 option:selected").text()];//["gears"];
         gear4options = gear4options.filter(function(gear){
             if ($("input#min4").val() && gear[0] < $("input#min4").val()) return false;
             if ($("input#max4").val() && gear[0] > $("input#max4").val()) return false;
-            if ($("input#min4d").val() && gear.last()/20+0.1 < $("input#min4d").val()/$("select#min4d-u").val()) return false;
-            if ($("input#max4d").val() && gear.last()/20+0.1 > $("input#max4d").val()/$("select#max4d-u").val()) return false;
+            if (outside((gear.last()+2)/20, "4d")) return false;
             return true;
         });
         if (two_stage){
@@ -114,16 +118,14 @@ $(function(){
             gear2options = gear2options.filter(function(gear){
                 if ($("input#min2").val() && gear[0] < $("input#min2").val()) return false;
                 if ($("input#max2").val() && gear[0] > $("input#max2").val()) return false;
-                if ($("input#min2d").val() && gear.last()/20+0.1 < $("input#min2d").val()/$("select#min2d-u").val()) return false;
-                if ($("input#max2d").val() && gear.last()/20+0.1 > $("input#max2d").val()/$("select#max2d-u").val()) return false;
+                if (outside((gear.last()+2)/20, "2d")) return false;
                 return true;
             });
             var gear3options = gears[$("select#type3 option:selected").text()];//["gears"];
             gear3options = gear3options.filter(function(gear){
                 if ($("input#min3").val() && gear[0] < $("input#min3").val()) return false;
                 if ($("input#max3").val() && gear[0] > $("input#max3").val()) return false;
-                if ($("input#min3d").val() && gear.last()/20+0.1 < $("input#min3d").val()/$("select#min3d-u").val()) return false;
-                if ($("input#max3d").val() && gear.last()/20+0.1 > $("input#max3d").val()/$("select#max3d-u").val()) return false;
+                if (outside((gear.last()+2)/20, "3d")) return false;
                 return true;
             });
         }
@@ -136,10 +138,8 @@ $(function(){
                         gear3options.forEach(gear3 => {
                             ratio = gear2[0]/gear1[0] * gear4[0]/gear3[0];
                             if (ratio < min_ratio || ratio > max_ratio) return;
-                            if ($("input#min12").val() && (gear1.last()+gear2.last())/40 < $("input#min12").val()/$("select#min12-u").val()) return;
-                            if ($("input#max12").val() && (gear1.last()+gear2.last())/40 > $("input#max12").val()/$("select#max12-u").val()) return;
-                            if ($("input#min34").val() && (gear3.last()+gear4.last())/40 < $("input#min34").val()/$("select#min34-u").val()) return;
-                            if ($("input#max34").val() && (gear3.last()+gear4.last())/40 > $("input#max34").val()/$("select#max34-u").val()) return;
+                            if (outside((gear1.last()+gear2.last())/40, "12")) return;
+                            if (outside((gear3.last()+gear4.last())/40, "34")) return;
                             // gap from the axle center to the passing gear's edge must exceed the axle (or custom) radius
                             if ($("select#clr1").val() !== "None" && (gear1.last()+gear2.last()-(gear3.last()+2))/40 < ($("select#clr1").val() === "Custom" ?
                                 $("input#clr1cstm").val()/$("select#clr1cstm-u").val() : $("select#type1").val())/2) return;
@@ -151,8 +151,7 @@ $(function(){
                 } else {
                     ratio = gear4[0]/gear1[0];
                     if (ratio < min_ratio || ratio > max_ratio) return;
-                    if ($("input#min14").val() && (gear1.last()+gear4.last())/40 < $("input#min14").val()/$("select#min14-u").val()) return;
-                    if ($("input#max14").val() && (gear1.last()+gear4.last())/40 > $("input#max14").val()/$("select#max14-u").val()) return;
+                    if (outside((gear1.last()+gear4.last())/40, "14")) return;
                     gearboxes.push([gear1, gear4, ratio]);
                 } 
             });
