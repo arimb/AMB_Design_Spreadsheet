@@ -1,54 +1,162 @@
-div.inputs {
+/* Layout and look come from mechanism.css; this only places the projectile cards */
+#intro {
+    flex: 1 1 100%;
+}
+
+div.page-element#intro p {
+    margin: 2px 0;
+}
+
+/* input cards in a column on the left, the answer beside them (cards 4 and 5 may join it: balanceColumns) */
+div.inputs, div.side {
     flex-direction: column;
+    align-self: flex-start;  /* each column is as tall as its cards, so js/projectile.js can compare them */
+    flex: 1 1 360px;
+    max-width: 460px;
+}
+
+div.inputs > div.page-element, div.side > div.page-element {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+div.side {
+    display: flex;
+    flex: 2 1 400px;
+    max-width: none;
     align-self: flex-start;
 }
 
-div.page-element {
-    align-items: center;
+/* keep each input on one line with its unit and ⓘ */
+div.page-element div.field {
+    flex-wrap: nowrap;
+    max-width: 100%;
 }
 
-div.graph {
-    align-items: stretch;
-    width: 600px;
-    max-width: 800px;
-    align-content: center;
+div.field span.unit, div.field select[id$=-u] {
+    min-width: 4.5em;
+    flex: 0 0 auto;
 }
 
-div.graph span.warn {
+select#mode {
+    margin-left: 0;
+}
+
+div.field.enable label {
+    margin-left: 3px;
+}
+
+/* step 1: the three questions */
+#find div#presets {
+    display: flex;
+}
+
+button.preset-card small {
+    font-weight: normal;
+    color: var(--muted);
+}
+
+/* Rising / Falling: a two-button switch; hidden when the target height isn't an input */
+button.dir {
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    background-color: #fff;
+    color: var(--text);
+    cursor: pointer;
+}
+
+button.dir:first-of-type {
+    border-radius: var(--radius) 0 0 var(--radius);
+}
+
+button.dir:last-of-type {
+    border-radius: 0 var(--radius) var(--radius) 0;
+    border-left: none;
+}
+
+button.dir.selected {
+    background-color: var(--selected);
+    box-shadow: inset 0 0 0 1px var(--med-light);
+    font-weight: 600;
+}
+
+div.field.direction[disabled] {
+    display: none;
+}
+
+/* an empty field the chosen question needs */
+input.need {
+    box-shadow: 0 0 0 2px #d08a00;
+}
+
+#drag-off {
+    margin: 0;
+}
+
+#recommendation span.ok {
+    color: #2e9e44;
+}
+
+#recommendation span.bad {
+    color: #c62828;
+}
+
+#trajectory span.warn {
     color: rgb(205, 0, 0);
-    font-size: larger;
-    font-weight: bolder;
+    font-weight: bold;
+    text-align: center;
 }
 
 canvas {
     background-color: white;
 }
-
-div.field-list {
-    flex-direction: column;
-    gap: inherit;
+/* Chart.js follows this box's size; min-width 0 lets the card shrink when the window does */
+div.side, div.chart-box {
+    min-width: 0;
 }
 
-h3 {
-    margin: 0;
-    align-self: center;
-    justify-self: center;
+div.chart-box {
+    position: relative;
+    width: 100%;
 }
 
-/* details > div {
-    flex-direction: column;
+/* switched-off fields (unticked drag or obstacle, drag in the launch question) fade out with their label */
+div.page-element input:disabled, div.page-element select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
-a.show-link {
-    text-decoration: underline;
-    color: -webkit-link;
-} */
-
-img.arrow {
-    height: 1em;
-    cursor: pointer;
+div.field:has(> input:disabled) > label:first-child {
+    opacity: 0.45;
 }
 
-img.arrow[disabled] {
-    display: none;
+/* main takes the window's width (mechanism.css centres it with auto margins, which sized it to its content
+   and made narrow windows scroll sideways); the columns then shrink to fit */
+main {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+div.inputs {
+    min-width: 0;
+}
+
+/* One column (the two columns need about 790 px): the cards go back to step order, answer last.
+   display: contents lets main order the cards themselves. */
+@media only screen and (max-width: 800px) {
+    div.inputs, div.side {
+        display: contents;
+    }
+
+    main > div.page-element, div.inputs > div.page-element, div.side > div.page-element {
+        flex: 1 1 100%;
+        max-width: none;
+        margin: 8px 0;
+    }
+
+    #trajectory {
+        order: 1;
+        min-width: 0;  /* the column that gave it this is now display: contents */
+    }
 }

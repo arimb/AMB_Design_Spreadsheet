@@ -7,11 +7,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="css/main.css">
         <link rel="stylesheet" href="css/calculators.css">
+        <link rel="stylesheet" href="css/mechanism.css">
         <link rel="stylesheet" href="css/projectile.css">
         <script src="js/chart.js"></script>
         <script src="js/jquery.min.js"></script>
         <link rel="stylesheet" href="css/tipso.min.css">
         <script src="js/tipso.min.js"></script>
+        <script src="js/projectile_math.js"></script>
         <script src="js/calculators.js"></script>
         <script src="js/projectile.js"></script>
     </head>
@@ -36,156 +38,175 @@
             </div>
         </header>
         <main>
+            <div class="page-element step" id="intro">
+                <p><b>Will the shot go in?</b> Pick a question in step 1, fill in the white fields in steps 2 and 3, and the answer and a picture of the shot appear on the right. Add air drag and spin in step 4, and something to shoot over in step 5.</p>
+                <p class="blurb">Everything updates as soon as you change a value. Shaded fields are results. Hover over an ⓘ to see what a field means.</p>
+            </div>
+
             <div class="inputs">
-                <div class="page-element">
-                    <select id="mode" class="tipso-nounderline" data-tipso="Choose which mode to use (which variables to solve for)">
-                        <option value="1">Find Target Values by Target Distance</option>
-                        <option value="2">Find Target Values by Target Height</option>
-                        <option value="3">Find Launch Values</option>
+                <div class="page-element step" id="find">
+                    <h2><span class="step-num">1</span> What to find</h2>
+                    <div id="presets">
+                        <button class="preset-card" data-mode="1"><span class="icon">🎯</span>Where does my shot land?<small>Height at a distance</small></button>
+                        <button class="preset-card" data-mode="2"><span class="icon">📏</span>How far to reach a height?<small>Distance at a height</small></button>
+                        <button class="preset-card" data-mode="3"><span class="icon">🚀</span>What launch do I need?<small>Speed &amp; angle for a target</small></button>
+                    </div>
+                    <!-- the cards set this; it is what saved links store -->
+                    <select id="mode" hidden>
+                        <option value="1">Target height &amp; angle, from its distance</option>
+                        <option value="2">Target distance &amp; angle, from its height</option>
+                        <option value="3">Launch speed &amp; angle</option>
                     </select>
+                    <p class="blurb" id="fill-hint"></p>
                 </div>
-                <div class="page-element" id="initial">
-                    <h3>Launch Values</h3>
-                    <div class="field-list">
+
+                <div class="page-element step" id="initial">
+                    <h2><span class="step-num">2</span> Launch</h2>
+                    <div class="form">
                         <div class="field">
-                            <label for="h0" data-tipso="Object's vertical height off the ground at time of launch">Height</label>
-                            <input id="h0" type="number" step="any" min="0">
+                            <label for="h0">Height</label>
+                            <input id="h0" type="number" step="any" min="0" value="0">
                             <select id="h0-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
-                            </select>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Height of the object off the ground when it leaves the shooter">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="v0" data-tipso="Object's speed at time of launch">Velocity</label>
-                            <input id="v0" class="initial-driven" type="number" step="any" min="0">
+                            <label for="v0">Speed</label>
+                            <input id="v0" class="initial-driven" type="number" step="any" min="0" value="30">
                             <select id="v0-u">
                                 <option value="0.3048" class="imperial">ft/s</option>
                                 <option value="1" class="metric">m/s</option>
-                            </select>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Speed of the object when it leaves the shooter">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="th0" data-tipso="Object's angle of travel at time of launch (measured counter-clockwise from the right)">Angle</label>
-                            <input id="th0" class="initial-driven" type="number" step="any" min="0">
-                            <span>&nbsp;&deg;</span>
+                            <label for="th0">Angle up</label>
+                            <input id="th0" class="initial-driven" type="number" step="any" min="0" value="55">
+                            <span>&nbsp;</span><span class="unit">&deg;</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Direction of travel at launch, up from horizontal">ⓘ</span>
                         </div>
+                        <small class="hint">Heights are from the floor. Angles are up from horizontal.</small>
                     </div>
                 </div>
-                <div class="page-element" id="target">
-                    <h3>Target Values</h3>
-                    <div class="field-list">
+
+                <div class="page-element step" id="target">
+                    <h2><span class="step-num">3</span> Target</h2>
+                    <div class="form">
                         <div class="field">
-                            <label for="dist" data-tipso="Horizontal distance between the launch point and the target">Distance</label>
-                            <input id="dist" class="target-distance-driven" type="number" step="any" min="0">
+                            <label for="dist">Distance</label>
+                            <input id="dist" class="target-distance-driven" type="number" step="any" min="0" value="15">
                             <select id="dist-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
-                            </select>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Horizontal distance from the launch point to the target">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="hf" data-tipso="Vertical height of the target off the ground">Height</label>
+                            <label for="hf">Height</label>
                             <input id="hf" class="target-height-driven" type="number" step="any" min="0">
                             <select id="hf-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
                             </select>
-                            <input id="hf-dir" type="checkbox" class="direction target-height-driven initial-driven" hidden>
-                            <img id="up_arrow" class="arrow target-height-driven initial-driven tipso-nounderline" src="img/arrow_up.svg" data-tipso="Direction the object is travelling when the target is reached">
-                            <img id="down_arrow" class="arrow target-height-driven initial-driven tipso-nounderline" src="img/arrow_down.svg" data-tipso="Direction the object is travelling when the target is reached">
+<span class="tip tipso-nounderline" tabindex="0" data-tipso="Height of the target off the floor">ⓘ</span>
+                        </div>
+                        <div class="field direction target-height-driven initial-driven">
+                            <label>Reached while</label>
+                            <input id="hf-dir" type="checkbox" hidden>
+                            <button class="dir" data-rising="1">Rising</button><button class="dir" data-rising="0">Falling</button><span class="tip tipso-nounderline" tabindex="0" data-tipso="A shot passes most heights twice: once on the way up and once on the way down. Pick which one you mean.">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="thf" data-tipso="Object's angle of travel when hitting the target (measured counter-clockwise from the right)">Angle</label>
+                            <label for="thf">Angle up</label>
                             <input id="thf" class="target-height-driven target-distance-driven" type="number" step="any">
-                            <span>&nbsp;&deg;</span>
+                            <span>&nbsp;</span><span class="unit">&deg;</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Direction of travel at the target, up from horizontal (negative when falling)">ⓘ</span>
                         </div>
+                        <small class="hint">Distance is along the floor. Negative angle: coming down.</small>
                     </div>
                 </div>
-                <div class="page-element initial-driven" id="drag">
-                    <h3 data-tipso="Forces from air friction. Only valid for spherical objects. Only available when finding target values">Drag &amp; Magnus</h3>
-                    <div class="field enable">
-                        <input id="drag-e" type="checkbox">
-                        <label for="drag-e">Enable</label>
-                    </div>
-                    <div class="field-list">
-                        <div class="field">
-                            <label for="cd" data-tipso="For help determining, read the docs">Drag Coefficient</label>
-                            <input id="cd" type="number" step="any" min="0">
-                            <span></span>
+
+                <div class="page-element step initial-driven" id="drag">
+                    <h2><span class="step-num">4</span> Drag &amp; spin <span class="tip tipso-nounderline" tabindex="0" data-tipso="Air drag and backspin lift (Magnus effect). Only for round balls, and only when finding target values.">ⓘ</span></h2>
+                    <small class="hint" id="drag-off">Not used when finding the launch: that answer assumes no air.</small>
+                    <div class="form">
+                        <div class="field enable">
+                            <input id="drag-e" type="checkbox">
+                            <label for="drag-e">Include drag &amp; spin</label>
                         </div>
                         <div class="field">
-                            <label for="diam">Ball Diameter</label>
-                            <input id="diam" type="number" step="any" min="0">
+                            <label for="cd">Drag coefficient</label>
+                            <input id="cd" type="number" step="any" min="0" value="0.5">
+                            <span>&nbsp;</span><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="About 0.5 for a smooth ball. The docs explain how to find it.">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="diam">Ball diameter</label>
+                            <input id="diam" type="number" step="any" min="0" value="7">
                             <select id="diam-u">
                                 <option value="0.0254" class="imperial">in</option>
                                 <option value="0.001" class="metric">mm</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="mass">Ball Mass</label>
-                            <input id="mass" type="number" step="any" min="0">
+                            <label for="mass">Ball mass</label>
+                            <input id="mass" type="number" step="any" min="0" value="0.31">
                             <select id="mass-u">
                                 <option value="0.453592" class="imperial">lbs</option>
                                 <option value="1" class="metric">kg</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="rotation" data-tipso="Average rate of rotation of the ball throughout its trajectory">Avg. Spin</label>
-                            <input id="rotation" type="number" step="any" min="0">
+                            <label for="rotation">Avg. backspin</label>
+                            <input id="rotation" type="number" step="any" min="0" value="10">
                             <select id="rotation-u">
                                 <option value="6.2832">rev/s</option>
                                 <option value="0.10472">rpm</option>
                                 <option value="1">rad/s</option>
-                            </select>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average spin of the ball during its flight. Backspin lifts the ball.">ⓘ</span>
                         </div>
                     </div>
-                    <!-- <details class="drag-coeff">
-                        <summary>Drag Coefficient Calculation</summary>
-                        <div>
-                            <div class="field">
-                                <label for="avg_vel">Avg. Velocity</label>
-                                <input id="avg_vel" type="number" step="any" min="0">
-                                <select id="avg_vel-u">
-                                    <option value="3.281">ft/s</option>
-                                    <option value="1">m/s</option>
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label for="reynolds">Reynolds Number</label>
-                                <input id="reynolds" type="number" step="any" min="0" readonly>
-                                <span></span>
-                            </div>
-                            <a class="show-link" href="https://upload.wikimedia.org/wikipedia/commons/c/c6/Drag_sphere_nasa.svg" target="_blank" style="align-self: center;">Drag Coeff Graph</a>
-                        </div>
-                    </details> -->
                 </div>
-                <div class="page-element">
-                    <h3 data-tipso="Option to show an obstacle (e.g. a defensive robot) on the diagram to ensure the object's trajectory clears the obstacle">Obstacle</h3>
-                    <div class="field enable">
-                        <input id="obs-e" type="checkbox" checked>
-                        <label for="obs-e">Enable</label>
-                    </div>
-                    <div class="field-list">
+
+                <div class="page-element step" id="obstacle">
+                    <h2><span class="step-num">5</span> Obstacle <span class="tip tipso-nounderline" tabindex="0" data-tipso="Something the shot must pass over, like a defending robot. It is drawn as a red bar on the graph.">ⓘ</span></h2>
+                    <div class="form">
+                        <div class="field enable">
+                            <input id="obs-e" type="checkbox">
+                            <label for="obs-e">Check an obstacle</label>
+                        </div>
                         <div class="field">
-                            <label for="obs_dist" data-tipso="Obstacle's horizontal distance from the shooter's release point">Distance</label>
-                            <input id="obs_dist" type="number" step="any" min="0">
+                            <label for="obs_dist">Distance</label>
+                            <input id="obs_dist" type="number" step="any" min="0" value="6">
                             <select id="obs_dist-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
-                            </select>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Horizontal distance from the launch point to the obstacle">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="obs_h" data-tipso="Obstacle's vertical height off the ground">Height</label>
-                            <input id="obs_h" type="number" step="any" min="0">
+                            <label for="obs_h">Height</label>
+                            <input id="obs_h" type="number" step="any" min="0" value="4">
                             <select id="obs_h-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
-                            </select>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Height of the top of the obstacle off the ground">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="obs_clear">Clearance</label>
+                            <input id="obs_clear" type="number" step="any" readonly>
+                            <select id="obs_clear-u">
+                                <option value="0.0254" class="imperial">in</option>
+                                <option value="0.001" class="metric">mm</option>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the object passes above the top of the obstacle. Negative means it hits it. The object's own size isn't counted.">ⓘ</span>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="page-element graph">
-                <span class="warn">ENTER VALID INPUTS TO SEE TRAJECTORY</span>
-                <canvas id="graph"></canvas>
+
+            <!-- the answer; js/projectile.js moves cards 4 and 5 under it when that makes the page shorter -->
+            <div class="side">
+                <div class="page-element step graph" id="trajectory">
+                    <h2>Answer</h2>
+                    <p id="recommendation"></p>
+                    <span class="warn" id="problem"></span>
+                    <!-- Chart.js sizes the canvas from this box, which must be able to shrink -->
+                    <div class="chart-box"><canvas id="graph"></canvas></div>
+                </div>
             </div>
         </main>
         <footer>
