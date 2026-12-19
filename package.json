@@ -13,13 +13,7 @@
     "@electron-forge/maker-rpm": "^6.0.0-beta.65",
     "@electron-forge/maker-squirrel": "^6.0.0-beta.65",
     "@electron-forge/maker-zip": "^6.0.0-beta.65",
-    "@sendgrid/mail": "^8.1.6",
-    "cheerio": "^1.2.0",
-    "electron": "20.0.3",
-    "form-data": "^4.0.7",
-    "handlebars": "^4.7.10",
-    "mailgun.js": "^14.1.2",
-    "postmark": "^5.1.1"
+    "electron": "20.0.3"
   },
   "scripts": {
     "prestart": "node scripts/stamp_version.js",
