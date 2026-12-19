@@ -33,7 +33,7 @@ $(function(){
                 </div>
                 <label data-tipso="Piston extension force">Push Force</label>
                 <div class="field">
-                    <input class="fpush" type="number" step="any" min="0" max="60" value="60" disabled>
+                    <input class="fpush" type="number" step="any" min="0" max="60" value="60" readonly>
                     &nbsp;<span class="force-unit">lbs</span>
                 </div>
                 <label data-tipso="Pressure used to retract the cylinder">Pull Pressure</label>
@@ -43,7 +43,7 @@ $(function(){
                 </div>
                 <label data-tipso="Piston retraction force">Pull Force</label>
                 <div class="field">
-                    <input class="fpull" type="number" step="any" min="0" max="60" value="60" disabled>
+                    <input class="fpull" type="number" step="any" min="0" max="60" value="60" readonly>
                     &nbsp;<span class="force-unit">lbs</span>
                 </div>
                 <br>

@@ -1,3 +1,11 @@
+// The number fields carrying a mode's class are what that mode computes: read-only, shown as results.
+// Anything else it covers (arrows, the drag card the reverse solve doesn't use) is disabled as before.
+function setOutput(els, on) {
+    const computed = els.filter("input[type=number]");
+    computed.prop("readOnly", on);
+    els.find("*").addBack().not(computed).attr("disabled", on);
+}
+
 $(function(){
 
     $("input#drag-e").on("change", () => { 
@@ -26,8 +34,8 @@ function update(){
     $("input#dist, input#hf").css("background-color", "");
     switch ($("select#mode").val()) {
         case "1":   // Find Target Values by Target Distance
-            $(".initial-driven, .target-distance-driven").find("*").addBack().attr("disabled", false);
-            $(".target-height-driven").find("*").addBack().attr("disabled", true);
+            setOutput($(".initial-driven, .target-distance-driven"), false);
+            setOutput($(".target-height-driven"), true);
             
             // solve for target height and angle
             h0 = parseFloat($("input#h0").val() * $("select#h0-u").val());
@@ -47,8 +55,8 @@ function update(){
             }
             break;
         case "2":    // Find Target Values by Target Height
-            $(".target-height-driven, .initial-driven").find("*").addBack().attr("disabled", false);
-            $(".target-distance-driven").find("*").addBack().attr("disabled", true);
+            setOutput($(".target-height-driven, .initial-driven"), false);
+            setOutput($(".target-distance-driven"), true);
             
             // solve for target distance and angle
             h0 = parseFloat($("input#h0").val() * $("select#h0-u").val());
@@ -68,8 +76,8 @@ function update(){
             }
             break;
         case "3":   // Find Initial Values
-            $(".target-height-driven, .target-distance-driven").find("*").addBack().attr("disabled", false);
-            $(".initial-driven").find("*").addBack().attr("disabled", true);
+            setOutput($(".target-height-driven, .target-distance-driven"), false);
+            setOutput($(".initial-driven"), true);
 
             var d = parseFloat($("input#dist").val() * $("select#dist-u").val());
             var thetaf = parseFloat($("input#thf").val() * Math.PI/180);

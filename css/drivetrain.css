@@ -109,17 +109,12 @@ div#ratio-details {
     background-color: #f7f9f8;
 }
 
-/* results, not inputs: plain bold numbers */
+/* results table: plain numbers, no tint (the shared read-only style is in calculators.css) */
 div#ratio-details input[readonly] {
     width: 4.5em;
-    border: none;
-    background: transparent;
-    box-shadow: none;
+    background: transparent !important;
     padding: 0 2px 0 0;
     text-align: right;
-    font-weight: 650;
-    color: var(--text);
-    pointer-events: none;
 }
 
 /* Units row sits on the same rhythm as the table rows below it */

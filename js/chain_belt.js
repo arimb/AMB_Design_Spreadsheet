@@ -24,7 +24,7 @@ $(function(){
     // Update belt/chain type
     $("select#type").on("change", () => {
         if($("select#type").val() === "Custom"){
-            $("input#p").prop("disabled", false);
+            $("input#p").prop("readOnly", false);
             $("div#dimensions input").val("");
             $(".belt").hide();
             $(".chain").show();
@@ -37,7 +37,7 @@ $(function(){
             $("input#adder").val(+((dimensions[$("select#type").val()][3] / tmp[1]).toFixed(dist_decimals)));
             $("input#weight").val(+((dimensions[$("select#type").val()][4] / tmp[5]).toFixed(3)));
             $("input#load_rating").val(+((dimensions[$("select#type").val()][6] / tmp[3]).toFixed(0)));
-            $("input#p").prop("disabled", true);
+            $("input#p").prop("readOnly", true);
             if (dimensions[$("select#type").val()][5] === "b") {
                 $(".belt").show();
                 $(".chain").hide();
@@ -78,13 +78,13 @@ $(function(){
         switch( $("input[type=radio][name=driving]:checked").attr("id") ){
             case "by_l":
                 $("div.bylinks-in, div.bylinks-out").show();
-                $("div.bylinks-in input").prop("disabled", false);
-                $("div.bylinks-out input").prop("disabled", true);
+                $("div.bylinks-in input").prop("readOnly", false);
+                $("div.bylinks-out input").prop("readOnly", true);
                 break;
             case "by_d":
                 $("div.bydist-in, div.bydist-out").show();
-                $("div.bydist-in input").prop("disabled", false);
-                $("div.bydist-out input").prop("disabled", true);
+                $("div.bydist-in input").prop("readOnly", false);
+                $("div.bydist-out input").prop("readOnly", true);
                 $("input#approx").val($("input#dist").val());
                 break;
         }

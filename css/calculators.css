@@ -81,3 +81,16 @@ div.page-element#motor-el {
     max-width: 500px;
 }
 
+
+/* Results, not inputs: a read-only field shows as a bold number on a pale tint, with no input box */
+input[readonly], textarea[readonly] {
+    border-color: transparent !important;
+    background-color: #eef3ef !important;
+    box-shadow: none;
+    font-weight: 650;
+    color: var(--text, inherit);
+    cursor: default;
+}
+input[readonly]:focus, textarea[readonly]:focus {
+    outline: none;
+}

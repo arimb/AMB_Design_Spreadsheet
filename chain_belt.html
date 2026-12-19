@@ -41,7 +41,7 @@
                 </select>
                 <div class="field">
                     <label for="p" data-tipso="Length of one link of chain, or the distance between two belt teeth">Pitch Distance</label>
-                    <input id="p" type="number" step="any" min="0" disabled>
+                    <input id="p" type="number" step="any" min="0" readonly>
                     <select id="p-u">
                         <option class="imperial">in</option>
                         <option class="metric">mm</option>
@@ -58,7 +58,7 @@
                     </div>
                     <div class="field">
                         <label for="diam1" data-tipso="Diameter of the pulley/sprocket along the belt/chain centerline">Diameter</label>
-                        <input id="diam1" type="number" step="any" disabled>
+                        <input id="diam1" type="number" step="any" readonly>
                         &nbsp;
                         <span class="dist_unit"></span>
                     </div>
@@ -72,7 +72,7 @@
                     </div>
                     <div class="field">
                         <label for="diam2" data-tipso="Diameter of the pulley/sprocket along the belt/chain centerline">Diameter</label>
-                        <input id="diam2" type="number" step="any" disabled>
+                        <input id="diam2" type="number" step="any" readonly>
                         &nbsp;
                         <span class="dist_unit"></span>
                     </div>
@@ -84,31 +84,31 @@
                 <h3 style="align-self: center;" data-tipso="Typical dimensions and properties of standard belts & chains. Provided for reference only.">Useful Dimensions</h3>
                 <div class="field">
                     <label for="width" data-tipso="Note: some belts may have multiple widths available">Width</label>
-                    <input id="width" type="number" step="any" disabled>
+                    <input id="width" type="number" step="any" readonly>
                     &nbsp;
                     <span class="dist_unit"></span>
                 </div>
                 <div class="field">
                     <label for="thickness" data-tipso="Approximate thickness of belt/chain">Thickness</label>
-                    <input id="thickness" type="number" step="any" disabled>
+                    <input id="thickness" type="number" step="any" readonly>
                     &nbsp;
                     <span class="dist_unit"></span>
                 </div>
                 <div class="field">
                     <label for="adder" data-tipso="Distance to add/subtract to the C-C distance for a better fit accounting for machining tolerances and wear-in. This will likely vary based on supplier, application, team standards, etc.">C-C Adder</label>
-                    <input id="adder" type="number" step="any" disabled>
+                    <input id="adder" type="number" step="any" readonly>
                     &nbsp;
                     <span class="dist_unit"></span>
                 </div>
                 <div class="field">
                     <label for="weight" data-tipso="Chain/belt weight per unit length">Weight</label>
-                    <input id="weight" type="number" step="any" disabled>
+                    <input id="weight" type="number" step="any" readonly>
                     &nbsp;
                     <span class="weight_unit"></span>
                 </div>
                 <div class="field">
                     <label for="load_rating" data-tipso="Provided for chains using data from VexPro. May vary by supplier and application">Load Rating</label>
-                    <input id="load_rating" type="number" step="any" disabled>
+                    <input id="load_rating" type="number" step="any" readonly>
                     &nbsp;
                     <span class="force_unit"></span>
                 </div>
@@ -151,26 +151,26 @@
                     <div class="field bylinks-in bydist-out">
                         <label for="links" class="chain" data-tipso="How many links of chain are needed">Number of Links</label>
                         <label for="links" class="belt" data-tipso="What size belt is needed">Number of Teeth</label>
-                        <input id="links" type="number" step="any" disabled>
+                        <input id="links" type="number" step="any" readonly>
                         &nbsp;
                         <span></span>
                     </div>
                     <div class="field bylinks-out bydist-out">
                         <label for="dist" data-tipso="Exact center-to-center distance for the chain/belt size above">C-C Distance</label>
-                        <input id="dist" type="number" step="any" disabled>
+                        <input id="dist" type="number" step="any" readonly>
                         &nbsp;
                         <span class="dist_unit"></span>
                     </div>
                     <div class="field bylinks-out bydist-out">
                         <label for="chain_length" class="chain" data-tipso="Total length of the chain loop">Chain Length</label>
                         <label for="chain_length" class="belt" data-tipso="Total length of the belt">Belt Length</label>
-                        <input id="chain_length" type="number" step="any" disabled>
+                        <input id="chain_length" type="number" step="any" readonly>
                         &nbsp;
                         <span class="dist_unit"></span>
                     </div>
                     <div class="field bylinks-out bydist-out">
                         <label for="clearance" data-tipso="Minimum distance between the sprocket/pulley diameters. This value should always be positive">Clearance</label>
-                        <input id="clearance" type="number" step="any" disabled>
+                        <input id="clearance" type="number" step="any" readonly>
                         &nbsp;
                         <span class="dist_unit"></span>
                     </div>

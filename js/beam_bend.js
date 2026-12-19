@@ -21,14 +21,14 @@ $(function(){
     $("select.material").on("change", function(){
         let type = this.id.split("-")[0];
         if ($(this).val() === "Custom") {
-            $("input#" + type + "-E").prop("disabled", false);
-            $("input#" + type + "-G").prop("disabled", false);
-            $("input#" + type + "-dens").prop("disabled", false);
+            $("input#" + type + "-E").prop("readOnly", false);
+            $("input#" + type + "-G").prop("readOnly", false);
+            $("input#" + type + "-dens").prop("readOnly", false);
         } else {
             let mods = JSON.parse(this.value);
-            $("input#" + type + "-E").prop("disabled", true).val(mods[0]);
-            $("input#" + type + "-G").prop("disabled", true).val(mods[1]);
-            $("input#" + type + "-dens").prop("disabled", true).val(+((mods[2] / $("select#" + type + "-dens-u").val()).toFixed(3)));
+            $("input#" + type + "-E").prop("readOnly", true).val(mods[0]);
+            $("input#" + type + "-G").prop("readOnly", true).val(mods[1]);
+            $("input#" + type + "-dens").prop("readOnly", true).val(+((mods[2] / $("select#" + type + "-dens-u").val()).toFixed(3)));
         }
     });
 

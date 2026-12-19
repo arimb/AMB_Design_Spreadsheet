@@ -45,7 +45,7 @@ $(function(){
             $("#mot_if").val(m[2]);
             $("#mot_is").val(m[3]);
         }
-        $(".motor-prop").prop("disabled", !!m);
+        $("input.motor-prop").prop("readOnly", !!m); $("select.motor-prop").prop("disabled", !!m);  // preset specs show as results
         $("#motor-specs").prop("open", !m);
         if (!m) $(".motor-prop").trigger("change");  // store Custom's starting specs so the link doesn't depend on the motor picked before
     });

@@ -176,7 +176,8 @@ $(function(){
             if (motors) [["#mot_wf", 0], ["#mot_ts", 1], ["#mot_if", 2], ["#mot_is", 3]].forEach(([sel, i]) => {
                 if ($(sel).val() === "") $(sel).val(motors[Object.keys(motors)[0]][i]);
             });
-            $(".motor-prop").prop("disabled", false).trigger("change");
+            $("input.motor-prop").prop("readOnly", false); $("select.motor-prop").prop("disabled", false);
+            $(".motor-prop").trigger("change");
         } else if (motors && motors[name]) {
             const m = motors[name];
             $("#mot_wf").val(m[0]);
@@ -184,7 +185,7 @@ $(function(){
             $("#mot_ts-u").val($("#mot_ts-u").children()[0].value).data("unit-factor", $("#mot_ts-u").val());
             $("#mot_if").val(m[2]);
             $("#mot_is").val(m[3]);
-            $(".motor-prop").prop("disabled", true);
+            $("input.motor-prop").prop("readOnly", true); $("select.motor-prop").prop("disabled", true);  // preset specs show as results
         }
         schedule();
     });
