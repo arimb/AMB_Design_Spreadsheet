@@ -127,6 +127,17 @@ bd prime                # Refresh Beads context
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
 
+## Handoff — always the full sequence
+
+When a handoff is asked for (`/handoff` or "hand off"), the user has authorized all of these, in this order:
+1. **Commit** the session's work (`git add -A && git commit`, the message names any deliberate calculation change).
+2. **Push** the branch (`git push`).
+3. **Dolt push** the beads (`bd dolt push`).
+4. **Handoff**: write it with the `/handoff` skill into `.claude/handoffs/`.
+5. **Close**: append the "Session Closed" note to the handoff, then commit (`session: <slug> [<bead ids>]`) and push it.
+
+If a step fails, stop and report the exact command and error; don't skip ahead.
+
 ## Saved links (URL parameters) — check on every change
 
 Calculator pages save their state in the URL, and people keep those links (team docs, Chief Delphi posts). A saved link must open with **exactly the same inputs and the same results** as when it was saved. The only allowed difference is a calculation error that was fixed on purpose, and then it must be named in the commit message.
