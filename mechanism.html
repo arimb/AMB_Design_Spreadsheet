@@ -69,7 +69,7 @@
                     </div>
                     <div class="field">
                         <label for="maxI">Current limit per motor</label>
-                        <input id="maxI" type="number" step="any" min="0" value="40">
+                        <input id="maxI" type="number" step="any" min="0" value="40" placeholder="40">
                         <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The most current your motor controller lets each motor draw. 40 A is a safe starting point.">ⓘ</span>
                     </div>
                     <div class="field">
@@ -216,14 +216,14 @@
                         <ul id="checks"></ul>
                     </div>
                     <div id="ratio-tester">
-                        <h3>Build it from gears <span class="tip tipso-nounderline" tabindex="0" data-tipso="One stage per row: driving (smaller) teeth : driven (bigger) teeth. Works for sprockets and pulleys too. Click the total to use it.">ⓘ</span></h3>
+                        <h3>Build it from gears <span class="tip tipso-nounderline" tabindex="0" data-tipso="One stage per row: driving (smaller) teeth : driven (bigger) teeth. Works for sprockets and pulleys too. Press "use" to make the total your gear ratio.">ⓘ</span></h3>
                         <div class="tester-grid">
                         <span></span><small>driving</small><span></span><small>driven</small>
-                        <span>Stage 1</span><input class="gearA" id="gA1" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB1" type="number" step="any" min="0">
-                        <span>Stage 2</span><input class="gearA" id="gA2" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB2" type="number" step="any" min="0">
-                        <span>Stage 3</span><input class="gearA" id="gA3" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB3" type="number" step="any" min="0">
-                        <span>Stage 4</span><input class="gearA" id="gA4" type="number" step="any" min="0"><span>:</span><input class="gearB" id="gB4" type="number" step="any" min="0">
-                        <span>Total</span><input id="total-ratio" type="number" step="any" min="0" readonly><span>: 1</span><span></span>
+                        <span>Stage 1</span><input class="gearA" id="gA1" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB1" type="number" step="any" min="0" placeholder="1">
+                        <span>Stage 2</span><input class="gearA" id="gA2" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB2" type="number" step="any" min="0" placeholder="1">
+                        <span>Stage 3</span><input class="gearA" id="gA3" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB3" type="number" step="any" min="0" placeholder="1">
+                        <span>Stage 4</span><input class="gearA" id="gA4" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB4" type="number" step="any" min="0" placeholder="1">
+                        <span>Total</span><input id="total-ratio" type="number" step="any" min="0" readonly><span>: 1</span><button id="use-total" type="button">use</button>
                         </div>
                     </div>
                 </div>
@@ -279,7 +279,7 @@
                     <span>&nbsp;A</span>
                 </div>
                 <div class="field">
-                    <label for="st_load" data-tipso="The load that would stall the motors at this ratio (ignoring the current limit)">Stall load</label>
+                    <label for="st_load" data-tipso="The most load the motors can push at this ratio: their stall torque, or less if the current limit is lower">Stall load</label>
                     <input id="st_load" type="number" readonly>
                     <select id="st_load-u"><option value="4.448" class="imperial">lbs</option><option value="9.81">kg</option><option value="1" class="metric">N</option></select>
                 </div>

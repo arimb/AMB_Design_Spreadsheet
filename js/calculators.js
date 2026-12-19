@@ -8,6 +8,8 @@ const linkVersion = (() => {
     return keys.length ? +(keys.find(isVersionKey) || 1) : +LINK_VERSION;
 })();
 const isLegacyLink = linkVersion < 2;
+// Set while a page fills in its own defaults, so they don't get written into the link as if the student changed them
+let linkWritesPaused = false;
 
 // Old pages restored motor specs listed after the motor even for a stock motor (left over from an earlier
 // Custom pick), and computed with them. Returns those [id, value] pairs; the page shows them as Custom.
@@ -122,6 +124,7 @@ function url_query(){
 }
 
 function url_query_set(){
+    if (linkWritesPaused) return;
     var params = new URLSearchParams(window.location.search);
     let type = $(this).prop("type");
     params.delete(this.id);

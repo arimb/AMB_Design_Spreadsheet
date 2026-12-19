@@ -196,7 +196,9 @@ $(function(){
             $("#motor").prepend("<option>" + names[i] + "</option>");
         // url_query may have run before the motor list existed
         const fromUrl = initialParams.get("motor");
+        linkWritesPaused = !fromUrl && !isLegacyLink;  // the first motor is a default, not the student's pick
         $("#motor").val(fromUrl && (motors[fromUrl] || fromUrl === "Custom") ? fromUrl : names[0]).trigger("change");
+        linkWritesPaused = false;
         applyLegacyRatio();
     }).catch(error => console.error(error));
 
@@ -244,7 +246,7 @@ $(function(){
         $("input.gearA").each((i, el) => { ratio /= toNumber($(el).val(), 1); });
         $("#total-ratio").val(nice(ratio));
     });
-    $("#total-ratio").on("click", () => setRatio(num("#total-ratio")));
+    $("#use-total").on("click", () => setRatio(num("#total-ratio")));
 
     $("#max_power").on("click", () => last && setRatio(2 * last.load * last.radius / last.ss.Ts));
     $("#max_eff").on("click", () => last && setRatio(last.radius * last.load / last.ss.Ts * (1 + Math.sqrt(last.ss.Is / last.ss.If))));
@@ -263,7 +265,7 @@ $(function(){
         const n = Math.max(1, Math.round(num("#mot_num")));
         const volt = num("#volt"), eff = num("#gbx_eff") / 100;
         const wf0 = num("#mot_wf") * Math.PI / 30, Ts0 = num("#mot_ts") * num("#mot_ts-u"), If0 = num("#mot_if"), Is0 = num("#mot_is");
-        const limit = num("#maxI") || 60;  // per motor; the old Startup page also fell back to 60 A
+        const limit = num("#maxI") || 40;  // per motor; blank means the default (placeholder). Old Startup links get their 60 A above
         const radius = fullVal("#radius") * num("#radius-u");
         const mass = fullVal("#mass") * num("#mass-u");
         const load = fullVal("#load") * num("#load-u");
@@ -280,13 +282,12 @@ $(function(){
             radius, mass, load, target, stopType: byPos ? $("#stop-type").val() : "At Speed", dt: (num("#dt") || 1) / 1000 };
         // Steady-state math scales the motor to the battery voltage, as the old Ratio page did
         const vs = volt / 12;
-        const ss = { wf: wf0 * vs, Ts: Ts0 * vs * eff * n, If: If0 * vs * n, Is: Is0 * vs * n, radius, load, motorCount: n, voltage: volt,
+        const ss = { wf: wf0 * vs, Ts: Ts0 * vs * eff * n, If: If0 * vs * n, Is: Is0 * vs * n, currentLimit: limit * n, radius, load, motorCount: n, voltage: volt,
             rotFUnit: num("#rot_f-u"), linFUnit: num("#lin_f-u"), stLoadUnit: 1, rotLUnit: num("#rot_l-u"), linLUnit: num("#lin_l-u") };
         last = { ss, radius, load };
 
         // Most force the motors can push with at a ratio: stall torque, or less if the current limit kicks in
-        const kT = p.Ts / (p.Is - p.If);
-        const maxPush = r => Math.min(ss.Ts * r / radius, kT * (p.currentLimit - p.If) * r / radius);
+        const maxPush = r => MechanismMath.maxMotorTorque(ss) * r / radius;
         const holdOk = r => A.holdCheck(maxPush(r), load).level !== "bad";
 
         const key = $("#preset").val(), steadyOnly = key === "roller";
@@ -517,6 +518,13 @@ $(function(){
         });
     }
 
+    // A current link stores only what the student changed on top of a preset's defaults (the arm when it names none).
+    // Apply that preset now: url_query runs next, puts the link's values on top, and only then starts writing the link.
+    if (!isLegacyLink) {
+        const linkPreset = initialParams.get("preset");
+        applyPreset(P[linkPreset] ? linkPreset : "arm");
+    }
+
     // ---- Start-up: after calculators.js has restored any URL state ----
     setTimeout(() => {
         updateGoal();
@@ -532,8 +540,6 @@ $(function(){
                 $("#rat").val($("#sim-ratio").val());
             }
             schedule();
-        } else {
-            applyPreset("arm");
         }
     });
 });

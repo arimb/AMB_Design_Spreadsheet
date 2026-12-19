@@ -57,3 +57,21 @@ runTest("unstable stiff sim is not reported as reached", () => {
         target: { type: "vel", value: 180 }, stopType: "At Speed", dt: 0.001, tmax: 1 };
     assert.equal(timeToTarget(simulateMechanism(p, 355), p), Infinity);
 });
+
+runTest("free current scales with voltage: no torque at the scaled free speed", () => {
+    // no load, no limit, 10 V: top speed is 10/12 of free speed and the motor current there is If·10/12
+    const p = { wf: 600, Ts: 4, If: 2, Is: 40, voltage: 10, currentLimit: 1e9, radius: 1, mass: 0.001, load: 0,
+        target: { type: "vel", value: 1e9 }, stopType: "At Speed", dt: 0.001, tmax: 3 };  // time constant 0.15 s
+    const r = simulateMechanism(p, 1);
+    assert.ok(Math.abs(r.v.at(-1) - 500) < 0.5);
+    assert.ok(Math.abs(r.current.at(-1) - 2 * 10 / 12) < 0.01);
+});
+
+runTest("a load just above the current-limited push is not simulated", () => {
+    // limit 21 A pushes (21-2)·kT; at 20.5·kT the old check (21·kT) let it run and fall backwards
+    const p = { wf: 600, Ts: 3.8, If: 2, Is: 40, voltage: 12, currentLimit: 21, radius: 1, mass: 1, load: 0.1 * 20.5,
+        target: { type: "pos", value: 1 }, stopType: "Full Speed", dt: 0.001, tmax: 1 };
+    const r = simulateMechanism(p, 1);
+    assert.equal(r.t.length, 2);
+    assert.equal(r.reached, false);
+});

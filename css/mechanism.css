@@ -304,7 +304,8 @@ details.page-element {
     background-color: var(--light);
 }
 
-input#total-ratio {
+button#use-total {
+    justify-self: start;
     cursor: pointer;
 }
 

@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 
-const { calculateMechanismValues, calculateMechanismGraphLimits } = require("../js/mechanism_math.js");
+const { maxMotorTorque, calculateMechanismValues, calculateMechanismGraphLimits } = require("../js/mechanism_math.js");
 const { toNumber, formatValue } = require("../js/shared.js");
 
 function runTest(name, fn) {
@@ -69,6 +69,15 @@ runTest("mechanism graph limits match the legacy formula behavior", () => {
 
     assert.equal(Number(limits.min.toFixed(6)), Number((2 * 50 * 0.1 / 4).toFixed(6)));
     assert.equal(Number(limits.max.toFixed(6)), Number((0.1 * 50 / 4 * (1 + Math.sqrt(40 / 2))).toFixed(6)));
+});
+
+runTest("stall load is capped by the current limit", () => {
+    const st = { Ts: 4, Is: 40, If: 2, radius: 0.1, load: 0, wf: 500, motorCount: 1, voltage: 12,
+        rotFUnit: 1, linFUnit: 1, stLoadUnit: 1, rotLUnit: 1, linLUnit: 1 };
+    assert.equal(maxMotorTorque(st), 4);  // no limit
+    assert.equal(maxMotorTorque({ ...st, currentLimit: 100 }), 4);  // limit above stall
+    assert.ok(Math.abs(maxMotorTorque({ ...st, currentLimit: 21 }) - 2) < 1e-12);  // (21-2)/(40-2) of stall
+    assert.ok(Math.abs(calculateMechanismValues({ ...st, currentLimit: 21 }, 10)[2] - 2 * 10 / 0.1) < 1e-9);
 });
 
 console.log("all tests passed");

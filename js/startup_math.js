@@ -1,16 +1,17 @@
 // Start-up simulation of a motor-driven mechanism (shared by the Mechanism Calculator, kept free of jQuery so it can be tested).
-// p: {wf rad/s, Ts Nm, If A, Is A (all already scaled by motor count; Ts by efficiency),
+// p: {wf rad/s, Ts Nm, If A, Is A (motor specs at 12 V, already scaled by motor count; Ts by efficiency),
 //     voltage V, currentLimit A total, radius m, mass kg, load N,
 //     target {type: "pos"|"vel", value rad | rad/s}, stopType "Full Speed"|"Stopped", dt s, tmax s}
 function simulateMechanism(p, ratio) {
     const t = [0], x = [0], v = [0], a = [], current = [], limited = [];
-    const { wf, Ts, If, Is, dt, tmax, currentLimit: ilim } = p;
+    const { wf, Ts, Is, dt, tmax, currentLimit: ilim } = p;
     const MoI = p.mass * p.radius ** 2;
     const load = p.load * p.radius;  // Nm
 
-    const kT = Ts / (Is - If);  // Nm/A
-    const kB = 12 / wf;         // V/(rad/s), motor specs are at 12 V
-    const R = 12 / (Is - If);   // Ohm
+    const kT = Ts / (Is - p.If);  // Nm/A
+    const kB = 12 / wf;           // V/(rad/s), motor specs are at 12 V
+    const R = 12 / (Is - p.If);   // Ohm
+    const If = p.If * p.voltage / 12;  // free current scales with voltage, like the steady-state math
 
     const targetPos = p.target.type === "pos" ? p.target.value : Infinity;
     const targetVel = p.target.type === "vel" ? p.target.value : Infinity;
@@ -18,7 +19,8 @@ function simulateMechanism(p, ratio) {
     const topSpeed = p.voltage / (kB * ratio);  // output speed where motor torque reaches zero
 
     // Can't move the load (or no inertia to integrate): report as never reaching the target
-    if (!(MoI > 0) || !(dt > 0) || kT * ilim * ratio <= load) {
+    // most torque: stall at this voltage, or the current limit if lower (torque comes from current above If)
+    if (!(MoI > 0) || !(dt > 0) || kT * Math.min(p.voltage / R, ilim - If) * ratio <= load) {
         return { t: [0, tmax], x: [0, 0], v: [0, 0], a: [0, 0], current: [0, 0], limited: [false, false], reached: false };
     }
 
