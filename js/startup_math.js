@@ -16,7 +16,8 @@ function simulateMechanism(p, ratio) {
     const targetPos = p.target.type === "pos" ? p.target.value : Infinity;
     const targetVel = p.target.type === "vel" ? p.target.value : Infinity;
     let V = p.voltage;
-    const topSpeed = p.voltage / (kB * ratio);  // output speed where motor torque reaches zero
+    // output speed where motor torque balances the load; an overhauling (negative) load runs past free speed
+    const topSpeed = Math.max(p.voltage, p.voltage - load * R / (kT * ratio)) / (kB * ratio);
 
     // Can't move the load (or no inertia to integrate): report as never reaching the target
     // most torque: stall at this voltage, or the current limit if lower (torque comes from current above If)
@@ -54,7 +55,7 @@ function simulateMechanism(p, ratio) {
 
         // acceleration and current reported at start of step (k1)
         const vNext = v0 + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
-        // Faster than the motor's top speed means the step blew up (light mechanism at a big ratio)
+        // Faster than the top speed means the step blew up (light mechanism at a big ratio)
         if (!(Math.abs(vNext) <= 1.01 * topSpeed))
             break;
         a.push(k1[1]);

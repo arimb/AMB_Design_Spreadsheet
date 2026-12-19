@@ -233,7 +233,8 @@ $(function(){
 
     // ---- Step 4: ratio ----
     $("#rat").on("input", () => { followRecommendation = false; });
-    $("#use-recommended").on("click", () => { followRecommendation = true; schedule(); });
+    // blank the ratio so the link stops storing the old one and follows the recommendation when reopened
+    $("#use-recommended").on("click", () => { followRecommendation = true; $("#rat").val("").trigger("change"); });
 
     function setRatio(r) {
         if (!(r > 0)) return;
@@ -280,12 +281,15 @@ $(function(){
             return showMessage("Fill in a radius, weight, goal, voltage and efficiency above zero to see results.");
 
         const p = { wf: wf0, Ts: Ts0 * eff * n, If: If0 * n, Is: Is0 * n, voltage: volt, currentLimit: limit * n,
-            radius, mass, load, target, stopType: byPos ? $("#stop-type").val() : "At Speed", dt: (num("#dt") || 1) / 1000 };
+            radius, mass, load, target, stopType: byPos ? $("#stop-type").val() : "At Speed", dt: Math.max(0.5, num("#dt") || 1) / 1000 };  // floor: a tiny step from an old link would hang the page
         // Steady-state math scales the motor to the battery voltage, as the old Ratio page did
         const vs = volt / 12;
         const ss = { wf: wf0 * vs, Ts: Ts0 * vs * eff * n, If: If0 * vs * n, Is: Is0 * vs * n, currentLimit: limit * n, radius, load, motorCount: n, voltage: volt,
             rotFUnit: num("#rot_f-u"), linFUnit: num("#lin_f-u"), stLoadUnit: 1, rotLUnit: num("#rot_l-u"), linLUnit: num("#lin_l-u") };
         last = { ss, radius, load };
+        // these ratios are 0 (or infinite) without a load, or without free current for MAX EFFICIENCY
+        $("#max_power, #stall").prop("disabled", !(load > 0));
+        $("#max_eff").prop("disabled", !(load > 0 && ss.If > 0));
 
         // Most force the motors can push with at a ratio: stall torque, or less if the current limit kicks in
         const maxPush = r => MechanismMath.maxMotorTorque(ss) * r / radius;
@@ -524,6 +528,7 @@ $(function(){
     if (!isLegacyLink) {
         const linkPreset = initialParams.get("preset");
         applyPreset(P[linkPreset] ? linkPreset : "arm");
+        followRecommendation = !initialParams.get("rat");  // applyPreset turned it on; a link's own ratio wins
     }
 
     // ---- Start-up: after calculators.js has restored any URL state ----

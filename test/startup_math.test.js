@@ -75,3 +75,10 @@ runTest("a load just above the current-limited push is not simulated", () => {
     assert.equal(r.t.length, 2);
     assert.equal(r.reached, false);
 });
+
+runTest("overhauling load runs past free speed instead of aborting", () => {
+    const free = motor.wf / 100;  // output free speed at 100:1
+    const p = { ...arm, load: -20, target: { type: "vel", value: 1.015 * free } };
+    const t = timeToTarget(simulateMechanism(p, 100), p);
+    assert.ok(t > 0 && t < 3, `time ${t}`);
+});

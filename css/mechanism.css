@@ -318,6 +318,10 @@ button.max {
     padding: 6px 10px;
     cursor: pointer;
 }
+button.max:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 
 canvas#ratio-graph {
     cursor: crosshair;
