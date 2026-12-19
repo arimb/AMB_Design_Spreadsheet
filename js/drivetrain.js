@@ -265,7 +265,8 @@ $(function(){
             line("Position", series(sim.x, x => x / du), BLUE, "y"),
             line("Goal", flat(num("#dist")), BLUE, "y", { group: "Position", ...dashed([6, 4]), borderWidth: 2 }),
             line("Speed", speed, GREEN, "yv"),
-            line("Wheels slipping", overlay(speed, (v, i) => sim.slip[i]), "#333", "yv", { group: "Speed", ...thick }),
+            // a plotted point slips if any step it stands for slipped; the first also covers the ~10 inrush steps after launch
+            line("Wheels slipping", overlay(speed, (v, i) => sim.slip.slice(i, i + Math.max(step, i ? 0 : 10)).includes(true)), "#333", "yv", { group: "Speed", ...thick }),
             line("Acceleration", fromNext(series(sim.a, a => a / du)), "#7e2f8e", "ya")
         ];
         const power = [
