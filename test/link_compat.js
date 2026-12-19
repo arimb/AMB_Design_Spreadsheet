@@ -3,9 +3,9 @@
 //   old/  a checkout of the last released commit (git worktree add <dir>/old master)
 //   new/  this working tree (a junction or symlink)
 // e.g. python -m http.server 8124 --directory <dir>, open http://localhost:8124/, paste this file, then:
-//   await linkCompat.suite("drivetrain.html", "drivetrain.html", ["free_speed", "push_current", "sprint_time", "total_ratio"], "&dist=20&g1a=1&g1b=6.75")
-//   await linkCompat.suite("mechanism.html", "mechanism.html", ["total-ratio", "gr-min", "gr-max"], "&rat=15")
-//   await linkCompat.suite("startup.html", "startup.html", ["time_to_target"])
+//   await linkCompat.suite("drivetrain.html", "src/pages/drivetrain.html", ["free_speed", "push_current", "sprint_time", "total_ratio"], "&dist=20&g1a=1&g1b=6.75")
+//   await linkCompat.suite("mechanism.html", "src/pages/mechanism.html", ["total-ratio", "gr-min", "gr-max"], "&rat=15")
+//   await linkCompat.suite("startup.html", "src/pages/startup.html", ["time_to_target"])
 // Each result lists fields whose loaded value differs. A difference is only acceptable when it comes from a fixed
 // error, and then it must be explained (see CLAUDE.md, "Saved links").
 // The console may time out on long runs: start without await, keep the promise in a global, and check on it later.

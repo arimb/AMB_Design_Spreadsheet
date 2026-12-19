@@ -2,8 +2,8 @@
 // pre-refactor mechanism.html displayed for them (recorded in the browser with test/link_compat.js).
 const assert = require("assert");
 const path = require("path");
-const { legacyRatio } = require("../js/mechanism_legacy.js");
-const motors = require("../ref/motors.json");
+const { legacyRatio } = require("../src/js/math/mechanism_legacy.js");
+const motors = require("../src/ref/motors.json");
 const fixture = require("./fixtures/legacy_mechanism_links.json");
 
 let failures = 0;

@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { simulateMechanism, timeToTarget } = require("../js/startup_math.js");
+const { simulateMechanism, timeToTarget } = require("../src/js/math/startup_math.js");
 
 function runTest(name, fn) {
     try {

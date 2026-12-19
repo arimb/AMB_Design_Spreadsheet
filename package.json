@@ -13,12 +13,20 @@
     "@electron-forge/maker-rpm": "^6.0.0-beta.65",
     "@electron-forge/maker-squirrel": "^6.0.0-beta.65",
     "@electron-forge/maker-zip": "^6.0.0-beta.65",
-    "electron": "20.0.3"
+    "@sendgrid/mail": "^8.1.6",
+    "cheerio": "^1.2.0",
+    "electron": "20.0.3",
+    "form-data": "^4.0.7",
+    "handlebars": "^4.7.10",
+    "mailgun.js": "^14.1.2",
+    "postmark": "^5.1.1"
   },
   "scripts": {
+    "prestart": "node scripts/stamp_version.js",
     "start": "electron-forge start",
     "package": "electron-forge package",
     "make": "electron-forge make",
+    "postmake": "node scripts/stamp_version.js",
     "test": "node test/mechanism_math.test.js && node test/startup_math.test.js && node test/mechanism_advice.test.js && node test/mechanism_presets.test.js"
   },
   "repository": {
@@ -39,17 +47,17 @@
   "config": {
     "forge": {
       "packagerConfig": {
-        "icon": "./img/logo.ico"
+        "icon": "./src/img/logo.ico"
       },
       "makers": [
         {
           "name": "@electron-forge/maker-squirrel",
           "config": {
             "name": "amb-calc",
-            "icon": "./img/logo.ico",
-            "installerIcon": "./img/logo.ico",
-            "installerHeaderIcon": "./img/logo.ico",
-            "setupIcon": "./img/logo.ico"
+            "icon": "./src/img/logo.ico",
+            "installerIcon": "./src/img/logo.ico",
+            "installerHeaderIcon": "./src/img/logo.ico",
+            "setupIcon": "./src/img/logo.ico"
           }
         },
         {
@@ -72,7 +80,7 @@
   "build": {
     "win": {
       "target": "nsis",
-      "icon": "./img/logo.ico",
+      "icon": "./src/img/logo.ico",
       "signAndEditExecutable": true
     }
   }

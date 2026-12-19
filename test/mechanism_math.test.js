@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 
-const { maxMotorTorque, calculateMechanismValues, calculateMechanismGraphLimits } = require("../js/mechanism_math.js");
-const { toNumber, formatValue } = require("../js/shared.js");
+const { maxMotorTorque, calculateMechanismValues, calculateMechanismGraphLimits } = require("../src/js/math/mechanism_math.js");
+const { toNumber, formatValue } = require("../src/js/math/shared.js");
 
 function runTest(name, fn) {
     try {

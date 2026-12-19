@@ -50,7 +50,7 @@ $(function(){
         if (!m) $(".motor-prop").trigger("change");  // store Custom's starting specs so the link doesn't depend on the motor picked before
     });
     const request = new XMLHttpRequest();
-    request.open("GET", "ref/motors.json", false);
+    request.open("GET", "../ref/motors.json", false);
     request.send();
     motors = JSON.parse(request.responseText);
     for (const name of Object.keys(motors).reverse())

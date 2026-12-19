@@ -18,7 +18,7 @@ $(function(){
         }
         $("select#type").val(types[0]).trigger("change");
     };
-    request.open("GET", "ref/chain-belt.json", false);
+    request.open("GET", "../ref/chain-belt.json", false);
     request.send();
 
     // Update belt/chain type

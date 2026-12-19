@@ -29,7 +29,7 @@ $(function(){
     $("select[id$=-u]").each((i, el) => $(el).data("unit-factor", $(el).val())).on("change", update_units);
 
     $("button.header-button.docs").on("click", function(){
-        window.open("docs/" + $(this).attr("data-link") + ".pdf", "_blank");
+        window.open("../docs/" + $(this).attr("data-link") + ".pdf", "_blank");
     });
 
     $("button.header-button.imperial").on("click", () => $("option.imperial").each((i,el) => $(el).prop("selected", true).parent().trigger("change")));

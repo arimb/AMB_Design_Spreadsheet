@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { beltLinks, beltCC, findSwaps } = require("../js/reduction_swap_math.js");
+const { beltLinks, beltCC, findSwaps } = require("../src/js/math/reduction_swap_math.js");
 
 function runTest(name, fn) {
     try { fn(); console.log(`ok - ${name}`); }

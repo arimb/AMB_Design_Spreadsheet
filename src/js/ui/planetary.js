@@ -20,7 +20,7 @@ $(function(){
         }
         $("select#type").val(types[0]).trigger("change");
     };
-    request.open("GET", "ref/planetaries.json", false);
+    request.open("GET", "../ref/planetaries.json", false);
     request.send();
 
     $("select, input#desired").on("change", () => {

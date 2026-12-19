@@ -5,10 +5,7 @@
 *.synctex.gz
 *.db
 node_modules
-out/*
-!out/make
-out/make/squirrel.windows/x64/*
-!out/make/squirrel.windows/x64/*.exe
+out/
 .netlify
 .idea
 

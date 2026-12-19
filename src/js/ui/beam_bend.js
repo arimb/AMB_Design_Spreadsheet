@@ -44,7 +44,7 @@ $(function(){
         $("select.material option:first-child").prop("selected", true);
         $("select.material").trigger("change");
     };
-    request.open("GET", "ref/materials.json", false);
+    request.open("GET", "../ref/materials.json", false);
     request.send();
 
     // Geometry calculations

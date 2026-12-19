@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const presets = require("../js/mechanism_presets.js");
+const presets = require("../src/js/math/mechanism_presets.js");
 
 function runTest(name, fn) {
     try {

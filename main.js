@@ -19,12 +19,12 @@ const createWindow = url => {
         let tmp = query.split("=");
         queries[tmp[0]] = tmp[1];
       }
-      win.loadFile(link[0].replace(".html", "") + ".html", {
+      win.loadFile('src/pages/' + link[0].replace(".html", "") + ".html", {
         query: queries
       });
     }
   } else {
-    win.loadFile('index.html');
+    win.loadFile('src/pages/index.html');
   }
   
   win.maximize();

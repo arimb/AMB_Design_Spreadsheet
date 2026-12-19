@@ -73,11 +73,11 @@ If a step fails, stop and report the exact command and error; don't skip ahead.
 
 Calculator pages save their state in the URL, and people keep those links (team docs, Chief Delphi posts). A saved link must open with **exactly the same inputs and the same results** as when it was saved. The only allowed difference is a calculation error that was fixed on purpose, and then it must be named in the commit message.
 
-How links work (`js/calculators.js`):
+How links work (`src/js/ui/calculators.js`):
 - A link stores **only the fields the student changed**. Everything else means "the default of the day the link was saved". So changing a default changes what every older link means.
 - The link's version is the key holding the page title: current pages write `?2=Title&...` (`LINK_VERSION`, currently `2`). Pre-refactor pages wrote `?=Title&...` (version 1, `isLegacyLink`); for those each page restores that era's defaults for fields the link doesn't list, and writes them back into the link. `linkVersion` gives the number for any future version.
 - Old links skipped blank values (`ilim=` showed the default); version 2 links load blanks as blank.
-- Old pages (`master`, before the refactor): `mechanism.html` (old Ratio page), `startup.html` (now redirects to `mechanism.html#startup`), `drivetrain.html`. Their legacy handling lives in `js/mechanism.js`, `js/mechanism_legacy.js` (replays old "solve the ratio from a speed/current/load/voltage" links in order) and `js/drivetrain.js`.
+- Old pages (`master`, before the refactor): `mechanism.html` (old Ratio page), `startup.html` (now redirects to `mechanism.html#startup`), `drivetrain.html`. Their legacy handling lives in `src/js/ui/mechanism.js`, `src/js/math/mechanism_legacy.js` (replays old "solve the ratio from a speed/current/load/voltage" links in order) and `src/js/ui/drivetrain.js`.
 
 Before committing any change to a calculator page, check:
 1. **Changed a default value?** Old links depend on it. Add the previous default to that page's legacy defaults for links of the older version (and bump `LINK_VERSION`, keyed on `linkVersion`, if version 2 links would change meaning).
@@ -99,7 +99,7 @@ _Add your build and test commands here_
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+Static site, no build. `src/` is the Netlify publish folder: `pages/*.html`, `css/`, `js/math/` (pure calculations, `require`d by `test/`), `js/ui/` (page scripts), `js/lib/` (vendor), `img/`, `ref/` (JSON data), `docs/` (PDFs + .tex), `archive/`. Pages use `../` paths. `netlify.toml` rewrites keep the public URLs at the site root (`/mechanism.html`, `/mechanism`); locally open `/src/pages/<page>.html`.
 
 ## Conventions & Patterns
 

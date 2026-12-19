@@ -190,7 +190,7 @@ $(function(){
         schedule();
     });
 
-    loadJson("ref/motors.json").then(data => {
+    loadJson("../ref/motors.json").then(data => {
         motors = data;
         const names = Object.keys(motors);
         for (let i = names.length - 1; i >= 0; i--)

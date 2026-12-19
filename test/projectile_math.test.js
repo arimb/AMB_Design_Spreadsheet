@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { simulate, endAt, solveLaunch, heightAt } = require("../js/projectile_math.js");
+const { simulate, endAt, solveLaunch, heightAt } = require("../src/js/math/projectile_math.js");
 
 function runTest(name, fn) {
     try { fn(); console.log(`ok - ${name}`); }

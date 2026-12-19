@@ -2,22 +2,23 @@
 <html lang="en">
     <head>
         <title>Beam Bending Calculator - AMB Robotics Calculator</title>
-        <link rel="icon" href="img/logo.png">
+        <link rel="icon" href="../img/logo.png">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="css/main.css">
-        <link rel="stylesheet" href="css/calculators.css">
-        <link rel="stylesheet" href="css/beam_bend.css">
-        <script src="js/jquery.min.js"></script>
-        <link rel="stylesheet" href="css/tipso.min.css">
-        <script src="js/tipso.min.js"></script>
-        <script src="js/calculators.js"></script>
-        <script src="js/beam_bend.js"></script>
+        <link rel="stylesheet" href="../css/main.css">
+        <link rel="stylesheet" href="../css/calculators.css">
+        <link rel="stylesheet" href="../css/beam_bend.css">
+        <script src="../js/lib/jquery.min.js"></script>
+        <script src="../js/version.js"></script>
+        <link rel="stylesheet" href="../css/tipso.min.css">
+        <script src="../js/lib/tipso.min.js"></script>
+        <script src="../js/ui/calculators.js"></script>
+        <script src="../js/ui/beam_bend.js"></script>
     </head>
     <body>
         <header>
             <a href="index.html">
-                <img src="img/logo.png" class="logo" alt="logo">
+                <img src="../img/logo.png" class="logo" alt="logo">
             </a>
             <div class="header-title">
                 <h1>Beam Bending Calculator</h1>
@@ -147,7 +148,7 @@
                             </div>
                         </div>
                     </div>
-                    <img class="diagram" src="img/beambend_between.png">
+                    <img class="diagram" src="../img/beambend_between.png">
                     <div class="inputs">
                         <div class="field">
                             <label for="btwn-l" data-tipso="Length of the beam, or the distance between the two fixtures">&ell;</label>
@@ -297,7 +298,7 @@
                             </div>
                         </div>
                     </div>
-                    <img class="diagram" src="img/beambend_cantilever.png">
+                    <img class="diagram" src="../img/beambend_cantilever.png">
                     <div class="inputs">
                         <div class="field">
                             <label for="cant-l" data-tipso="Length of the cantilevered beam after the fixture">&ell;</label>
@@ -447,7 +448,7 @@
                             </div>
                         </div>
                     </div>
-                    <img class="diagram" src="img/beambend_twist.jpg">
+                    <img class="diagram" src="../img/beambend_twist.jpg">
                     <div class="inputs">
                         <div class="field">
                             <label for="twist-l" data-tipso="Length of the beam from the fixture to the point where the torque is applied">Length</label>
@@ -486,7 +487,7 @@
         </main>
         <footer>
             <span>
-                Created by Ari Meles-Braverman &copy; 2027. For educational purposes only. Contact <a class="contact" href="https://www.chiefdelphi.com/u/arimb/summary" style="text-decoration: underline;">&commat;AriMB</a> on ChiefDelphi with questions or suggestions. v2
+                Created by Ari Meles-Braverman &copy; <span class="year">2027</span>. For educational purposes only. Contact <a class="contact" href="https://www.chiefdelphi.com/u/arimb/summary" style="text-decoration: underline;">&commat;AriMB</a> on ChiefDelphi with questions or suggestions. <span class="version">v2</span>
             </span>
         </footer>
     </body>

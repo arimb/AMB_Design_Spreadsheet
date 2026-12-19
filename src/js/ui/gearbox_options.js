@@ -44,7 +44,7 @@ $(function(){
                     });
                 });
             };
-            request.open("GET", `ref/gears-${el.id}.json`, false);
+            request.open("GET", `../ref/gears-${el.id}.json`, false);
             request.send();
         });
         

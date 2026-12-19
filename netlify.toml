@@ -1,5 +1,87 @@
 [build]
 
 base = "/"
-publish = "/"
-command = ""
+publish = "src"
+command = "node scripts/stamp_version.js"
+
+# Pretty URLs would rewrite links in served HTML to the file's real path (/pages/mechanism).
+[build.processing.html]
+pretty_urls = false
+
+# Pages live in src/pages/ but keep their old URLs (/mechanism.html, saved links).
+# Not forced: real files (/css, /js, /docs, ...) are served as they are.
+[[redirects]]
+from = "/"
+to = "/pages/index.html"
+status = 200
+
+# Share links drop ".html" (calculators.js): https://ambcalc.com/mechanism?2=...
+[[redirects]]
+from = "/beam_bend"
+to = "/pages/beam_bend.html"
+status = 200
+
+[[redirects]]
+from = "/chain_belt"
+to = "/pages/chain_belt.html"
+status = 200
+
+[[redirects]]
+from = "/drivetrain"
+to = "/pages/drivetrain.html"
+status = 200
+
+[[redirects]]
+from = "/gearbox_options"
+to = "/pages/gearbox_options.html"
+status = 200
+
+[[redirects]]
+from = "/index"
+to = "/pages/index.html"
+status = 200
+
+[[redirects]]
+from = "/lead_screw"
+to = "/pages/lead_screw.html"
+status = 200
+
+[[redirects]]
+from = "/mechanism"
+to = "/pages/mechanism.html"
+status = 200
+
+[[redirects]]
+from = "/motor_curves"
+to = "/pages/motor_curves.html"
+status = 200
+
+[[redirects]]
+from = "/planetary"
+to = "/pages/planetary.html"
+status = 200
+
+[[redirects]]
+from = "/pneumatics"
+to = "/pages/pneumatics.html"
+status = 200
+
+[[redirects]]
+from = "/projectile"
+to = "/pages/projectile.html"
+status = 200
+
+[[redirects]]
+from = "/reduction_swap"
+to = "/pages/reduction_swap.html"
+status = 200
+
+[[redirects]]
+from = "/startup"
+to = "/pages/startup.html"
+status = 200
+
+[[redirects]]
+from = "/*"
+to = "/pages/:splat"
+status = 200

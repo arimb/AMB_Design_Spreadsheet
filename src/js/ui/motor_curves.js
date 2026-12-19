@@ -51,7 +51,7 @@ $(function(){
         }
         $("select#motor").val(motor_names[0]).trigger("change");
     };
-    request.open("GET", "ref/motors.json", false);
+    request.open("GET", "../ref/motors.json", false);
     request.send();
 
     url_query();

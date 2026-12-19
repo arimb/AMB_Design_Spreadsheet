@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange } = require("../js/mechanism_advice.js");
+const { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange } = require("../src/js/math/mechanism_advice.js");
 
 function runTest(name, fn) {
     try {
@@ -57,7 +57,7 @@ runTest("autoMaxTime caps when nothing can reach", () => {
 });
 
 runTest("ratioForSpeed hits the target speed, null when unreachable", () => {
-    const { ratioForSpeed } = require("../js/mechanism_advice.js");
+    const { ratioForSpeed } = require("../src/js/math/mechanism_advice.js");
     assert.ok(Math.abs(ratioForSpeed(600, 5, 0, 400, 0.8) - 1.2) < 1e-9);   // free speed only
     const n = ratioForSpeed(600, 5, 1, 50, 1);
     assert.ok(Math.abs(600 / n * (1 - 1 / (5 * n)) - 50) < 1e-9);

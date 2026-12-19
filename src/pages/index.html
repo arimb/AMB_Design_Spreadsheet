@@ -2,21 +2,22 @@
 <html lang="en">
     <head>
         <title>AMB Robotics Calculator</title>
-        <link rel="icon" href="img/logo.png">
+        <link rel="icon" href="../img/logo.png">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="css/main.css">
-        <link rel="stylesheet" href="css/index.css">
-        <script src="js/jquery.min.js"></script>
-        <link rel="stylesheet" href="css/tipso.min.css">
-        <script src="js/tipso.min.js"></script>
+        <link rel="stylesheet" href="../css/main.css">
+        <link rel="stylesheet" href="../css/index.css">
+        <script src="../js/lib/jquery.min.js"></script>
+        <script src="../js/version.js"></script>
+        <link rel="stylesheet" href="../css/tipso.min.css">
+        <script src="../js/lib/tipso.min.js"></script>
         <script type="text/javascript">
             $(function(){
                 $("button.header-button.docs").on("click", function(){
-                    window.open("docs/" + $(this).attr("data-link") + ".pdf", "_blank");
+                    window.open("../docs/" + $(this).attr("data-link") + ".pdf", "_blank");
                 });
-                $("button.header-button.excel").on("click", () => { window.open("archive/index.html"); });
-                $("button.header-button.app").on("click", () => { window.location.href = "out/make/squirrel.windows/x64/AMB Robotics Calculator-1.3.1 Setup.exe" });
+                $("button.header-button.excel").on("click", () => { window.open("../archive/index.html"); });
+                $("button.header-button.app").on("click", () => { window.location.href = "../" + AMB_INSTALLER });
                 let userAgent = navigator.userAgent.toLowerCase();
                 if (userAgent.indexOf(' electron/') === -1) {
                     $("button.header-button.web-only").show();
@@ -36,7 +37,7 @@
     <body>
         <header>
             <a href="index.html">
-                <img src="img/logo.png" class="logo" alt="logo">
+                <img src="../img/logo.png" class="logo" alt="logo">
             </a>
             <h1>AMB Robotics Calculator</h1>
             <div style="flex: 1;"></div>
@@ -49,74 +50,74 @@
         <main>
             <a href="mechanism.html">
                 <button class="sheet" data-tipso="Pick what you're building (arm, elevator, flywheel...) and find a gear ratio that works.">
-                    <img src="img/robotic.png" alt="Mechanism Calculator">
+                    <img src="../img/robotic.png" alt="Mechanism Calculator">
                     <h2>Mechanism Calculator</h2>
                 </button>
             </a>
             <a href="drivetrain.html">
                 <button class="sheet" data-tipso="This simulator is used to find the proper gear ratio for a robot's drivetrain.">
-                    <img src="img/drivetrain.png" alt="Drivetrain Simulator">
+                    <img src="../img/drivetrain.png" alt="Drivetrain Simulator">
                     <h2>Drivetrain Simulator</h2>
                 </button>
             </a>
             <a href="chain_belt.html">
                 <button class="sheet" data-tipso="This calculator determines the proper center-to-center spacing between two sprockets or pulleys.">
-                    <img src="img/chain.png" alt="Chain/Belt C-C Dist">
+                    <img src="../img/chain.png" alt="Chain/Belt C-C Dist">
                     <h2>Chain/Belt C-C Dist</h2>
                 </button>
             </a>
             <a href="gearbox_options.html">
                 <button class="sheet" data-tipso="This calculator allows the user to find sets of gears that produce the desired overall ratio, filtered by certain restrictions.">
-                    <img src="img/find_gear.png" alt="Gearbox Options">
+                    <img src="../img/find_gear.png" alt="Gearbox Options">
                     <h2>Gearbox Options</h2>
                 </button>
             </a>
             <a href="reduction_swap.html">
                 <button class="sheet" data-tipso="This calculator is designed to help in the case where the robot is already manufactured and the team realizes they need to change the reduction for a mechanism.">
-                    <img src="img/2gears.png" alt="Reduction Swap">
+                    <img src="../img/2gears.png" alt="Reduction Swap">
                     <h2>Reduction Swap</h2>
                 </button>
             </a>
             <a href="projectile.html">
                 <button class="sheet" data-tipso="This calculator is used to help plan the trajectory of an object launched by a shooter.">
-                    <img src="img/catapult.png" alt="Projectile Trajectory">
+                    <img src="../img/catapult.png" alt="Projectile Trajectory">
                     <h2>Projectile Trajectory</h2>
                 </button>
             </a>
             <a href="motor_curves.html">
                 <button class="sheet" data-tipso="This calculator generates motor curves in order to compare the speed, torque, current, power, and efficiency of various motors.">
-                    <img src="img/dc.png" alt="Motor Curves">
+                    <img src="../img/dc.png" alt="Motor Curves">
                     <h2>Motor Curves</h2>
                 </button>
             </a>
             <a href="pneumatics.html">
                 <button class="sheet" data-tipso="This simulator is used to determine the air usage of your robot.">
-                    <img src="img/compressor.png" alt="Pneumatics System">
+                    <img src="../img/compressor.png" alt="Pneumatics System">
                     <h2>Pneumatics System</h2>
                 </button>
             </a>
             <a href="planetary.html">
                 <button class="sheet" data-tipso="This calculator is used to help find the combination of planetary gearbox stages to get closest to the desired ratio.">
-                    <img src="img/planetary.png" alt="Planetary Gearbox">
+                    <img src="../img/planetary.png" alt="Planetary Gearbox">
                     <h2>Planetary Gearbox</h2>
                 </button>
             </a>
             <a href="beam_bend.html">
                 <button class="sheet" data-tipso="This calculator is used to check the deflection or twist in a beam (extrusion of uniform cross-section).">
-                    <img src="img/beam.png" alt="Beam Bending">
+                    <img src="../img/beam.png" alt="Beam Bending">
                     <h2>Beam Bending</h2>
                 </button>
             </a>
             <a href="lead_screw.html">
                 <button class="sheet" data-tipso="This calculator is used to determine the properties of a lead screw.">
-                    <img src="img/screw.png" alt="Lead Screw">
+                    <img src="../img/screw.png" alt="Lead Screw">
                     <h2>Lead Screw</h2>
                 </button>
             </a>
         </main>
         <footer>
             <span>
-                Created by Ari Meles-Braverman &copy; 2027. For educational purposes only. Contact <a class="contact" href="https://www.chiefdelphi.com/u/arimb/summary" style="text-decoration: underline;">&commat;AriMB</a> on ChiefDelphi with questions or suggestions. v2
+                Created by Ari Meles-Braverman &copy; <span class="year">2027</span>. For educational purposes only. Contact <a class="contact" href="https://www.chiefdelphi.com/u/arimb/summary" style="text-decoration: underline;">&commat;AriMB</a> on ChiefDelphi with questions or suggestions. <span class="version">v2</span>
             </span>
         </footer>
     </body>
