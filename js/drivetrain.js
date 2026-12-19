@@ -293,7 +293,7 @@ $(function(){
             other.update();
         }
         const AXIS_W = 60;  // fixed axis widths so the two stacked plots line up
-        const side = (position, text, color, extra, slots = 1) => ({ position, title: { display: true, text, color }, afterFit: a => { a.width = AXIS_W * slots; }, ...extra });
+        const side = (position, text, color, extra) => ({ position, title: { display: true, text, color }, afterFit: a => { a.width = AXIS_W; }, ...extra });
         const options = (scales, xTitle) => ({
             aspectRatio: 4,  // full-width card, two graphs stacked
             animation: { duration: 0 },
@@ -339,7 +339,9 @@ $(function(){
             data: { datasets: power },
             options: options({
                 y: side("left", "Current per motor (A)", ORANGE, { suggestedMin: 0 }),
-                yb: side("right", "Battery (V)", "magenta", { min: 0, suggestedMax: 13, grid: { drawOnChartArea: false } }, 2)  // as wide as the top graph's two right axes
+                yb: side("right", "Battery (V)", "magenta", { min: 0, suggestedMax: 13, grid: { drawOnChartArea: false } }),
+                // empty axis outside the battery one, standing in for the top graph's acceleration axis so the plots line up
+                ypad: { position: "right", ticks: { display: false }, grid: { display: false, drawBorder: false }, afterFit: a => { a.width = AXIS_W; } }
             }, true)
         });
 
