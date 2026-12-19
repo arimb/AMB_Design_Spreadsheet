@@ -308,9 +308,23 @@ $(function(){
             }
         });
 
+        // grey dashed line where braking starts, drawn by a plugin so it needs no data points (hover uses point indexes)
+        const tStop = sim.brakeStart !== undefined ? sim.t[sim.brakeStart] : null;
+        const stopMarker = { id: "stopMarker", afterDatasetsDraw(chart) {
+            if (tStop === null) return;
+            const { ctx, chartArea: { top, bottom }, scales: { x } } = chart, px = x.getPixelForValue(tStop);
+            ctx.save();
+            ctx.strokeStyle = ctx.fillStyle = "#666";
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, bottom); ctx.stroke();
+            if (chart.canvas.id === "sim-graph") { ctx.textAlign = "right"; ctx.font = "12px sans-serif"; ctx.fillText("Braking starts", px - 4, top + 12); }
+            ctx.restore();
+        } };
+
         if (simChart) simChart.destroy();
         simChart = new Chart("sim-graph", {
             type: "line",
+            plugins: [stopMarker],
             data: { datasets: motion },
             options: options({
                 y: side("left", `Position (${dName})`, BLUE, { min: 0 }),
@@ -321,6 +335,7 @@ $(function(){
         if (powerChart) powerChart.destroy();
         powerChart = new Chart("power-graph", {
             type: "line",
+            plugins: [stopMarker],
             data: { datasets: power },
             options: options({
                 y: side("left", "Current per motor (A)", ORANGE, { suggestedMin: 0 }),
@@ -334,7 +349,8 @@ $(function(){
 
         $("#slip-note").html("<b style=\"color:#333\">Thick black</b> on the speed line: the wheels are spinning on the carpet. " +
             `<b style="color:${RED}">Thick red</b> on the battery line: below the ${brownout} V brownout voltage, where the roboRIO cuts power to the motors. ` +
-            "Dashed lines: the goal distance and the brownout voltage" + (limit > 0 ? ". Dotted line: your current limit." : "."));
+            "Dashed lines: the goal distance and the brownout voltage" + (limit > 0 ? ". Dotted line: your current limit." : ".") +
+            (tStop !== null ? ` Grey dashed line: braking starts at ${tStop.toFixed(2)} s.` : ""));
     }
     $("#sim-legend").on("click", "span.item", function(){
         const group = this.dataset.group, hide = !hiddenLines.has(group);
