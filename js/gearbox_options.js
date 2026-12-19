@@ -5,6 +5,7 @@ $(function(){
     
     $("div.sources input").on("change", function(){
         gears = {};
+        $("div.gear-list span").remove();
         $("div.sources input:checked").each((i,el) => {
             let request = new XMLHttpRequest();
             request.onload = function(){
@@ -34,7 +35,7 @@ $(function(){
                         if (gears[geartype].map(x=>x.toString()).indexOf(gear.toString()) === -1)
                             gears[geartype].push(gear);
                     });
-                    gears[geartype].sort();
+                    gears[geartype].sort((a, b) => a[0] - b[0] || a.last() - b.last());
                     gears[geartype].forEach(gear => {
                         if (gear.length === 1)
                             $("div.gear-list#" + geartype_name).append(`<span>${gear[0]}</span>`);
@@ -62,6 +63,7 @@ $(function(){
                 $(".2stage").show();
                 break;
         }
+        show_custom_clearance();
     });
     $("input[type=radio][name=num_stages]").trigger("change");
 
@@ -73,13 +75,12 @@ $(function(){
         $("select#type2").val($("select#type3").val());
     })
 
-    $("select#clr1").on("change", function(){
-        $("div#clearance div.field:has(input#clr1cstm)").css("visibility", ($("select#clr1").val() === "Custom" ? "visible" : "hidden"));
-    });
-
-    $("select#clr4").on("change", function(){
-        $("div#clearance div.field:has(input#clr4cstm)").css("visibility", ($("select#clr4").val() === "Custom" ? "visible" : "hidden"));
-    });
+    // the custom diameter row only shows for a Custom clearance in a two-stage gearbox
+    function show_custom_clearance(){
+        const two_stage = $("input#2st").prop("checked");
+        ["1", "4"].forEach(n => $("input#clr" + n + "cstm").parent().toggle(two_stage && $("select#clr" + n).val() === "Custom"));
+    }
+    $("select#clr1, select#clr4").on("change", show_custom_clearance);
 
     //Calculate Gearbox Options
     function calc_gearbox(){
@@ -88,8 +89,9 @@ $(function(){
         
         var gearboxes = [];
         var two_stage = ($("input[type=radio][name=num_stages]:checked").prop("id") === "2st");
-        min_ratio = $("input#ratio").val()*(1-$("input#rat_dev").val()/100);
-        max_ratio = $("input#ratio").val()*(1+$("input#rat_dev").val()/100);
+        // tolerance so float error (21/9*27/21 = 3.0000000000000004) does not drop exact ratios
+        min_ratio = $("input#ratio").val()*(1-$("input#rat_dev").val()/100) - 1e-9;
+        max_ratio = $("input#ratio").val()*(1+$("input#rat_dev").val()/100) + 1e-9;
 
         var gear1options = gears[$("select#type1 option:selected").text()];//["gears"];
         gear1options = gear1options.filter(function(gear){
@@ -135,13 +137,14 @@ $(function(){
                             ratio = gear2[0]/gear1[0] * gear4[0]/gear3[0];
                             if (ratio < min_ratio || ratio > max_ratio) return;
                             if ($("input#min12").val() && (gear1.last()+gear2.last())/40 < $("input#min12").val()/$("select#min12-u").val()) return;
-                            if ($("input#max12").val() && (gear1.last()+gear2.last())/40 > $("input#max12").val()/$("select#min12-u").val()) return;
+                            if ($("input#max12").val() && (gear1.last()+gear2.last())/40 > $("input#max12").val()/$("select#max12-u").val()) return;
                             if ($("input#min34").val() && (gear3.last()+gear4.last())/40 < $("input#min34").val()/$("select#min34-u").val()) return;
-                            if ($("input#max34").val() && (gear3.last()+gear4.last())/40 > $("input#max34").val()/$("select#min34-u").val()) return;
+                            if ($("input#max34").val() && (gear3.last()+gear4.last())/40 > $("input#max34").val()/$("select#max34-u").val()) return;
+                            // gap from the axle center to the passing gear's edge must exceed the axle (or custom) radius
                             if ($("select#clr1").val() !== "None" && (gear1.last()+gear2.last()-(gear3.last()+2))/40 < ($("select#clr1").val() === "Custom" ?
-                                $("input#clr1cstm").val()/$("select#clr1cstm-u").val() : $("select#type1").val())) return;
+                                $("input#clr1cstm").val()/$("select#clr1cstm-u").val() : $("select#type1").val())/2) return;
                             if ($("select#clr4").val() !== "None" && (gear3.last()+gear4.last()-(gear2.last()+2))/40 < ($("select#clr4").val() === "Custom" ?
-                                $("input#clr4cstm").val()/$("select#clr4cstm-u").val() : $("select#type4").val())) return;
+                                $("input#clr4cstm").val()/$("select#clr4cstm-u").val() : $("select#type4").val())/2) return;
                             gearboxes.push([gear1, gear2, gear3, gear4, ratio]);
                         });
                     });
@@ -149,7 +152,7 @@ $(function(){
                     ratio = gear4[0]/gear1[0];
                     if (ratio < min_ratio || ratio > max_ratio) return;
                     if ($("input#min14").val() && (gear1.last()+gear4.last())/40 < $("input#min14").val()/$("select#min14-u").val()) return;
-                    if ($("input#max14").val() && (gear1.last()+gear4.last())/40 > $("input#max14").val()/$("select#min14-u").val()) return;
+                    if ($("input#max14").val() && (gear1.last()+gear4.last())/40 > $("input#max14").val()/$("select#max14-u").val()) return;
                     gearboxes.push([gear1, gear4, ratio]);
                 } 
             });
@@ -158,39 +161,29 @@ $(function(){
         return gearboxes;
     }
 
+    // results are grouped by ratio: one row per ratio (its smallest gearbox), the others open on demand
+    const GROUPS_PER_PAGE = 10, OTHERS_SHOWN = 50;
+    var groups = [], shown = 0;
+
     function update_gearbox(){
         var gearboxes = calc_gearbox();
-        var two_stage = ($("input[type=radio][name=num_stages]:checked").prop("id") === "2st");
-        console.log(gearboxes);
+        const by_ratio = new Map();  // gearboxes come sorted (closest ratio, then smallest), so each group's first is its smallest
+        gearboxes.forEach(gearbox => {
+            const key = gearbox.last().toFixed(6);
+            if (!by_ratio.has(key)) by_ratio.set(key, []);
+            by_ratio.get(key).push(gearbox);
+        });
+        groups = [...by_ratio.values()];
+        shown = 0;
 
         $("table.gearbox-options tbody").empty();
         $("div.warnings span").hide();
-        if (gearboxes.length > 0) {
-            $("table.gearbox-options").show();
-            $("div#gearbox-options").css("justify-content", "unset");
-            if (two_stage) {
-                gearboxes.forEach(gearbox => {
-                    $("table.gearbox-options tbody").append(
-                        `<tr>
-                            <td>${formatGear(gearbox[0])} : ${formatGear(gearbox[1])}</td>
-                            <td>${formatGear(gearbox[2])} : ${formatGear(gearbox[3])}</td>
-                            <td>${+(gearbox[4].toFixed(2))} : 1</td>
-                        </tr>`
-                    )
-                });    
-            } else {
-                gearboxes.forEach(gearbox => {
-                    $("table.gearbox-options tbody").append(
-                        `<tr>
-                            <td>${formatGear(gearbox[0])} : ${formatGear(gearbox[1])}</td>
-                            <td>${+(gearbox[2].toFixed(2))} : 1</td>
-                        </tr>`
-                    )
-                });
-            }
+        $("table.gearbox-options, p#gearbox-count").toggle(groups.length > 0);
+        if (groups.length > 0) {
+            $("p#gearbox-count").text(`${gearboxes.length} gearbox${gearboxes.length === 1 ? "" : "es"} at ${groups.length} ratio${groups.length === 1 ? "" : "s"}, closest first. Each row shows the smallest gearbox for that ratio.`);
+            show_more_groups();
         } else {
-            $("table.gearbox-options").hide();
-            $("div#gearbox-options").css("justify-content", "center");
+            $("button#more-ratios").hide();
             if (!$("input#ratio").val())
                 $("span#no_ratio").show();
             if (Object.keys(gears).length === 0)
@@ -198,9 +191,41 @@ $(function(){
             else if ($("input#ratio").val())
                 $("span#no_gearboxes").show();
         }
-        
-        
     }
+
+    function show_more_groups(){
+        const target = $("input#ratio").val();
+        groups.slice(shown, shown + GROUPS_PER_PAGE).forEach((group, i) => {
+            const ratio = group[0].last(), off = (ratio/target - 1)*100;
+            $("table.gearbox-options tbody").append(
+                `<tr class="group" data-group="${shown + i}">
+                    <td>${+(ratio.toFixed(3))} : 1</td>
+                    <td>${Math.abs(off) < 0.005 ? "exact" : (off > 0 ? "+" : "&minus;") + Math.abs(off).toFixed(2) + "%"}</td>
+                    ${gearboxCells(group[0])}
+                    <td>${group.length > 1 ? `<button class="others">+${group.length - 1}</button>` : ""}</td>
+                </tr>`
+            );
+        });
+        shown = Math.min(shown + GROUPS_PER_PAGE, groups.length);
+        $("button#more-ratios").toggle(shown < groups.length).text(`Show more ratios (${groups.length - shown} left)`);
+    }
+
+    $("button#more-ratios").on("click", show_more_groups);
+
+    $("table.gearbox-options").on("click", "button.others", function(){
+        const row = $(this).closest("tr"), group = groups[row.data("group")];
+        if (row.hasClass("open")) {
+            row.removeClass("open").nextUntil("tr.group").remove();
+            $(this).text("+" + (group.length - 1));
+            return;
+        }
+        const cols = row.children().length;
+        let rows = group.slice(1, 1 + OTHERS_SHOWN).map(gearbox => `<tr class="other"><td colspan="2"></td>${gearboxCells(gearbox)}<td></td></tr>`);
+        if (group.length - 1 > OTHERS_SHOWN)
+            rows.push(`<tr class="other"><td colspan="${cols}">and ${group.length - 1 - OTHERS_SHOWN} more: narrow the teeth or diameter limits to see them</td></tr>`);
+        row.addClass("open").after(rows.join(""));
+        $(this).text("hide");
+    });
     
     setTimeout(() => {
         $("input:not([type=checkbox]), select").on("change", update_gearbox);
@@ -223,6 +248,12 @@ function formatGear(gear){
         return gear[0];
     else
         return gear[0] + "(" + gear[1] + ")";
+}
+
+function gearboxCells(gearbox){
+    if (gearbox.length === 5)
+        return `<td>${formatGear(gearbox[0])} : ${formatGear(gearbox[1])}</td><td>${formatGear(gearbox[2])} : ${formatGear(gearbox[3])}</td>`;
+    return `<td>${formatGear(gearbox[0])} : ${formatGear(gearbox[1])}</td>`;
 }
 
 function gearboxSize(gearbox){
