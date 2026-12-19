@@ -1,6 +1,7 @@
 /* Layout and look come from mechanism.css; this only places the drivetrain's cards */
 #intro, #step-answer, #graph-sim, details#details {
     flex: 1 1 100%;
+    min-width: 0;  /* else a Chart.js canvas keeps the card at its last width */
 }
 
 /* a little wider than the Mechanism page so the three input cards fit on one row */

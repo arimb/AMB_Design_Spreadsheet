@@ -7,6 +7,8 @@ main {
 main {
     max-width: 1140px;
     margin: 0 auto;
+    width: 100%;  /* auto margins alone size main to its content, so narrow windows scrolled sideways */
+    box-sizing: border-box;
 }
 
 div.page-element.step, details.page-element, div.page-element.graph-el, div.page-element#ff {
@@ -19,6 +21,7 @@ div.page-element.step, details.page-element, div.page-element.graph-el, div.page
 
 #step-type, #step-answer, #graph-sim, details#details {
     flex: 1 1 100%;
+    min-width: 0;  /* else a Chart.js canvas keeps the card at its last width */
 }
 
 #step-motor, #step-load, #ff, #graph-ratio {

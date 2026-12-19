@@ -1,9 +1,4 @@
 /* Layout and look come from mechanism.css; this places the pneumatics cards */
-main {
-    width: 100%;
-    box-sizing: border-box;
-}
-
 #intro, #cylinders, #step-answer {
     flex: 1 1 100%;
     min-width: 0;  /* the cylinder row scrolls and the chart follows, instead of widening the page */

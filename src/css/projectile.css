@@ -131,13 +131,6 @@ div.field:has(> input:disabled) > label:first-child {
     opacity: 0.45;
 }
 
-/* main takes the window's width (mechanism.css centres it with auto margins, which sized it to its content
-   and made narrow windows scroll sideways); the columns then shrink to fit */
-main {
-    width: 100%;
-    box-sizing: border-box;
-}
-
 div.inputs {
     min-width: 0;
 }
