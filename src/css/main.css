@@ -64,9 +64,50 @@ div.header-left {
     gap: 10px;
 }
 
+button.menu-toggle {
+    display: none;
+}
+
 @media only screen and (max-width: 600px) {
     div.header-left {
         display: none;
+    }
+
+    /* the header buttons open from ☰ (js/ui/header_menu.js) as a dropdown at the top right */
+    header {
+        position: relative;
+    }
+
+    button.menu-toggle {
+        display: flex;
+        margin-left: auto;
+        font-size: 1.2em;
+        padding: 4px 10px;
+    }
+
+    div.header-title {
+        max-width: calc(100% - 10em);  /* leaves room for ☰ */
+        min-width: min(20em, calc(100% - 10em));
+    }
+
+    /* index.html has a bare h1: let it take the room beside the logo (outgrowing the flex: 1 spacer) and wrap */
+    header > h1 {
+        flex: 10 1 0;
+        min-width: 0;
+    }
+
+    header.menu-open div.header-left {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        position: absolute;
+        top: 100%;
+        right: 1em;
+        z-index: 100;
+        padding: 10px;
+        background-color: var(--med-dark);
+        border-radius: 0 0 var(--radius) var(--radius);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
     }
 
     header {
