@@ -45,6 +45,34 @@ runTest("belt C-C solves the loop length", () => {
     const D = beltCC(0.25, 16, 32, 60);
     assert.ok(Math.abs(beltLinks(0.25, 16, 32, D) - 60) < 1e-9);
     assert.ok(Number.isNaN(beltCC(0.25, 16, 32, 10)));  // too short to reach around
+    assert.ok(Number.isNaN(beltCC(0.25, 8, 8, 4)));  // equal sprockets, fewer links than teeth: master chain_belt froze here
+});
+
+// chain_belt's old secant solver (master), to show beltCC agrees on every reachable loop
+function masterByLinks(pitch, t1, t2, target) {
+    const diam1 = t1*pitch/Math.PI, diam2 = t2*pitch/Math.PI;
+    let D = target*pitch/2, lastD, lastD2, alpha, L, current = NaN, last, dydx;
+    do {
+        lastD2 = lastD; lastD = D;
+        if (Number.isNaN(current)) {}
+        else if (Number.isNaN(last)) { D = D + pitch/10*Math.sign(target-current); }
+        else { dydx = (current-last)/(lastD-lastD2); D = D - (current-target)/dydx; }
+        alpha = Math.acos((diam2 - diam1) / (2*D));
+        L = Math.sqrt(D**2 - (diam1/2 - diam2/2)**2);
+        last = current;
+        current = (2*L + diam1*alpha + diam2*(Math.PI-alpha))/pitch;
+    } while (Math.abs(target - current) > 0.001);
+    return D;
+}
+
+runTest("belt C-C matches chain_belt's old solver within 0.01 in where the loop fits", () => {
+    let worst = 0;
+    for (const pitch of [0.25, 0.375, 3/25.4, 5/25.4]) for (let t1 = 8; t1 <= 80; t1 += 6) for (let t2 = t1 + 1; t2 <= 80; t2 += 7) {
+        const Lmin = beltLinks(pitch, t1, t2, Math.abs(t2 - t1)*pitch/Math.PI/2);
+        for (let links = Math.ceil(Lmin) + 1; links < Lmin + 150; links += 5)
+            worst = Math.max(worst, Math.abs(beltCC(pitch, t1, t2, links) - masterByLinks(pitch, t1, t2, links)));
+    }
+    assert.ok(worst < 0.01, `worst ${worst}`);
 });
 
 const PITCH = { "3mm Belt": 3/25.4, "5mm Belt": 5/25.4, "#25 Chain": 0.25, "#35 Chain": 0.375 };

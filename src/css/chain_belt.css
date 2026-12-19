@@ -1,6 +1,11 @@
 /* Layout and look come from mechanism.css; this only places the chain/belt cards */
-#intro, #step-answer {
+#intro {
     flex: 1 1 100%;
+}
+
+/* the result card fits its content; it sits beside card 3 when two cards fit a row */
+#step-answer {
+    flex: 0 1 auto;
 }
 
 main {
@@ -11,10 +16,9 @@ div.page-element#intro p {
     margin: 2px 0;
 }
 
-/* the three input cards share one row on wide screens */
+/* the three input cards share one row on wide screens; each fits its content, rows centred by main */
 #step-type, #step-teeth, #step-size {
-    flex: 1 1 calc(33% - 28px);  /* minus card margins and main's 1em gap */
-    min-width: 300px;
+    flex: 0 1 auto;
 }
 
 /* keep each input on one line with its unit and ⓘ */
@@ -48,4 +52,20 @@ div.field.driving label {
 /* the unit menu never shrinks past its text */
 select#p-u {
     flex: 0 0 auto;
+}
+
+/* step 4 warnings (same look as reduction_swap) */
+div.warnings {
+    width: 0;  /* the card's width comes from its fields; warnings wrap inside it */
+    min-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+span.warn {
+    color: rgb(205, 0, 0);
+    text-align: center;
+    font-weight: bold;
 }

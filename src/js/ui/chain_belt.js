@@ -25,7 +25,7 @@ $(function(){
     $("select#type").on("change", () => {
         if($("select#type").val() === "Custom"){
             $("input#p").prop("readOnly", false);
-            $("div#dimensions input").val("");
+            $("#dimensions input").val("");  // #dimensions is a <details> since the refactor
             $(".belt").hide();
             $(".chain").show();
         }else{
@@ -48,7 +48,8 @@ $(function(){
         }
         $("input#t1, input#t2").trigger("change");
     });
-    $("input#p").on("change", () => pitch = $("input#p").val() );
+    // master left the pitch diameters at the old pitch until a tooth count changed
+    $("input#p").on("change", () => { pitch = +$("input#p").val(); $("input#t1, input#t2").trigger("change"); });
 
     // Update pitch diameters
     $("input#t1").on("change", function(){
@@ -61,12 +62,17 @@ $(function(){
     });
 
     // Switch units
-    $("select#p-u").on("change", function(){
+    $("select#p-u").off("change", update_units).on("change", function(){
         const tmp = units[$("select#p-u option:selected").prop("class")];
         dist_decimals = tmp[0]==="in" ? 3 : 2;
         $("span.dist_unit").html(tmp[0]);
         $("span.force_unit").html(tmp[2]);
         $("span.weight_unit").html(tmp[4])
+        // Custom pitch: the shared update_units blanked it (options are "in"/"mm", not factors).
+        // A link load sets unit-factor to the new unit first (url_query), so its stored pitch is not converted again.
+        if ($(this).data("unit-factor") !== this.value && $("select#type").val() === "Custom" && $("input#p").val() !== "")
+            $("input#p").val(+((pitch * 25.4**(tmp[0]==="in"?-1:1)).toFixed(dist_decimals))).trigger("change");
+        $(this).data("unit-factor", this.value);
         $("select#type").trigger("change");
         if ($("input#approx").val()!=="")   $("input#approx").val(+(($("input#approx").val() * 25.4**(tmp[0]==="in"?-1:1)).toFixed(dist_decimals)));
     });
@@ -94,59 +100,29 @@ $(function(){
 
     // Run calculation
     $("input, select").on("change", function(){
-        switch( $("input[type=radio][name=driving]:checked").attr("id") ){
-            case "by_l":
-                var target = parseInt($("input#links").val());
-                var D = target*pitch/2;
-                var lastD, lastD2, alpha, L, current = NaN, last, dydx;
-                do {
-                    lastD2 = lastD;
-                    lastD = D;
-                    if (Number.isNaN(current)) {}
-                    else if (Number.isNaN(last)) { D = D + pitch/10*Math.sign(target-current); }
-                    else { dydx = (current-last)/(lastD-lastD2); D = D - (current-target)/dydx; }
-                    alpha = Math.acos((diam2 - diam1) / (2*D));
-                    L = Math.sqrt(D**2 - (diam1/2 - diam2/2)**2);
-                    last = current;
-                    current = (2*L + diam1*alpha + diam2*(Math.PI-alpha))/pitch;
-                } while (Math.abs(target - current) > 0.001);
-                break;
-            case "by_d":
-                var D = parseFloat($("input#approx").val());
-                var mod = parseInt($("input#mod").val()==="" ? 1 : $("input#mod").val());
-                var lastD = NaN, lastD2, alpha, L, current, last, target = NaN, dydx;
-                do {
-                    alpha = Math.acos((diam2 - diam1) / (2*D));
-                    L = Math.sqrt(D**2 - (diam1/2 - diam2/2)**2);
-                    last = current;
-                    current = (2*L + diam1*alpha + diam2*(Math.PI-alpha))/pitch;
-                    lastD2 = lastD;
-                    lastD = D;
-                    if (Number.isNaN(target)) {
-                        switch ($("select#round").val()) {
-                            case "Nearest":
-                                target = Math.round(current / mod) * mod;
-                                break;
-                            case "Up":
-                                target = Math.ceil(current / mod) * mod;
-                                break;
-                            case "Down":
-                                target = Math.floor(current / mod) * mod;
-                                break;
-                        }
-                    }
-                    if (Math.abs(target - current) > 0.001) {
-                        if (Number.isNaN(lastD2)) { D = D + pitch/10*Math.sign(target-current); }
-                        else { dydx = (current-last)/(lastD-lastD2); D = D - (current-target)/dydx; }
-                    }
-    
-                } while (Math.abs(target - current) > 0.001);
-                $("input#links").val(target);
-                break;
+        // beltLinks/beltCC from reduction_swap_math.js; master's secant loop froze on equal sprockets with too few links
+        // and showed a C-C for loops too short to reach around both
+        const t1 = +$("input#t1").val(), t2 = +$("input#t2").val();
+        let target;
+        if ($("input#by_l").prop("checked")) {
+            target = parseInt($("input#links").val());
+        } else {
+            const approx = parseFloat($("input#approx").val());
+            const mod = parseInt($("input#mod").val()==="" ? 1 : $("input#mod").val());
+            const round = { Nearest: Math.round, Up: Math.ceil, Down: Math.floor }[$("select#round").val()];
+            target = approx > 0 ? round(beltLinks(+pitch, t1, t2, approx) / mod) * mod : NaN;
+            $("input#links").val(target);
         }
+        const D = beltCC(+pitch, t1, t2, target);
+        const clearance = D - (diam1+diam2)/2;
         $("input#dist").val(+(D.toFixed(dist_decimals)));
         $("input#chain_length").val(+((target * pitch).toFixed(dist_decimals)));
-        $("input#clearance").val(+((D - (diam1+diam2)/2).toFixed(dist_decimals)));
+        $("input#clearance").val(+(clearance.toFixed(dist_decimals)));
+        const part = $("select#type").val() !== "Custom" && dimensions[$("select#type").val()][5] === "b" ? ["belt", "pulleys"] : ["chain", "sprockets"];
+        $("#too-short").toggle(pitch > 0 && target > 0 && t1 > 0 && t2 > 0 && !(clearance >= 0))
+            .text(`The ${part[0]} isn't long enough: the ${part[1]} overlap. Use a longer ${part[0]}.`);
+        $("#may-hit").toggle(clearance >= 0 && clearance < 2*pitch)
+            .text(`The ${part[1]} are less than 2 pitches apart, so their teeth may hit. Check the geometry in CAD.`);
     });
 
 });

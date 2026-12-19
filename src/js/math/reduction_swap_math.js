@@ -1,4 +1,4 @@
-// Reduction Swap math. Lengths in inches, pitch diameters from teeth·pitch/π (same as the Chain/Belt page).
+// Reduction Swap math, also used by the Chain/Belt page. Lengths in inches, pitch diameters from teeth·pitch/π.
 
 // Loop length, in links/teeth, of a belt or chain around two pulleys D apart
 function beltLinks(pitch, t1, t2, D) {

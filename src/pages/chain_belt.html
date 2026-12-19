@@ -13,6 +13,7 @@
         <script src="../js/version.js"></script>
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
+        <script src="../js/math/reduction_swap_math.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/chain_belt.js"></script>
     </head>
@@ -146,8 +147,6 @@
                 </div>
             </div>
 
-            <div class="break"></div>
-
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">4</span> Result</h2>
                 <div class="form geometry" id="results">
@@ -171,6 +170,10 @@
                         <input id="clearance" type="number" step="any" readonly>
                         <span>&nbsp;</span><span class="dist_unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Smallest gap between the two sprocket/pulley pitch circles. If it is negative, they overlap.">ⓘ</span>
                     </div>
+                </div>
+                <div class="warnings">
+                    <span class="warn" id="too-short" style="display: none"></span>
+                    <span class="warn" id="may-hit" style="display: none"></span>
                 </div>
             </div>
         </main>
