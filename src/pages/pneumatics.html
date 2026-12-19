@@ -7,12 +7,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="../css/main.css">
         <link rel="stylesheet" href="../css/calculators.css">
+        <link rel="stylesheet" href="../css/mechanism.css">
         <link rel="stylesheet" href="../css/pneumatics.css">
         <script src="../js/lib/chart.js"></script>
         <script src="../js/lib/jquery.min.js"></script>
         <script src="../js/version.js"></script>
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
+        <script src="../js/math/pneumatics_math.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/pneumatics.js"></script>
     </head>
@@ -37,182 +39,87 @@
             </div>
         </header>
         <main>
-            <div class="page-element" id="cylinders">
-                <div style="display: flex; flex-direction: row; align-items: center;">
-                    <h2 style="margin-right: 0.7em;" data-tipso="List of all the cylinders on the robot. Also known as pistons or actuators. Identical cylinders tied together can be represented equivalently by a single cylinder of double length">
-                        Cylinders
-                    </h2>
-                    <button class="add">ADD</button>
-                </div>
-                <input id="num-cyls" type="text" value="[0]" disabled hidden>
-                <div class="cyl-list">
-                    <div class="cyl" id="0">
-                        <input class="name" type="text" size="1" disabled>
-                        <select class="units" disabled>
-                            <option value="1" class="imperial">inch</option>
-                            <option value="0.03937" class="metric">mm</option>
-                        </select>
-                        <label data-tipso="Inside diameter of the cylinder body">Bore Diam.</label>
-                        <div class="field">
-                            <input class="bore dist" type="number" step="any" min="0" disabled>
-                            &nbsp;<span class="unit">inch</span>
-                        </div>
-                        <label data-tipso="Diameter of the piston rod">Rod Diam.</label>
-                        <div class="field">
-                            <input class="rod dist" type="number" step="any" min="0" disabled>
-                            &nbsp;<span class="unit">inch</span>
-                        </div>
-                        <label data-tipso="Length of the piston stroke. Can be multiplied by the number of equivalent cylinders tied together">Stroke Length</label>
-                        <div class="field">
-                            <input class="stroke dist" type="number" step="any" min="0" disabled>
-                            &nbsp;<span class="unit">inch</span>
-                        </div>
-                        <br>
-                        <label data-tipso="Pressure used to extend the cylinder">Push Pressure</label>
-                        <div class="field">
-                            <input class="ppush" type="number" step="any" min="0" max="60" value="60" disabled>
-                            &nbsp;<span>psig</span>
-                        </div>
-                        <label data-tipso="Piston extension force">Push Force</label>
-                        <div class="field">
-                            <input class="fpush" type="number" disabled>
-                            &nbsp;<span class="force-unit">lbs</span>
-                        </div>
-                        <label data-tipso="Pressure used to retract the cylinder">Pull Pressure</label>
-                        <div class="field">
-                            <input class="ppull" type="number" step="any" min="0" max="60" value="60" disabled>
-                            &nbsp;<span>psig</span>
-                        </div>
-                        <label data-tipso="Piston retraction force">Pull Force</label>
-                        <div class="field">
-                            <input class="fpull" type="number" disabled>
-                            &nbsp;<span class="force-unit">lbs</span>
-                        </div>
-                        <br>
-                        <label data-tipso="Average time from the start of one cylinder extension to the start of the next one. Time between extension and retraction does not matter here">Time per Cycle</label>
-                        <div class="field">
-                            <input class="period" type="number" step="any" min="0" disabled>
-                            &nbsp;<span>sec</span>
-                        </div>
-                        <label data-tipso="Seconds from match start until the cylinder begins cycling">Start Time</label>
-                        <div class="field">
-                            <input class="start" type="number" step="any" min="0" max="150" value="0" disabled>
-                            &nbsp;<span>sec</span>
-                        </div>
-                        <label data-tipso="Seconds from match start until the cylinder ends cycling">End Time</label>
-                        <div class="field">
-                            <input class="end" type="number" step="any" min="0" max="150" value="150" disabled>
-                            &nbsp;<span>sec</span>
-                        </div>
-                        <button class="delete" id="btn-0" disabled>DELETE</button>
-                    </div>
-                </div>
+            <div class="page-element step" id="intro">
+                <p><b>Will your robot run out of air before the match ends?</b> List the cylinders and how often they move in step 1, the air tanks in step 2 and the compressor in step 3. Step 4 graphs the stored pressure over a 150-second match.</p>
+                <p class="blurb">Everything updates as soon as you change a value. Hover over an ⓘ to see what a field means.</p>
             </div>
-            <div class="col">
-                <div class="page-element" id="tanks">
-                    <h2 data-tipso="Air storage on the robot, both in the high and low pressure systems">
-                        Tanks
-                    </h2>
-                    <div class="tank-list">
-                        <div class="tank">
-                            <input id="tank_name1" class="name" type="text" size="1" value="Clippard">
-                            <label>Tank Volume</label>
-                            <div class="field">
-                                <input id="tvol1" class="tank_vol" type="number" step="any" min="0" value="35">
-                                <select id="tvol1-u" class="tank_vol-u">
-                                    <option value="1" class="imperial">in³</option>
-                                    <option value="0.0610237" class="metric">ml</option>
-                                </select>
-                            </div>
-                            <label>Quantity</label>
-                            <div class="field">
-                                <input id="tqty1" class="tank_qty" type="number" step="any" min="0" value="1">
-                                <span></span>
-                            </div>
-                            <label data-tipso="Maximum pressure stored in the tank. Generally 120psi for high pressure tanks and 60psi for low pressure">Pressure</label>
-                            <div class="field">
-                                <input id="tpres1" class="tank_press" type="number" step="any" min="0" value="120">
-                                <span>&nbsp;psig</span>
-                            </div>
-                        </div>
-                        <div class="tank">
-                            <input id="tank_name2" class="name" type="text" size="1">
-                            <label>Tank Volume</label>
-                            <div class="field">
-                                <input id="tvol2" class="tank_vol" type="number" step="any" min="0">
-                                <select id="tvol2-u" class="tank_vol-u">
-                                    <option value="1" class="imperial">in³</option>
-                                    <option value="0.0610237" class="metric">ml</option>
-                                </select>
-                            </div>
-                            <label>Quantity</label>
-                            <div class="field">
-                                <input id="tqty2" class="tank_qty" type="number" step="any" min="0">
-                                <span></span>
-                            </div>
-                            <label data-tipso="Maximum pressure stored in the tank. Generally 120psi for high pressure tanks and 60psi for low pressure">Pressure</label>
-                            <div class="field">
-                                <input id="tpres2" class="tank_press" type="number" step="any" min="0" value="120">
-                                <span>&nbsp;psig</span>
-                            </div>
-                        </div>
-                        <div class="tank">
-                            <input id="tank_name3" class="name" type="text" size="1">
-                            <label>Tank Volume</label>
-                            <div class="field">
-                                <input id="tvol3" class="tank_vol" type="number" step="any" min="0">
-                                <select id="tvol3-u" class="tank_vol-u">
-                                    <option value="1" class="imperial">in³</option>
-                                    <option value="0.0610237" class="metric">ml</option>
-                                </select>
-                            </div>
-                            <label>Quantity</label>
-                            <div class="field">
-                                <input id="tqty3" class="tank_qty" type="number" step="any" min="0">
-                                <span></span>
-                            </div>
-                            <label data-tipso="Maximum pressure stored in the tank. Generally 120psi for high pressure tanks and 60psi for low pressure">Pressure</label>
-                            <div class="field">
-                                <input id="tpres3" class="tank_press" type="number" step="any" min="0" value="120">
-                                <span>&nbsp;psig</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tanks-total">
-                        <label data-tipso="Total storage volume, adjusted as if all tanks were at 120psi">Total Equiv. Volume</label>
-                        <input id="tanks_total" type="number" step="any" size="10" readonly>
-                        <select id="tanks_total-u">
+
+            <div class="page-element step" id="cylinders">
+                <h2><span class="step-num">1</span> Cylinders <span class="tip tipso-nounderline" tabindex="0" data-tipso="Every cylinder on the robot (also called pistons or actuators). Identical cylinders that always move together can be entered as one cylinder with their strokes added up.">ⓘ</span><button class="add">+ ADD CYLINDER</button></h2>
+                <input id="num-cyls" type="text" value="[0,1]" hidden>
+                <p class="blurb" id="no-cyls">No cylinders yet. Press <b>+ ADD CYLINDER</b>.</p>
+                <div class="cyl-list"></div>
+            </div>
+
+            <div class="page-element step" id="tanks">
+                <h2><span class="step-num">2</span> Air tanks <span class="tip tipso-nounderline" tabindex="0" data-tipso="Air storage on the robot, on both the high and the low pressure side">ⓘ</span></h2>
+                <div class="tank-grid">
+                    <span>Name</span><span>Volume</span><span>Quantity</span><span>Pressure (psig) <span class="tip tipso-nounderline" tabindex="0" data-tipso="Most pressure the tank holds: usually 120 psig on the high pressure side and 60 psig on the low pressure side">ⓘ</span></span>
+                    <input id="tank_name1" class="name" type="text" size="1" value="Clippard" placeholder="Tank 1" aria-label="Tank 1 name">
+                    <div class="cell"><input id="tvol1" class="tank_vol" type="number" step="any" min="0" value="35" aria-label="Tank 1 volume">
+                        <select id="tvol1-u" class="tank_vol-u" aria-label="Tank 1 volume unit">
                             <option value="1" class="imperial">in³</option>
                             <option value="0.0610237" class="metric">ml</option>
-                        </select>
-                        <label>&nbsp;&commat; 120 psig</label>
-                    </div>
+                        </select></div>
+                    <input id="tqty1" class="tank_qty" type="number" step="any" min="0" value="1" aria-label="Tank 1 quantity">
+                    <input id="tpres1" class="tank_press" type="number" step="any" min="0" value="120" aria-label="Tank 1 pressure">
+                    <input id="tank_name2" class="name" type="text" size="1" placeholder="Tank 2" aria-label="Tank 2 name">
+                    <div class="cell"><input id="tvol2" class="tank_vol" type="number" step="any" min="0" aria-label="Tank 2 volume">
+                        <select id="tvol2-u" class="tank_vol-u" aria-label="Tank 2 volume unit">
+                            <option value="1" class="imperial">in³</option>
+                            <option value="0.0610237" class="metric">ml</option>
+                        </select></div>
+                    <input id="tqty2" class="tank_qty" type="number" step="any" min="0" aria-label="Tank 2 quantity">
+                    <input id="tpres2" class="tank_press" type="number" step="any" min="0" value="120" aria-label="Tank 2 pressure">
+                    <input id="tank_name3" class="name" type="text" size="1" placeholder="Tank 3" aria-label="Tank 3 name">
+                    <div class="cell"><input id="tvol3" class="tank_vol" type="number" step="any" min="0" aria-label="Tank 3 volume">
+                        <select id="tvol3-u" class="tank_vol-u" aria-label="Tank 3 volume unit">
+                            <option value="1" class="imperial">in³</option>
+                            <option value="0.0610237" class="metric">ml</option>
+                        </select></div>
+                    <input id="tqty3" class="tank_qty" type="number" step="any" min="0" aria-label="Tank 3 quantity">
+                    <input id="tpres3" class="tank_press" type="number" step="any" min="0" value="120" aria-label="Tank 3 pressure">
                 </div>
-                <div class="page-element" id="comp">
-                    <select id="compressor" class="tipso-nounderline" data-tipso="Choose the type of compressor in the system">
-                        <option data-consts="[0, 0, 0, 0]">No Compressor</option>
-                        <option data-consts="[0.6123, -0.01186, 1.23e-4, -4.37e-7]">Viair 90C</option>
-                        <option data-consts="[0.692, -0.003809, -3.916e-5, 3.865e-7]">1.1 Pump</option>
-                    </select>
-                    <label data-tipso="Pressure in the system at the start of the match">Initial Pressure</label>
+                <div class="field">
+                    <label for="tanks_total">Total storage</label>
+                    <input id="tanks_total" type="number" step="any" readonly>
+                    <select id="tanks_total-u">
+                        <option value="1" class="imperial">in³</option>
+                        <option value="0.0610237" class="metric">ml</option>
+                    </select><span>&nbsp;at 120 psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="All tanks together, as if they were one tank at 120 psig">ⓘ</span>
+                </div>
+            </div>
+
+            <div class="page-element step" id="comp">
+                <h2><span class="step-num">3</span> Compressor</h2>
+                <div class="form">
                     <div class="field">
-                        <input id="p0" type="number" step="any" min="0" value="120">
-                        <span>&nbsp;psig</span>
+                        <label for="compressor">Compressor</label>
+                        <select id="compressor">
+                            <option data-consts="[0, 0, 0, 0]">No Compressor</option>
+                            <option data-consts="[0.6123, -0.01186, 1.23e-4, -4.37e-7]">Viair 90C</option>
+                            <option data-consts="[0.692, -0.003809, -3.916e-5, 3.865e-7]">1.1 Pump</option>
+                        </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="The compressor on the robot. Its flow drops as the pressure rises.">ⓘ</span>
                     </div>
-                    <label data-tipso="Pressure at which the compressor starts running">Compressor Trigger</label>
                     <div class="field">
-                        <input id="ptrig" type="number" step="any" min="0" value="95">
-                        <span>&nbsp;psig</span>
+                        <label for="p0">Starting pressure</label>
+                        <input id="p0" type="number" step="any" min="0" value="120"><span>&nbsp;psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Pressure in the tanks when the match starts">ⓘ</span>
                     </div>
-                    <label data-tipso="Pressure at which the compressor stops running">Compressor Cutoff</label>
                     <div class="field">
-                        <input id="pcut" type="number" step="any" min="0" value="120">
-                        <span>&nbsp;psig</span>
+                        <label for="ptrig">Turns on below</label>
+                        <input id="ptrig" type="number" step="any" min="0" value="95"><span>&nbsp;psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The compressor starts when the pressure drops to this">ⓘ</span>
+                    </div>
+                    <div class="field">
+                        <label for="pcut">Turns off at</label>
+                        <input id="pcut" type="number" step="any" min="0" value="120"><span>&nbsp;psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The compressor stops when the pressure reaches this">ⓘ</span>
                     </div>
                 </div>
             </div>
-            <div class="page-element graph">
-                <canvas id="graph"></canvas>
+
+            <div class="page-element step" id="step-answer">
+                <h2><span class="step-num">4</span> Pressure over the match</h2>
+                <p id="recommendation"></p>
+                <div class="chart-box"><canvas id="graph"></canvas></div>
             </div>
         </main>
         <footer>

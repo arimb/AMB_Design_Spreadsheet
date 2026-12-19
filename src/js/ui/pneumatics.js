@@ -1,251 +1,176 @@
-var total_vol;
+// Cylinders are added at run time; their fields are named <field><n> (bore1, units1, ...) and #num-cyls lists
+// the n in use as JSON, starting with the unused 0 ("[0,1,2]"). Links store those ids, so keep them.
+let chart;
 
 $(function(){
 
     function insert_cyl(i){
         $("div.cyl-list").append(
             `<div class="cyl" id="${i}">
-                <input class="name" type="text" size="1">
-                <select id="units${i}" class="units">
-                    <option value="1" class="imperial">inch</option>
-                    <option value="0.03937" class="metric">mm</option>
-                </select>
-                <label data-tipso="Inside diameter of the cylinder body">Bore Diam.</label>
-                <div class="field">
-                    <input id="bore${i}" class="bore dist" type="number" min="0">
-                    &nbsp;<span class="unit"></span>
+                <div class="cyl-head">
+                    <input id="name${i}" class="name" type="text" size="1" placeholder="Cylinder name" aria-label="Cylinder name">
+                    <select id="units${i}" class="units" aria-label="Length unit">
+                        <option value="1" class="imperial">inch</option>
+                        <option value="0.03937" class="metric">mm</option>
+                    </select>
+                    <button class="delete" title="Remove this cylinder" aria-label="Remove this cylinder">✕</button>
                 </div>
-                <label data-tipso="Diameter of the piston rod">Rod Diam.</label>
                 <div class="field">
-                    <input id="rod${i}" class="rod dist" type="number" min="0">
-                    &nbsp;<span class="unit"></span>
+                    <label for="bore${i}">Bore</label>
+                    <input id="bore${i}" class="bore dist" type="number" step="any" min="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Inside diameter of the cylinder body">ⓘ</span>
                 </div>
-                <label data-tipso="Length of the piston stroke. Can be multiplied by the number of equivalent cylinders tied together">Stroke Length</label>
                 <div class="field">
-                    <input id="stroke${i}" class="stroke dist" type="number" min="0">
-                    &nbsp;<span class="unit"></span>
+                    <label for="rod${i}">Rod</label>
+                    <input id="rod${i}" class="rod dist" type="number" step="any" min="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Diameter of the piston rod">ⓘ</span>
                 </div>
-                <br>
-                <label data-tipso="Pressure used to extend the cylinder">Push Pressure</label>
                 <div class="field">
-                    <input id="ppush${i}" class="ppush" type="number" min="0" max="60" value="60">
-                    &nbsp;<span>psig</span>
+                    <label for="stroke${i}">Stroke</label>
+                    <input id="stroke${i}" class="stroke dist" type="number" step="any" min="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the rod travels. For identical cylinders that move together, add up their strokes.">ⓘ</span>
                 </div>
-                <label data-tipso="Piston extension force">Push Force</label>
                 <div class="field">
-                    <input class="fpush" type="number" step="any" min="0" max="60" value="60" readonly>
-                    &nbsp;<span class="force-unit">lbs</span>
+                    <label for="ppush${i}">Push pressure</label>
+                    <input id="ppush${i}" class="ppush" type="number" step="any" min="0" max="60" value="60"><span class="unit">psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Working pressure used to extend the cylinder (60 psig at most in FRC)">ⓘ</span>
                 </div>
-                <label data-tipso="Pressure used to retract the cylinder">Pull Pressure</label>
                 <div class="field">
-                    <input id="ppull${i}" class="ppull" type="number" min="0" max="60" value="60">
-                    &nbsp;<span>psig</span>
+                    <label>Push force</label>
+                    <input class="fpush" type="number" readonly><span class="unit force-unit">lbs</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Force while extending: bore area × push pressure">ⓘ</span>
                 </div>
-                <label data-tipso="Piston retraction force">Pull Force</label>
                 <div class="field">
-                    <input class="fpull" type="number" step="any" min="0" max="60" value="60" readonly>
-                    &nbsp;<span class="force-unit">lbs</span>
+                    <label for="ppull${i}">Pull pressure</label>
+                    <input id="ppull${i}" class="ppull" type="number" step="any" min="0" max="60" value="60"><span class="unit">psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Working pressure used to retract the cylinder (60 psig at most in FRC)">ⓘ</span>
                 </div>
-                <br>
-                <label data-tipso="Average time from the start of one cylinder extension to the start of the next one. Time between extension and retraction does not matter here">Time per Cycle</label>
                 <div class="field">
-                    <input id="period${i}" class="period" type="number" min="0">
-                    &nbsp;<span>sec</span>
+                    <label>Pull force</label>
+                    <input class="fpull" type="number" readonly><span class="unit force-unit">lbs</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Force while retracting: (bore area − rod area) × pull pressure">ⓘ</span>
                 </div>
-                <label data-tipso="Seconds from match start until the cylinder begins cycling">Start Time</label>
                 <div class="field">
-                    <input id="start${i}" class="start" type="number" min="0" max="150" value="0">
-                    &nbsp;<span>sec</span>
+                    <label for="period${i}">Time per cycle</label>
+                    <input id="period${i}" class="period" type="number" step="any" min="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average time from one extension to the next. Leave it blank if the cylinder moves only once, at its start time.">ⓘ</span>
                 </div>
-                <label data-tipso="Seconds from match start until the cylinder ends cycling">End Time</label>
                 <div class="field">
-                    <input id="end${i}" class="end" type="number" min="0" max="150" value="150">
-                    &nbsp;<span>sec</span>
+                    <label for="start${i}">Starts at</label>
+                    <input id="start${i}" class="start" type="number" step="any" min="0" max="150" value="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Time into the match when the cylinder starts cycling">ⓘ</span>
                 </div>
-                <button class="delete">DELETE</button>
+                <div class="field">
+                    <label for="end${i}">Stops at</label>
+                    <input id="end${i}" class="end" type="number" step="any" min="0" max="150" value="150"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Time into the match when the cylinder stops cycling">ⓘ</span>
+                </div>
             </div>`
         );
+        const cyl = $("div.cyl:last");
 
-        $("div.cyl:last button.delete").on("click", function(){
-            let cyls = JSON.parse($("input#num-cyls").val());
-            cyls = cyls.filter(el => el !== $(this).parent().attr("id"));
+        cyl.find("button.delete").on("click", function(){
+            const cyls = JSON.parse($("input#num-cyls").val()).filter(n => n !== +cyl.attr("id"));
+            cyl.remove();
             $("input#num-cyls").val(JSON.stringify(cyls)).trigger("change");
-            if($("div.cyl").length === 1) {
-                $("div.cyl").show();
-                $("div.cyl-list").css("background-color", "#b3bdb3");
-            }
-            $(this).parent().remove();
         });
-        $("div.cyl:last select.units").on("change", function(){
-            $(this).parent().find("span.unit").text($(this).children(":selected").text());
-            $(this).parent().find("span.force-unit").text($(this).children(":selected").hasClass("imperial") ? "lbs" : "N");
-            $(this).parent().find("input.dist").each( (i, el) => {
+        cyl.find("select.units").on("change", function(){
+            const text = $(this).children(":selected").text();
+            cyl.find("input.dist + span.unit").text(text);
+            cyl.find("span.force-unit").text($(this).children(":selected").hasClass("imperial") ? "lbs" : "N");
+            cyl.find("input.dist").each((j, el) => {
                 if ($(el).val() !== "")
                     $(el).val(+(($(el).val() * $(this).data("unit-factor") / $(this).val()).toFixed(3)));
             });
             $(this).data("unit-factor", $(this).val());
         }).trigger("change");
-        $("div.cyl:last input, div.cyl:last select").on("change", simulate).on("change", url_query_set);
-        $("div.cyl:last button").on("click", simulate);
-
-        $("div.cyl:last [data-tipso]").tipso({
-            width: null,
-            maxWidth: 300,
-            background: "#1d2621",
-            color: "#fff",
-            speed: 200
-        });
+        cyl.find("input, select").on("change", update).on("change", url_query_set);
+        cyl.find("[data-tipso]").tipso({width: null, maxWidth: 300, background: "#1d2621", color: "#fff", speed: 200});
     }
 
     $("button.add").on("click", function(){
-        $("div.cyl#0").hide();
-        $("div.cyl-list").css("background-color", "inherit");
-        let cyls = JSON.parse($("input#num-cyls").val());
-        let i = Math.max.apply(null, cyls) + 1;
-        console.log(cyls);
-        console.log(i);
+        const cyls = JSON.parse($("input#num-cyls").val());
+        const i = Math.max(...cyls) + 1;
         insert_cyl(i);
         cyls.push(i);
-        $("input#num-cyls").val( JSON.stringify(cyls) ).trigger("change");
+        $("input#num-cyls").val(JSON.stringify(cyls)).trigger("change");
+        $(`#bore${i}`).trigger("focus");
     });
-    $("input, select").on("change", simulate);
 
+    // a link lists the cylinders before their fields, so create them here
     $("input#num-cyls").on("change", function(){
-        let cyls = JSON.parse($("input#num-cyls").val());
-        if (cyls.length > 1) {
-            $("div.cyl#0").hide();
-            $("div.cyl-list").css("background-color", "inherit");
-        }
-        for (let j = 0; j < cyls.length; j++) {
-            const i = cyls[j];
-            if ($("div.cyl#" + i).length === 0) {
-                insert_cyl(i);
-            }
-        }
+        for (const i of JSON.parse($(this).val()))
+            if (i !== 0 && $("div.cyl#" + i).length === 0) insert_cyl(i);
+        update();
     });
 
-    function update_tanks(){
-        total_vol = 0;
-        $("div#tanks").find("div.tank").each(function(){
-            total_vol += $(this).find("input.tank_vol").val() * $(this).find("select.tank_vol-u").val() * $(this).find("input.tank_qty").val() * $(this).find("input.tank_press").val();
-        });
-        total_vol /= 120;
-        $("input#tanks_total").val(+((total_vol / $("select#tanks_total-u").val()).toFixed(2)));
-    }
+    // Links re-append num-cyls after each ADD, so it can come after the fields of earlier cylinders: make the
+    // cylinders before the link's values load (master lost those values)
+    const params = new URLSearchParams(window.location.search), legacyNoCyls = isLegacyLink && !params.get("num-cyls");
+    if (legacyNoCyls) $("input#num-cyls").val("[0]");  // master started with no cylinders
+    $("input#num-cyls").val(params.get("num-cyls") || $("input#num-cyls").val()).trigger("change");
+    // runs after url_query, so the link gets num-cyls written in and keeps meaning "no cylinders"
+    if (legacyNoCyls) setTimeout(() => $("input#num-cyls").trigger("change"));
 
-    $("div#tanks").find("input:not(.name), select").on("change", update_tanks);
-    update_tanks();
-
-    $("select.tank_vol-u").each((i, el) => $(el).data("unit-factor", $(el).val())).on("change", function(){
-        let input = $(this).siblings("input." + $(this).prop("class").split("-")[0]);
-        input.val(+((input.val() * $(this).data("unit-factor") / $(this).val()).toFixed(3)));
-        $(this).data("unit-factor", $(this).val());
-        update_tanks();
-    });
-
-    simulate();
+    $("main input, main select").on("change", update);
+    new ResizeObserver(() => chart?.resize()).observe($("div.chart-box")[0]);
+    update();
 });
 
-function simulate(){
-    const coeffs = JSON.parse($("select#compressor option:selected").attr("data-consts"));
-    const trigger = $("input#ptrig").val();
-    const cutoff = $("input#pcut").val();
-    var min_press = 0;
-    const cyls = $("div.cyl:not(#0)").map((i,cyl) => {
-        const bore = $(cyl).find("input.bore").val() * $(cyl).find("select.units").val();
-        const rod = $(cyl).find("input.rod").val() * $(cyl).find("select.units").val();
-        const stroke = $(cyl).find("input.stroke").val() * $(cyl).find("select.units").val();
-        const push_pressure = $(cyl).find("input.ppush").val();
-        const pull_pressure = $(cyl).find("input.ppull").val();
-        min_press = Math.max(min_press, push_pressure, pull_pressure);
+const num = id => +$("#" + id).val();
 
-        console.log($(cyl).find("select.units"));
-        $(cyl).find("input.fpush").val((Math.PI*((bore/2)**2) * push_pressure * ($(cyl).find("select.units option:selected").hasClass("imperial") ? 1 : 4.448)).toFixed(1));
-        $(cyl).find("input.fpull").val((Math.PI*((bore/2)**2-(rod/2)**2) * pull_pressure * ($(cyl).find("select.units option:selected").hasClass("imperial") ? 1 : 4.448)).toFixed(1));
+function update(){
+    const volume = equivalentVolume($("div.tank-grid input.tank_vol").map((i, el) => {
+        const n = el.id.slice(4);
+        return {vol: num("tvol" + n) * num(`tvol${n}-u`), qty: num("tqty" + n), press: num("tpres" + n)};
+    }).get());
+    $("input#tanks_total").val(+((volume / num("tanks_total-u")).toFixed(2)));
 
-        const period = $(cyl).find("input.period").val();
-        return {
-            vol: Math.PI*(bore/2)**2 * stroke * (push_pressure/120) + Math.PI*((bore/2)**2 - (rod/2)**2) * stroke * (pull_pressure/120),
-            period: period==="" ? Infinity : period,
-            start: $(cyl).find("input.start").val(),
-            end: $(cyl).find("input.end").val()
-        };
+    let working = 0;
+    const cyls = $("div.cyl").map((i, el) => {
+        const cyl = $(el), unit = +cyl.find("select.units").val(), val = cls => +cyl.find("input." + cls).val();
+        const c = {bore: val("bore")*unit, rod: val("rod")*unit, stroke: val("stroke")*unit, ppush: val("ppush"), ppull: val("ppull"),
+            period: cyl.find("input.period").val() === "" ? Infinity : val("period"), start: val("start"), end: val("end")};
+        working = Math.max(working, c.ppush, c.ppull);
+        const force = cylinderForces(c), toUnit = cyl.find("select.units option:selected").hasClass("imperial") ? 1 : 4.448;
+        cyl.find("input.fpush").val(+(force.push*toUnit).toFixed(1));
+        cyl.find("input.fpull").val(+(force.pull*toUnit).toFixed(1));
+        return c;
     }).get();
-    const dt = 1;
-    var P = parseFloat($("input#p0").val());
-    var comp_state = true;
-    
-    var data = [];
-    for (var t=0; t<=150; t+=dt) {
-        data.push([t,P]);
-        var VP_add = 0;
-        if (P <= trigger) comp_state = true;
-        if (P >= cutoff) comp_state = false;
-        if (comp_state) VP_add += coeffs.map((val,i) => val * P**i).reduce((a,b) => a+b) * 12**3/60*14.7 * dt; 
-        
-        cyls.forEach(({vol,period,start,end}) => {
-            if (t >= start && t <= end) {
-                if (period >= dt && (t-start)%period < dt) VP_add -= vol*P;
-                else if (period < dt) VP_add -= vol*P/period;
-            }
-        });
+    $("p#no-cyls").toggle(!cyls.length);
 
-        P += VP_add/total_vol;
-        P = Math.max(P, 0);
+    const p0 = parseFloat($("input#p0").val()), say = p => `${+p.toFixed(1)} psig`;
+    const data = simulate({coeffs: JSON.parse($("select#compressor option:selected").attr("data-consts")), p0,
+        trigger: num("ptrig"), cutoff: num("pcut"), volume, cyls});
+    let text;
+    if (!(volume > 0)) text = "Add an air tank in step 2.";
+    else if (!isFinite(p0)) text = "Fill in the starting pressure in step 3.";
+    else if (!cyls.length) text = "Add a cylinder in step 1 to see how much air it uses.";
+    else if (cyls.every(c => !(airPerCycle(c, P_REF) > 0))) text = "Fill in the bore and stroke of your cylinders in step 1.";
+    else {
+        const {belowAt, lowest: [tLow, pLow]} = summarize(data, working);
+        text = belowAt === null
+            ? `<span class="ok">Enough air:</span> the pressure stays above the ${say(working)} working pressure all match. Lowest: <b>${say(pLow)}</b> at ${tLow} s.`
+            : `<span class="bad">Not enough air:</span> the pressure drops below the ${say(working)} working pressure at <b>${belowAt} s</b>, so cylinders push weaker from then on. Lowest: <b>${say(pLow)}</b> at ${tLow} s. Add tanks, cycle less often, or lower the working pressure.`;
     }
+    $("p#recommendation").html(text);
+    drawGraph(data, num("ptrig"), working);
+}
 
-    // plot graph
-    $("canvas#graph").remove();
-    $("div.graph").prepend('<canvas id="graph"></canvas>');
-    var graph = new Chart("graph", {
+function drawGraph(data, trigger, working){
+    const line = (y, label, color) => ({label, data: [{x: 0, y}, {x: 150, y}], borderColor: color, borderDash: [5, 5], borderWidth: 2, pointRadius: 0});
+    const datasets = [
+        {label: "Stored pressure", data: data.map(([x, y]) => ({x, y})), borderColor: "black", borderWidth: 2, pointRadius: 0},
+        line(trigger, "Compressor turns on", "magenta"),
+        line(working, "Working pressure", "red"),
+    ];
+    if (chart) {
+        chart.data.datasets = datasets;
+        chart.update("none");
+        return;
+    }
+    chart = new Chart("graph", {
         type: "line",
-        data: {
-            labels: data.map(x => x[0]),
-            datasets: [{
-                data: data.map(x => x[1]),
-                borderColor: "black",
-                fill: false,
-                pointRadius: 0
-            },{
-                data: [{x: 0, y: trigger}, {x: 150, y: trigger}],
-                borderColor: "magenta",
-                borderDash: [5, 5],
-                fill: false,
-                pointRadius: 0
-            },{
-                data: [{x: 0, y: min_press}, {x: 150, y: min_press}],
-                borderColor: "red",
-                borderDash: [5, 5],
-                fill: false,
-                pointRadius: 0
-            }]
-        },
+        data: {datasets},
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
             scales: {
-                x: {
-                    display: true,
-                    position: "bottom",
-                    title: {
-                        display: true,
-                        text: "Time (sec)"
-                    }
-                },
-                y: {
-                    display: true,
-                    position: "left",
-                    title: {
-                        display: true,
-                        text: "Pressure (psig)"
-                    },
-                    beginAtZero: true
-                }
+                x: {type: "linear", min: 0, max: 150, title: {display: true, text: "Time (sec)"}},
+                y: {beginAtZero: true, title: {display: true, text: "Pressure (psig)"}}
             },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
+            plugins: {legend: {display: true, labels: {boxHeight: 2}}}
         }
     });
 }

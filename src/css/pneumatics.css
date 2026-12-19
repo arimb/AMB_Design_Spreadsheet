@@ -1,127 +1,161 @@
+/* Layout and look come from mechanism.css; this places the pneumatics cards */
 main {
-    align-items: flex-start;
-}
-
-div.page-element#cylinders {
     width: 100%;
-    align-items: flex-start;
+    box-sizing: border-box;
 }
 
-button.add {
-    font-size: 1.2em;
-    font-weight: bold;
-    padding: 8px;
-    margin: 0;
-}
-button.add:hover:disabled {
-    cursor: default;
-    background-color: var(--med-light);
+#intro, #cylinders, #step-answer {
+    flex: 1 1 100%;
+    min-width: 0;  /* the cylinder row scrolls and the chart follows, instead of widening the page */
 }
 
+#tanks, #comp {
+    flex: 1 1 calc(50% - 28px);  /* minus card margins and main's 1em gap */
+    min-width: min(360px, 100%);
+}
+
+div.page-element#intro p {
+    margin: 2px 0;
+}
+
+div.page-element > h2 button.add {
+    margin: 0 0 0 auto;
+    padding: 4px 10px;
+    font-size: 0.85em;
+}
+
+/* one card per cylinder, three across; more scroll sideways */
 div.cyl-list {
-    flex-direction: row;
-    justify-content: flex-start;
-    overflow-x: scroll;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
     width: 100%;
-    border-top: 1px solid var(--line);
-    background-color: var(--page);
+    max-width: calc(3.4 * 19em + 36px);  /* three cards and a peek at the next, so the scroll is visible */
+    align-self: center;
 }
 
-div.cyl, div.tank {
+/* centered when they fit, and still scrollable to the first one when they don't */
+div.cyl:first-child { margin-left: auto; }
+div.cyl:last-child { margin-right: auto; }
+
+div.cyl {
+    flex: 0 0 19em;
+    box-sizing: border-box;
+    align-items: center;
     flex-direction: column;
-    justify-content: flex-start;
-    padding: 0 0.5em;
-    border-right: 1px solid var(--line);
+    padding: 6px 10px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background-color: #fff;
 }
 
-div.cyl:last-child, div.tank:last-child {
-    border: none;
-}
-
-div.cyl label, div.tank label, div#comp label {
-    white-space: nowrap;
-    margin-right: auto;
+div.cyl-head {
+    align-self: stretch;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
 }
 
 input.name {
+    flex: 1 1 auto;
+    min-width: 0;
     border: 0;
     outline: 0;
     background: transparent;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 5px;
     font-size: medium;
-    margin-top: 5px;
-}
-
-div.field {
-    justify-content: flex-end;
-}
-
-select.units {
-    align-self: flex-end;
+    font-weight: 600;
 }
 
 button.delete {
-    font-size: 1.2em;
-    font-weight: bold;
-    padding: 4px 8px;
-    margin: 8px;
-    align-self: center;
-    background-color: #8a978f;
+    margin: 0;
+    padding: 2px 8px;
+    background-color: transparent;
+    color: var(--muted);
     border: 1px solid var(--line);
-    border-radius: 6px;
     box-shadow: none;
-    cursor: default;
+}
+button.delete:hover {
+    color: #fff;
+    background-color: #c62828;
 }
 
-button.delete:hover:not(:disabled) {
-    cursor: pointer;
-    background-color: var(--muted);
+div.cyl div.field > label:first-child {
+    min-width: 7.5em;
 }
 
-div.col {
-    flex-direction: column;
+div.cyl span.unit {
+    min-width: 2.4em;
+    margin-left: 4px;
+}
+
+/* tanks: one row each */
+div.tank-grid {
+    display: grid;
+    grid-template-columns: minmax(3.5em, 1fr) auto 3.2em 4em;
+    gap: 4px 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+div.tank-grid > span {
+    color: var(--muted);
+    font-size: 0.9em;
+}
+
+div.tank-grid div.cell {
     align-items: center;
 }
 
-div.page-element#tanks {
-    align-items: flex-start;
+div.tank-grid div.cell input[type=number] {
+    width: 4em;
 }
 
-div.page-element h2 {
-    margin: 0 auto 0 0;
+div.tank-grid input {
+    box-sizing: border-box;  /* width 100% includes padding, so a box stays inside its column */
 }
 
-div.tank-list {
-    flex-direction: row;
-    border-top: 1px solid var(--line);
+div.tank-grid input.name {
+    width: 100%;
 }
 
-div.tank {
-    flex-direction: column;
+div.tank-grid input[type=number] {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
-div.tanks-total {
-    flex-direction: row;
-    margin-top: 3px;
+div.tank-grid select {
+    margin-left: 3px;
 }
 
-input#tanks_total {
-    width: 3.5em;
-    margin-left: 6px;
-}
-
-select#compressor {
-    font-size: 1em;
-    margin-bottom: 0.5em;
-}
-
-div.page-element.graph {
-    width: 70vw;
-    min-width: min(700px, 100vw);
-    max-width: 100%;
+div.chart-box {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 380px;
 }
 
 canvas#graph {
     background-color: white;
+}
+
+span.ok {
+    color: #2e9e44;
+    font-weight: 600;
+}
+
+span.bad {
+    color: #c62828;
+    font-weight: 600;
+}
+
+div.cyl-head select {
+    flex: 0 0 auto;
+    min-width: 4.5em;
+}
+
+div.cyl div.field {
+    flex-wrap: nowrap;
 }
