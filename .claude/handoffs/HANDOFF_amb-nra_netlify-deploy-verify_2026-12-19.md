@@ -250,3 +250,6 @@ git diff package-lock.json | head   # decide commit vs restore, then run link_co
 **Closed at:** 2026-12-19
 **Commit:** the `session: netlify-deploy-verify` commit that includes this note
 **Session status:** Handed off to next session
+
+## Update after close
+- `package-lock.json` question resolved: the diff came from this session's `npx netlify-cli deploy` runs (Netlify Emails function deps installed 19:37 and 20:20). Commit `e8c0259` removed `@sendgrid/mail`, `cheerio`, `form-data`, `handlebars`, `mailgun.js`, `postmark` from package.json devDependencies (they had slipped into 06f2f14); lockfile restored. Where We're Going step 1 is done. After any future CLI deploy, check `git status` for package.json/package-lock.json changes.
