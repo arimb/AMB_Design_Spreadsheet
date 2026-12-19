@@ -1,8 +1,22 @@
+/* IMPERIAL over METRIC as one control (they're opposites); the pair stays within the logo's height */
 div.units-buttons {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-evenly;
-    gap: 5px;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+div.units-buttons button.header-button {
+    padding: 4px 12px;
+}
+
+div.units-buttons button.imperial {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+div.units-buttons button.metric {
+    border-top: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
 }
 
 

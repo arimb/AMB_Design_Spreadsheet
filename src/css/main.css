@@ -28,6 +28,9 @@ div {
 
 div.header-title {
     flex-direction: column;
+    /* fits beside the logo (4em) and the header's gaps; on phones the title and its input shrink to that */
+    max-width: calc(100% - 7em);
+    min-width: min(20em, calc(100% - 7em));
     gap: 2px;
     align-items: flex-start;
 }
@@ -45,6 +48,7 @@ input.title {
     border: none;
     border-bottom: 1px solid rgba(255, 255, 255, .4);
     width: 20em;
+    max-width: 100%;
     border-radius: 0;
 }
 
@@ -54,6 +58,7 @@ input.title:focus {
 
 div.header-left {
     flex-direction: row-reverse;
+    margin-left: auto;  /* stays right when it wraps */
     justify-self: flex-end;
     align-items: center;
     gap: 10px;
@@ -62,6 +67,10 @@ div.header-left {
 @media only screen and (max-width: 600px) {
     div.header-left {
         display: none;
+    }
+
+    header {
+        padding: 0.6em 1em;
     }
 }
 
@@ -93,7 +102,7 @@ header {
     box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
     margin-bottom: 16px;
     justify-content: flex-start;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;  /* the buttons drop to a second row when the title needs the room */
     align-items: center;
     gap: 1em;
     align-self: center;

@@ -26,7 +26,7 @@ div.page-element.step, details.page-element, div.page-element.graph-el, div.page
 
 #step-motor, #step-load, #ff, #graph-ratio {
     flex: 1 1 calc(50% - 28px);  /* minus card margins and main's 1em gap */
-    min-width: 360px;
+    min-width: min(360px, 100%);
 }
 
 /* Inputs sit in a block centered in the card; labels and inputs stay left-aligned inside it */
@@ -59,6 +59,7 @@ span.tip {
 div.answer {
     gap: 20px;
     align-items: flex-start;
+    flex-wrap: wrap;  /* the tester / details go below the answer on phones */
 }
 
 div.answer-main {

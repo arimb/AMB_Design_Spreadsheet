@@ -40,12 +40,12 @@ details#robot-adv, details#battery-adv, details#sim-adv {
 /* feedforward needs less room than the ratio graph next to it */
 #ff {
     flex: 1 1 calc(36% - 28px);
-    min-width: 320px;
+    min-width: min(320px, 100%);
 }
 
 #graph-ratio {
     flex: 1 1 calc(64% - 28px);
-    min-width: 360px;
+    min-width: min(360px, 100%);
 }
 
 /* table centered across the card, kept at the top */
