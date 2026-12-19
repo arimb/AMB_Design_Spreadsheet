@@ -252,7 +252,7 @@ $(function(){
 
     $("#max_power").on("click", () => last && setRatio(2 * last.load * last.radius / last.ss.Ts));
     $("#max_eff").on("click", () => last && setRatio(last.radius * last.load / last.ss.Ts * (1 + Math.sqrt(last.ss.Is / last.ss.If))));
-    $("#stall").on("click", () => last && setRatio(last.radius * last.load / last.ss.Ts));
+    $("#stall").on("click", () => last && setRatio(last.radius * last.load / MechanismMath.maxMotorTorque(last.ss)));  // stalls at the current limit, like the stall load
 
     $("main").on("change", "input, select", schedule);
 
