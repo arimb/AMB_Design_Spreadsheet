@@ -7,10 +7,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="css/main.css">
         <link rel="stylesheet" href="css/calculators.css">
+        <link rel="stylesheet" href="css/mechanism.css">
         <link rel="stylesheet" href="css/reduction_swap.css">
         <script src="js/jquery.min.js"></script>
         <link rel="stylesheet" href="css/tipso.min.css">
         <script src="js/tipso.min.js"></script>
+        <script src="js/reduction_swap_math.js"></script>
         <script src="js/calculators.js"></script>
         <script src="js/reduction_swap.js"></script>
     </head>
@@ -35,167 +37,183 @@
             </div>
         </header>
         <main>
-            <div class="inputs">
-                <div class="page-element" id="current">
-                    <h2 data-tipso="The existing reduction whose center-to-center distance you want to match">Current Config</h2>
-                    <div class="current">
-                        <div>
-                            <label for="dist" data-tipso="Define the current config by the center-to-center distance">C-C Dist.</label>
-                            <input id="dist" name="current" type="radio" checked>
-                        </div>
-                        <div>
-                            <label for="gears" data-tipso="Calculate the center-to-center distance of the current config based on the distance needed for a certain gear reduction">Gears</label>
-                            <input id="gears" name="current" type="radio">
-                        </div>
-                        <div>
-                            <label for="belt" data-tipso="Calculate the center-to-center distance of the current config based on the distance needed for a certain belt or chain reduction">Belt/Chain</label>
-                            <input id="belt" name="current" type="radio">
+            <div class="page-element step" id="intro">
+                <p><b>Need a different ratio without moving your axles?</b> Describe the reduction you have now in step 1, the ratio you want in step 2, and step 4 lists the gears, pulleys and sprockets that give it at (almost) the same center-to-center distance.</p>
+                <p class="blurb">Everything updates as soon as you change a value. Hover over an ⓘ to see what a field means.</p>
+            </div>
+
+            <div class="page-element step" id="current">
+                <h2><span class="step-num">1</span> Current reduction</h2>
+                <div class="form">
+                    <div class="field mode">
+                        <label>Set by</label>
+                        <input id="dist" name="current" type="radio" checked><label for="dist">C-C</label>
+                        <input id="gears" name="current" type="radio"><label for="gears">Gears</label>
+                        <input id="belt" name="current" type="radio"><label for="belt">Belt/chain</label><span class="tip tipso-nounderline" tabindex="0" data-tipso="How to give the center-to-center distance to keep: type it in, or let it be worked out from the gears or the belt/chain you have now">ⓘ</span>
+                    </div>
+                    <div class="input dist">
+                        <div class="field">
+                            <label for="dist_cc">C-C distance</label>
+                            <input id="dist_cc" type="number" step="any" min="0">
+                            <select id="dist_cc-u">
+                            <option value="1" class="imperial">in</option>
+                            <option value="0.03937" class="metric">mm</option>
+                        </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Center-to-center distance to match">ⓘ</span>
                         </div>
                     </div>
                     <div class="input gears">
                         <div class="field">
-                            <label for="g1">Gear 1</label>
-                            <input id="g1" type="number" step="any" min="0">
+                            <label for="g1">Gear 1 teeth</label>
+                            <input id="g1" type="number" step="1" min="0">
                         </div>
                         <div class="field">
-                            <label for="g2">Gear 2</label>
-                            <input id="g2" type="number" step="any" min="0">
+                            <label for="g2">Gear 2 teeth</label>
+                            <input id="g2" type="number" step="1" min="0">
                         </div>
                         <div class="field">
                             <label for="g_dp">Gear DP</label>
-                            <input id="g_dp" min="0" value="20">
+                            <input id="g_dp" type="number" step="any" min="0" value="20">
+                            <span>&nbsp;</span><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Diametral pitch of the gears: teeth per inch of pitch diameter. Most FRC gears are 20 DP.">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="g_cc" data-tipso="Center-to-center distance to match">C-C Dist.</label>
-                            <input id="g_cc" readonly>
+                            <label for="g_cc">C-C distance</label>
+                            <input id="g_cc" type="number" step="any" readonly>
                             <select id="g_cc-u">
-                                <option value="1" class="imperial">inch</option>
-                                <option value="0.03937" class="metric">mm</option>
-                            </select>
+                            <option value="1" class="imperial">in</option>
+                            <option value="0.03937" class="metric">mm</option>
+                        </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Center-to-center distance of these gears, to match">ⓘ</span>
                         </div>
                     </div>
                     <div class="input belt">
                         <div class="field">
-                            <label for="p1">Pulley/Sprocket 1</label>
-                            <input id="p1" type="number" step="any" min="0">
+                            <label for="p1">Pulley 1 teeth</label>
+                            <input id="p1" type="number" step="1" min="0"><span class="tip tipso-nounderline" tabindex="0" data-tipso="Teeth on the first pulley or sprocket">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="p2">Pulley/Sprocket 2</label>
-                            <input id="p2" type="number" step="any" min="0">
+                            <label for="p2">Pulley 2 teeth</label>
+                            <input id="p2" type="number" step="1" min="0">
                         </div>
                         <div class="field">
-                            <label for="links"># of Teeth/Links</label>
-                            <input id="links" min="0">
+                            <label for="links">Belt/chain size</label>
+                            <input id="links" type="number" step="1" min="0">
+                            <span>&nbsp;</span><span class="unit">teeth</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Teeth on the belt, or links in the chain">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="pitch">Belt/Chain Pitch</label>
-                            <input id="pitch">
+                            <label for="pitch">Pitch</label>
+                            <input id="pitch" type="number" step="any" min="0">
                             <select id="pitch-u">
-                                <option value="1" class="imperial">inch</option>
-                                <option value="0.03937" class="metric">mm</option>
-                            </select>
+                            <option value="1" class="imperial">in</option>
+                            <option value="0.03937" class="metric">mm</option>
+                        </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Length of one chain link, or the distance between two belt teeth (#25 chain: 0.25 in, #35: 0.375 in, HTD 5mm belt: 5 mm)">ⓘ</span>
                         </div>
                         <div class="field">
-                            <label for="belt_cc" data-tipso="Center-to-center distance to match">C-C Dist.</label>
-                            <input id="belt_cc" readonly>
+                            <label for="belt_cc">C-C distance</label>
+                            <input id="belt_cc" type="number" step="any" readonly>
                             <select id="belt_cc-u">
-                                <option value="1" class="imperial">inch</option>
-                                <option value="0.03937" class="metric">mm</option>
-                            </select>
+                            <option value="1" class="imperial">in</option>
+                            <option value="0.03937" class="metric">mm</option>
+                        </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Center-to-center distance of this belt/chain, to match">ⓘ</span>
                         </div>
                     </div>
-                    <div class="input dist">
-                        <div class="field">
-                            <label for="dist_cc" data-tipso="Center-to-center distance to match">C-C Dist.</label>
-                            <input id="dist_cc" min="0">
-                            <select id="dist_cc-u">
-                                <option value="1" class="imperial">inch</option>
-                                <option value="0.03937" class="metric">mm</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label for="dist_dev" data-tipso="Amount the new reduction is allowed to deviate from the current center-to-center distance">Max C-C Deviation</label>
+                    <div class="field deviation">
+                        <label for="dist_dev">Max C-C deviation</label>
                         <input id="dist_dev" type="number" step="any" min="0" value="0.01">
                         <select id="dist_dev-u">
-                            <option value="1" class="imperial">inch</option>
+                            <option value="1" class="imperial">in</option>
                             <option value="0.03937" class="metric">mm</option>
-                        </select>
+                        </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the new reduction's center-to-center distance may be from the current one">ⓘ</span>
                     </div>
-                </div>
-                <div class="page-element" id="desired">
-                    <h2 data-tipso="The new ratio you want to use in place of the current reduction defined above">Desired Ratio</h2>
-                    <div class="field">
-                        <input id="ratio" type="number" step="any" min="0">
-                        <span>&nbsp;: 1</span>
-                    </div>
-                    <div class="field">
-                        <label for="ratio_dev" data-tipso="Amount the new reduction is allowed to deviate from the desired ratio">Max. Deviation</label>
-                        <input id="ratio_dev" type="number" step="any" min="0" value="5">
-                        <span>&nbsp;%</span>
-                    </div>
-                    <details>
-                        <summary>
-                            <h4 data-tipso="Allow the calculator to return reductions using items in the following categories, with number of teeth in the sepcified range">Ranges to Check</h4>
-                        </summary>
-                        <div class="ranges">
-                            <div class="field">
-                                <input id="g_enable" type="checkbox" checked>
-                                <input id="g_min" type="number" min="0" value="14">
-                                <label for="g_enable">&leq; 20dp Gears &leq;</label>
-                                <input id="g_max" type="number" min="0" value="84">
-                                <div class="ph"></div>
-                            </div>
-                            <div class="field">
-                                <input id="p3_enable" type="checkbox" checked>
-                                <input id="p3_min" type="number" min="0" value="18">
-                                <label for="p3_enable">&leq; 3mm Pulleys &leq;</label>
-                                <input id="p3_max" type="number" min="0" value="60">
-                                <div class="ph"></div>
-                            </div>
-                            <div class="field">
-                                <input id="p5_enable" type="checkbox" checked>
-                                <input id="p5_min" type="number" min="0" value="18">
-                                <label for="p5_enable">&leq; 5mm Pulleys &leq;</label>
-                                <input id="p5_max" type="number" min="0" value="60">
-                                <div class="ph"></div>
-                            </div>
-                            <div class="field">
-                                <input id="s25_enable" type="checkbox" checked>
-                                <input id="s25_min" type="number" min="0" value="16">
-                                <label for="s25_enable">&leq; #25 Sprockets &leq;</label>
-                                <input id="s25_max" type="number" min="0" value="72">
-                                <div class="ph"></div>
-                            </div>
-                            <div class="field">
-                                <input id="s35_enable" type="checkbox" checked>
-                                <input id="s35_min" type="number" min="0" value="12">
-                                <label for="s35_enable">&leq; #35 Sprockets &leq;</label>
-                                <input id="s35_max" type="number" min="0" value="60">
-                                <div class="ph"></div>
-                            </div>
-                        </div>
-                    </details>
                 </div>
             </div>
-            <div class="page-element" id="results">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="min-width: 5em;">Type</th>
-                            <th><span data-tipso="Gear, sprocket, or pulley at the input to the reduction">Input</span></th>
-                            <th><span data-tipso="Gear, sprocket, or pulley at the output to the reduction">Output</span></th>
-                            <th style="min-width: 5em;">Ratio</th>
-                            <th><span class="unit" data-tipso="Exact center-to-center distance needed for the new reduction (sorted by magnitude of deviation)">C-C (in)</span></th>
-                            <th><span data-tipso="Number of links needed for a chain reduction, or length needed for a belt reduction"># Links</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td colspan="6">No options found</td>
-                        </tr>
-                    </tbody>
-                </table>
+
+            <div class="page-element step" id="desired">
+                <h2><span class="step-num">2</span> New ratio</h2>
+                <div class="form">
+                    <div class="field">
+                        <label for="ratio">Ratio</label>
+                        <input id="ratio" type="number" step="any" min="0">
+                        <span>&nbsp;</span><span class="unit">: 1</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The reduction you want instead of the current one: output teeth ÷ input teeth">ⓘ</span>
+                    </div>
+                    <div class="field">
+                        <label for="ratio_dev">Max deviation</label>
+                        <input id="ratio_dev" type="number" step="any" min="0" value="5">
+                        <span>&nbsp;</span><span class="unit">%</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the new ratio may be from the one you want">ⓘ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-element step" id="ranges">
+                <h2><span class="step-num">3</span> Parts to try (teeth)</h2>
+                <div class="form">
+                    <div class="field part">
+                        <input id="g_enable" type="checkbox" checked>
+                        <label for="g_enable">20 DP gears</label>
+                        <input id="g_min" type="number" min="0" value="14">
+                        <span>&nbsp;to&nbsp;</span>
+                        <input id="g_max" type="number" min="0" value="84">
+                        <span class="tip tipso-nounderline" tabindex="0" data-tipso="Gears to try, with this many teeth">ⓘ</span>
+                    </div>
+                    <div class="field part">
+                        <input id="p3_enable" type="checkbox" checked>
+                        <label for="p3_enable">3 mm pulleys</label>
+                        <input id="p3_min" type="number" min="0" value="18">
+                        <span>&nbsp;to&nbsp;</span>
+                        <input id="p3_max" type="number" min="0" value="60">
+                        <span class="tip tipso-nounderline" tabindex="0" data-tipso="HTD/GT2 3 mm belt pulleys to try, with this many teeth">ⓘ</span>
+                    </div>
+                    <div class="field part">
+                        <input id="p5_enable" type="checkbox" checked>
+                        <label for="p5_enable">5 mm pulleys</label>
+                        <input id="p5_min" type="number" min="0" value="18">
+                        <span>&nbsp;to&nbsp;</span>
+                        <input id="p5_max" type="number" min="0" value="60">
+                        <span class="tip tipso-nounderline" tabindex="0" data-tipso="HTD 5 mm belt pulleys to try, with this many teeth">ⓘ</span>
+                    </div>
+                    <div class="field part">
+                        <input id="s25_enable" type="checkbox" checked>
+                        <label for="s25_enable">#25 sprockets</label>
+                        <input id="s25_min" type="number" min="0" value="16">
+                        <span>&nbsp;to&nbsp;</span>
+                        <input id="s25_max" type="number" min="0" value="72">
+                        <span class="tip tipso-nounderline" tabindex="0" data-tipso="#25 chain sprockets to try, with this many teeth">ⓘ</span>
+                    </div>
+                    <div class="field part">
+                        <input id="s35_enable" type="checkbox" checked>
+                        <label for="s35_enable">#35 sprockets</label>
+                        <input id="s35_min" type="number" min="0" value="12">
+                        <span>&nbsp;to&nbsp;</span>
+                        <input id="s35_max" type="number" min="0" value="60">
+                        <span class="tip tipso-nounderline" tabindex="0" data-tipso="#35 chain sprockets to try, with this many teeth">ⓘ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="break"></div>
+
+            <div class="page-element step" id="results">
+                <h2><span class="step-num">4</span> Options<span class="tip tipso-nounderline" tabindex="0" data-tipso="Every reduction that fits, closest C-C distance first">ⓘ</span></h2>
+                <div class="form">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Input<span class="tip tipso-nounderline" tabindex="0" data-tipso="Gear, pulley or sprocket at the input of the reduction">ⓘ</span></th>
+                                <th>Output<span class="tip tipso-nounderline" tabindex="0" data-tipso="Gear, pulley or sprocket at the output of the reduction">ⓘ</span></th>
+                                <th>Ratio</th>
+                                <th># Links<span class="tip tipso-nounderline" tabindex="0" data-tipso="Teeth on the belt, or links in the chain. An odd number of chain links needs a half link.">ⓘ</span></th>
+                                <th><span class="cc-unit">C-C (in)</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Exact center-to-center distance of the new reduction">ⓘ</span></th>
+                                <th><span class="dev-unit">C-C deviation (in)</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="New C-C minus the current one: positive means the axles must move apart">ⓘ</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                    <div class="warnings">
+                        <span class="warn" id="no_cc">Describe the current reduction in step 1.</span>
+                        <span class="warn" id="no_ratio">Enter the ratio you want in step 2.</span>
+                        <span class="warn" id="no_options">No reduction fits. Widen the C-C change, the ratio deviation or the part ranges.</span>
+                    </div>
+                </div>
             </div>
         </main>
         <footer>

@@ -1,0 +1,90 @@
+const assert = require("node:assert/strict");
+const { beltLinks, beltCC, findSwaps } = require("../js/reduction_swap_math.js");
+
+function runTest(name, fn) {
+    try { fn(); console.log(`ok - ${name}`); }
+    catch (error) { console.error(`not ok - ${name}`); throw error; }
+}
+
+// master's js/reduction_swap.js search, kept as the reference for saved links
+function oldBeltCC(pitch, pulley1, pulley2, approxD) {
+    var diam1 = pulley1 * pitch / Math.PI, diam2 = pulley2 * pitch / Math.PI;
+    var D = approxD, lastD = NaN, lastD2, alpha, L, current, last, target = NaN, dydx;
+    do {
+        alpha = Math.acos((diam2 - diam1) / (2*D));
+        L = Math.sqrt(D**2 - (diam1/2 - diam2/2)**2);
+        last = current;
+        current = (2*L + diam1*alpha + diam2*(Math.PI-alpha))/pitch;
+        lastD2 = lastD; lastD = D;
+        target = Math.round(current);
+        if (Number.isNaN(lastD2)) { D = D + pitch/10*Math.sign(target-current); }
+        else { dydx = (current-last)/(lastD-lastD2); D = D - (current-target)/dydx; }
+    } while (Math.abs(target - current) > 0.001);
+    return [D, current];
+}
+function oldSearch(cc, ccDev, ratio, ratioDev, ranges) {
+    const minR = ratio * (1 - ratioDev/100), maxR = ratio * (1 + ratioDev/100), out = [];
+    const parts = [["g", "Gears", null, cc*40], ["p3", "3mm Belt", 3/25.4], ["p5", "5mm Belt", 5/25.4], ["s25", "#25 Chain", 0.25], ["s35", "#35 Chain", 0.375]];
+    for (const [key, name, pitch, gearLim] of parts) {
+        const r = ranges[key];
+        if (!r) continue;
+        const lim = pitch === null ? gearLim : cc*Math.PI/pitch;
+        for (let A = r.min; A <= Math.min(r.max, lim); A++)
+            for (let B = Math.max(Math.ceil(A*minR), r.min); B <= Math.min(Math.floor(A*maxR), r.max); B++) {
+                const o = pitch === null ? [(A+B)/40, ""] : oldBeltCC(pitch, A, B, cc);
+                if (o[0] >= cc-ccDev && o[0] <= cc+ccDev) out.push([name, A, B, B/A, o[0], o[1]]);
+            }
+    }
+    return out.sort((a, b) => Math.abs(a[4]-cc) - Math.abs(b[4]-cc));
+}
+
+const DEFAULTS = { g: {min: 14, max: 84}, p3: {min: 18, max: 60}, p5: {min: 18, max: 60}, s25: {min: 16, max: 72}, s35: {min: 12, max: 60} };
+const key = row => `${row[0]} ${row[1]}:${row[2]}`;
+
+runTest("belt C-C solves the loop length", () => {
+    const D = beltCC(0.25, 16, 32, 60);
+    assert.ok(Math.abs(beltLinks(0.25, 16, 32, D) - 60) < 1e-9);
+    assert.ok(Number.isNaN(beltCC(0.25, 16, 32, 10)));  // too short to reach around
+});
+
+const PITCH = { "3mm Belt": 3/25.4, "5mm Belt": 5/25.4, "#25 Chain": 0.25, "#35 Chain": 0.375 };
+const overlaps = row => row[5] !== "" && row[4] <= (row[1] + row[2]) * PITCH[row[0]] / Math.PI / 2;
+// master skipped input pulleys wider than the C-C
+const masterSkipped = (row, cc) => row[5] !== "" && row[1] > cc * Math.PI / PITCH[row[0]];
+
+runTest("reductions match master's search, less overlapping pulleys", () => {
+    for (const [cc, dev, ratio, rdev] of [[3, 0.01, 2, 5], [2.5, 0.02, 3, 5], [4, 0.01, 1.5, 2], [5, 0.05, 1, 5], [3.2, 0.03, 4.5, 3]]) {
+        const a = findSwaps(cc, dev, ratio, rdev, DEFAULTS).filter(r => !masterSkipped(r, cc)), b = oldSearch(cc, dev, ratio, rdev, DEFAULTS).filter(r => !overlaps(r));
+        // same rows; order may differ where master's looser solve moved C-C by ~1e-4 in
+        assert.deepEqual(a.map(key).sort(), b.map(key).sort(), `cc ${cc} ratio ${ratio}`);
+        const old = new Map(b.map(r => [key(r), r]));
+        for (const row of a) {
+            const o = old.get(key(row));
+            assert.ok(Math.abs(row[4] - o[4]) < 1e-3, key(row));
+            assert.equal(row[5], o[5] === "" ? "" : Math.round(o[5]), key(row));
+        }
+    }
+});
+
+runTest("overdrive keeps pulleys wider than the C-C (master dropped them)", () => {
+    const rows = findSwaps(2, 0.01, 0.5, 5, { p3: {min: 18, max: 60} }).map(key);
+    assert.ok(rows.some(k => /3mm Belt (5[4-9]|60):/.test(k)), rows.join(", "));
+});
+
+runTest("an exact ratio is not lost to float error", () => {
+    // 10 · 1.1 = 11.000000000000002, which master's floor/ceil dropped
+    const rows = findSwaps(21/40, 0.001, 1.1, 0, { g: {min: 10, max: 11} }).map(key);
+    assert.deepEqual(rows, ["Gears 10:11"]);
+});
+
+runTest("pulleys that would overlap are not listed", () => {
+    for (const row of findSwaps(2, 0.5, 3, 5, { s35: {min: 12, max: 120} }))
+        assert.ok(row[4] > (row[1] + row[2]) * 0.375 / Math.PI / 2, key(row));
+});
+
+runTest("a part that already fits at the current C-C is listed there (master moved it by pitch/10)", () => {
+    const cc = beltCC(0.25, 18, 36, 60);  // #25 18:36, 60 links
+    const rows = findSwaps(cc, 0.01, 1.5, 5, { s25: {min: 16, max: 72} });
+    const row = rows.find(r => r[1] === 32 && r[2] === 50);
+    assert.ok(row && Math.abs(row[4] - cc) < 1e-6 && row[5] === 74, JSON.stringify(row));
+});
