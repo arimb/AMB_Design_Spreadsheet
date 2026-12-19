@@ -398,12 +398,19 @@ function simulate(ratio) {
     // disconnected (Coast, so only the motors' own friction slows the robot) or given full reverse voltage (Reverse).
     function step(s, braking, h = dt) {
         const connected = !(braking && method === "Coast");
-        let I = connected ? (s.V + L / h * s.I - s.v * ratio / r * ke) / (R + L / h) : 0;
-        I = Math.min(Math.abs(I), Imax) * Math.sign(I);
-        // supply limit: lower the motor current until the motors' power I·(I·R + emf) is what the battery gives at the limit
         const emf = s.v * ratio / r * ke;
-        if (connected && !(braking && method !== "Reverse") && I * (I * R + emf) > Pmax)
+        // the controller gives the motors duty·Vbus and takes duty·I from the battery, so Vbus = Vrest - Rtot·duty·I;
+        // solving motor and battery together (not with last step's Vbus) keeps the voltage from flipping each step
+        const duty = s.V / Vrest;
+        const Ifree = connected ? (duty * Vrest + L / h * s.I - emf) / (R + L / h + Rtot * duty ** 2) : 0;
+        let I = Math.min(Math.abs(Ifree), Imax) * Math.sign(Ifree);
+        // supply limit: set the motor current where the motors' power I·(I·R + emf) is what the battery gives at the limit.
+        // Unlimited, the battery current is duty·I; past the battery's peak power that can exceed the limit with less power.
+        const overSupply = I === Ifree ? Math.abs(duty * I) > Isupply : I * (I * R + emf) > Pmax;
+        if (connected && !(braking && method !== "Reverse") && overSupply) {
             I = (-emf + Math.sign(I) * Math.sqrt(emf ** 2 + 4 * R * Pmax)) / (2 * R);
+            I = Math.min(Math.abs(I), Imax) * Math.sign(I);  // at low speed this current can be above the free one
+        }
 
         // the gearbox loses power whichever way it flows: the wheels get less torque than the motors make,
         // and need more than the motors take when the motors hold them back
@@ -431,9 +438,14 @@ function simulate(ratio) {
         // battery voltage that delivers P through Rtot: Vbus² - Vrest·Vbus + Rtot·P = 0
         // shortcut: past the battery's peak power (Vrest²/4Rtot) it holds Vbus at Vrest/2 instead of cutting motor current
         const disc = Vrest ** 2 - 4 * Rtot * P;
-        s.Vbus = disc > 0 ? (Vrest + Math.sqrt(disc)) / 2 : Vrest / 2;
-        s.Ibatt = P / s.Vbus;
-        const Vnew = !braking ? s.Vbus : method === "Reverse" ? -s.Vbus : 0;
+        if (I === Ifree && P !== 0) {  // nothing limited the current: the battery sags with duty·I
+            s.Vbus = Vrest - Rtot * duty * I;
+            s.Ibatt = duty * I;
+        } else {
+            s.Vbus = disc > 0 ? (Vrest + Math.sqrt(disc)) / 2 : Vrest / 2;
+            s.Ibatt = P / s.Vbus;
+        }
+        const Vnew = !braking ? Vrest : method === "Reverse" ? -Vrest : 0;  // s.V is duty·Vrest
         s.V = Math.abs(Vnew - s.V) > dVrate * h ? s.V + dVrate * h * Math.sign(Vnew - s.V) : Vnew;
     }
 
