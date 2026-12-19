@@ -74,14 +74,16 @@ $(function(){
     
     // Switch forward/backward calculation
     $("input[type=radio][name=driving]").on("change", function(){
-        $("div.geometry div.field").hide();
+        $("div.geometry div.field:not(.driving)").hide();
         switch( $("input[type=radio][name=driving]:checked").attr("id") ){
             case "by_l":
+                $("#links-field").appendTo("#step-size div.geometry");
                 $("div.bylinks-in, div.bylinks-out").show();
                 $("div.bylinks-in input").prop("readOnly", false);
                 $("div.bylinks-out input").prop("readOnly", true);
                 break;
             case "by_d":
+                $("#links-field").prependTo("#results");  // the number of links is a result here
                 $("div.bydist-in, div.bydist-out").show();
                 $("div.bydist-in input").prop("readOnly", false);
                 $("div.bydist-out input").prop("readOnly", true);

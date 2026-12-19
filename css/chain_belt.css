@@ -1,65 +1,51 @@
-div.page-element {
-    align-items: center;
-    justify-content: space-evenly;
-    row-gap: 0.4em;
+/* Layout and look come from mechanism.css; this only places the chain/belt cards */
+#intro, #step-answer {
+    flex: 1 1 100%;
 }
 
-div.sprockets {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
+main {
+    max-width: 1180px;
 }
 
-div#units {
-    flex-direction: row;
+div.page-element#intro p {
+    margin: 2px 0;
 }
 
-select {
-    padding: 1px;
+/* the three input cards share one row on wide screens */
+#step-type, #step-teeth, #step-size {
+    flex: 1 1 calc(33% - 28px);  /* minus card margins and main's 1em gap */
+    min-width: 300px;
 }
 
-select#type {
-    width: 10em;
+/* keep each input on one line with its unit and ⓘ */
+div.page-element div.field {
+    flex-wrap: nowrap;
+    max-width: 100%;
 }
 
-div.field input {
-    max-width: 5em;
+div.page-element div.field > select {
+    min-width: 0;
 }
 
-div.field span {
-    min-width: 2em;
+details#dimensions {
+    margin: 4px 0;
 }
 
-div#dimensions {
-    align-items: flex-end;
-    align-self: flex-start;
-}
-
-div#dimensions span {
-    min-width: 3em;
-}
-
-div#calculation {
-    min-height: 160px;
-}
-
-div.driving {
-    flex-direction: row;
-    gap: 2em;
-    margin-top: 0.5em;
-    margin-bottom: 1em;
-}
-
-div.driving input {
+div.field.driving label {
     margin-left: 3px;
 }
 
-div.geometry {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.4em;
+/* the mode choice sits apart from the fields it switches */
+#step-size div.field.driving + div.field:not(.driving) {
+    margin-top: 8px;
 }
 
-div.geometry span {
-    width: 2em;
+/* units share one width so the ⓘ icons line up down the column */
+#step-answer span.dist_unit, #step-answer span.unit, #step-size span.dist_unit, #step-size span.unit {
+    min-width: 2.4em;
+}
+
+/* the unit menu never shrinks past its text */
+select#p-u {
+    flex: 0 0 auto;
 }
