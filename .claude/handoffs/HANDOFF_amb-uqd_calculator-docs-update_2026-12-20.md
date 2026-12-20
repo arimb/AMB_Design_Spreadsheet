@@ -45,7 +45,7 @@ Every calculator page has a DOCS button that opens `src/docs/<page>.pdf` (built 
 - All `test/*.test.js` pass (`for t in test/*.test.js; do node $t; done`, no failures) — no code changed this session.
 - No calculation code changed. No page HTML/JS changed by this session.
 - Commit 69b044b "Docs: update 7 calculator docs to the refactored pages, keep all derivations [amb-uqd]" pushed (37f6697..69b044b refactor -> refactor). `bd dolt push` done.
-- **Uncommitted, NOT from this session:** `src/pages/drivetrain.html` — the `Stop After` option of `#stop-type` lost its `hidden` attribute and "(old links)" text. Left out of the commit on purpose; origin unknown (possibly the user's own edit or another session). See Open Questions.
+- **Uncommitted, NOT from this session:** `src/pages/drivetrain.html` — the `Stop After` option of `#stop-type` lost its `hidden` attribute and "(old links)" text. Left out of my commit. RESOLVED after writing: another session (amb-tas, cb4e4c1 + 58eca04) made and committed this change on purpose (Stop After shown again; comment in drivetrain_math.js updated). drivetrain.tex already describes it as a normal choice (lines 52, 68, 200).
 - Beads: amb-uqd.12 (P1) "Review the updated calculator docs (PDFs)" created under amb-uqd. amb-mj7.12 (P3 bug) pneumatics storage question created. amb-mj7.13 created then closed as false alarm.
 - amb-uqd epic: 7 of 12 children closed; open: .3 beam_bend, .6 lead_screw, .7 motor_curves, .11 planetary (all wait on page refactors), .12 review.
 - Nobody (agents or me) compared doc numbers with the live pages in a browser; formulas were checked by reading code. Rendered pages were not visually inspected except mechanism (first pass agent looked at page images). `docs_changes.html` overlay alignment was not checked in a browser.
@@ -197,7 +197,7 @@ Unchanged docs: beam_bend 3, lead_screw 2, motor_curves 2, startup 2 (not in all
 ## Where We're Going
 
 1. **amb-uqd.12 (P1): review the updated docs.** Open each PDF (`src/docs/<page>.pdf`) next to its live page (`python -m http.server 8124`, open `/src/pages/<page>.html`). Check labels/defaults, derivations readable, the corrected equations in the Evidence table, page layout (mechanism 7 pp — check breaks). Compare numbers in the gearbox_options worked example with the live page. To see old vs new highlighted: edit `scripts/docs_pdf_diff.py` to diff against `37f6697`, run it, open `docs_changes.html`.
-2. **Decide `src/pages/drivetrain.html`** uncommitted change (Stop After un-hidden): keep (then it needs saved-link thinking + commit) or `git checkout -- src/pages/drivetrain.html`.
+2. ~~Decide drivetrain.html change~~ — RESOLVED after writing: another session (amb-tas, cb4e4c1 + 58eca04) made and committed this change on purpose (Stop After shown again; comment in drivetrain_math.js updated). drivetrain.tex already describes it as a normal choice (lines 52, 68, 200).
 3. **amb-mj7.12 (P3):** decide whether pneumatics storage-volume math is intended; a fix changes saved-link results (name it in the commit, update pneumatics.tex).
 4. **Parent step 1 still open:** amb-mj7.1 beam_bend, .4 lead_screw, .5 motor_curves, .6 planetary refactors; then amb-uqd.3/.6/.7/.11 docs (same two-pass lesson: keep derivations from the start) + rebuild all_docs.
 5. Optional: delete unused `src/docs/gearbox_options_screenshot.png`; file a bead for reduction_swap sprocket pitch diameter (teeth·p/π vs p/sin(180°/n)) if the user wants it.
@@ -207,11 +207,11 @@ Unchanged docs: beam_bend 3, lead_screw 2, motor_curves 2, startup 2 (not in all
 - Docs were checked against code by agents reading it, not against live page numbers; an agent may have misread a default or label. amb-uqd.12 covers this.
 - Mechanism doc doubled to 7 pages; layout/page breaks not visually checked.
 - `docs_changes.html` box overlay alignment not checked in a browser.
-- The drivetrain.html change, if committed blindly by a later `git add -A`, would expose the hidden legacy option to all users.
+- None from drivetrain.html (resolved by amb-tas).
 
 ## Open Questions
 
-- Who changed `src/pages/drivetrain.html` (Stop After un-hidden, "(old links)" removed), and should it stay? Not this session.
+- ~~Who changed drivetrain.html?~~ RESOLVED after writing: another session (amb-tas, cb4e4c1 + 58eca04) made and committed this change on purpose (Stop After shown again; comment in drivetrain_math.js updated). drivetrain.tex already describes it as a normal choice (lines 52, 68, 200).
 - Is pneumatics' 120-psi-equivalent storage volume intended (amb-mj7.12)?
 - Should the reduction swap sprocket pitch diameter use the exact chordal formula?
 
@@ -236,7 +236,7 @@ git show --stat 69b044b
 git diff 37f6697 69b044b -- src/docs/*.tex
 
 # Verify current state
-git status -s                  # expect only src/pages/drivetrain.html (not ours)
+git status -s                  # expect clean
 for t in test/*.test.js; do node $t; done
 
 # Next action
