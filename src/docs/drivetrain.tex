@@ -36,96 +36,179 @@
 	\Huge\textbf{Drivetrain Simulator}
 	\newline
 	\LARGE AMB Calculator
-	
+
 	\vspace{0.5cm}
 	\normalsize
-	
-	The drivetrain simulator is used to find the proper gear ratio for a robot's drivetrain. By choosing the desired distance to traverse, you can optimize the gear ratio to give the best combination of acceleration and top speed. This simulation takes into account a number of factors, including wheel slip, current limits, voltage ramps, and voltage sag. It also features a "Predictive Stop" mode, which attempts to decelerate the robot before it hits the target distance in order to arrive at the target at zero velocity.
-	
+
+	The drivetrain simulator finds the best gear ratio for a robot's drivetrain. It simulates a full-power straight-line sprint over a chosen distance at many gear ratios and recommends the fastest, so you get the best combination of acceleration and top speed. The simulation takes into account wheel slip, stator and supply current limits, voltage ramps, battery sag and gearbox losses. It can also stop the robot at the end of the sprint (brake, coast or drive backwards), starting to slow down just in time to come to rest at the target distance.
+
+	\section*{Using the Page}
+
+	Work through steps 1--3; step 4 shows the results. Every field starts at a typical FRC value, and hovering over its info icon explains it.
+
+	\begin{enumerate}
+		\item \textbf{Drive motors:} \textit{Motor} (default Kraken X60; ``Custom'' to type your own \textit{Motor specs}: free speed, stall torque, free current, stall current), \textit{Number of motors} (all drive motors, not swerve steering motors; default 4), \textit{Stator current limit} (default 100 A per motor), \textit{Supply current limit} (default 50 A per motor) and \textit{Gearbox efficiency} (default 80\%). Leave a current limit blank for no limit.
+		\item \textbf{Robot:} \textit{Robot weight} (default 154 lbs), \textit{Wheel diameter} (default 4 in) and \textit{Driven weight} (the share of the weight on powered wheels, default 100\%). Under \textit{Advanced: wheel grip}: \textit{Static CoF} (default 1.6) and \textit{Dynamic CoF} (default 1.4). Under \textit{Advanced: battery \& wiring}: \textit{Resting voltage} (default 12.7 V), \textit{System resistance} (battery plus wiring, default 25 m$\Omega$), \textit{Voltage ramp} (default none) and \textit{Brownout voltage} (default 6.75 V, the roboRIO 2 default).
+		\item \textbf{The sprint:} \textit{Distance} (default 20 feet); \textit{At the end it should} ``still be moving fast'', ``come to a stop'' (default) or ``pass the distance, then stop''; \textit{To stop, the motors} ``brake'' (brake mode, default), ``coast'' (coast mode) or ``drive backwards''. Under \textit{Advanced: simulation}: \textit{Max sim.\ time} (default 10 s) and \textit{Sim.\ timestep} (default 1 ms).
+		\item \textbf{Your gear ratio:} the recommended ratio is filled in until you type your own (\textit{use recommended} brings it back). The page shows the \textit{Free speed}, \textit{Slip current}, \textit{Sprint time} and \textit{Lowest battery voltage} at that ratio, a list of checks, \textit{Feedforward \& PID starting values}, a graph of the sprint time at each ratio (click it to try a ratio) and graphs of the sprint itself.
+	\end{enumerate}
+
+	\section*{Results}
+
+	\textbf{Recommended ratio.} The sprint is simulated at 31 ratios spaced evenly on a log scale from 1.5:1 to 40:1. The page then zooms in on the ratios whose sprint time is at most twice the fastest (widened by a factor of 1.3 each way, but not below 1:1) and simulates 51 ratios there. The fastest of these is recommended, and the page lists the range of ratios within 5\% of its sprint time. A sprint that doesn't finish within the max sim.\ time doesn't count.\\
+
+	\textbf{Free speed} is the top speed with infinite time to accelerate, $ v_{free} = \omega_f \, r / G $, for wheel radius $ r $ and gear ratio $ G $ (motor turns per wheel turn).\\
+
+	\textbf{Slip current} is the current per motor when pushing a wall with the wheels just slipping, using the dynamic grip torque $ T_{slip_k} $ (below):
+	\begin{equation}
+		I_{slip} = \frac{1}{n} \left( \frac{T_{slip_k}}{G \cdot k_m \cdot \eta} + I_f \right)
+	\end{equation}
+	If the wheels slip for 0.1 s or more while speeding up, the page suggests this as the stator current limit.\\
+
+	\textbf{Sprint time} is the time to pass the distance (``still be moving fast''), or to pass it and come to rest (``come to a stop'', ``pass the distance, then stop''). \textbf{Lowest battery voltage} is the lowest $ V_{bus} $ during the sprint; if it is below the brownout voltage, the page warns that the roboRIO would cut power to the motors.\\
+
+	\textbf{Feedforward \& PID.} From the motor model at the chosen ratio, per drive motor controller, in meters, feet or motor rotations:
+	\begin{equation}
+		k_V = \frac{12 \, G}{\omega_f \, r}\ ; \qquad
+		k_A = \frac{12 \, m \, r}{T_s \, \eta \, G}\ ; \qquad
+		k_{P,wheel} = \frac{k_A}{0.1\text{ s}}\ ; \qquad
+		k_{P,path} = \frac{1}{0.2\text{ s}} = 5\text{ s}^{-1}
+	\end{equation}
+	$ k_V $ is the voltage that spins the motors at free speed per unit of speed, and $ k_A $ the voltage that gives stall torque on every motor per unit of acceleration ($ T_s $ for all motors together, robot mass $ m $). The wheel $ k_P $ fixes a speed error in about 0.1 s; the path $ k_P $ (for path followers such as PathPlanner or Choreo) fixes a path error in about 0.2 s. $ k_I = k_D = 0 $. These are starting points to tune on the real robot.
+
 	\section*{Simulation Calculations}
-	
-	The simulation runs one timestep at a time, starting from time $ t=0 $ at position $ x=0 $ and velocity $ v=0 $. We will start the simulation by applying the full battery voltage in the forward direction. \\
-	
-	Between the battery and motor, there is voltage sag due to high current draw through a system resistance defined as $ R_{sys} $. The motor controllers pass the motors only the voltage they need (less than the battery voltage while current-limited), so the battery supplies the motors' electrical power $ P = I \cdot V_{motor} $ from the previous timestep rather than their current. The battery voltage $ V_{bus} $ that delivers this power through $ R_{sys} $ solves $ V_{bus}^2 - V_{rest} V_{bus} + R_{sys} P = 0 $:
-	
-	\begin{equation}
-		V_{bus} = \frac{V_{rest} + \sqrt{V_{rest}^2 - 4 R_{sys} P}}{2} \ ; \qquad\qquad I_{batt} = \frac{P}{V_{bus}}
-	\end{equation}
-	\\
-	Past the battery's peak power $ V_{rest}^2 / 4 R_{sys} $ there is no solution, and we hold $ V_{bus} = V_{rest}/2 $. The full $ \pm V_{bus} $ is applied to the motors while driving (or reversing).
-	\\
-	Rather than use the FRC motor parameters $ \omega_f,\ T_s,\ I_s,\ I_f $, we will use the more standard DC motor parameters: torque constant $ k_m $, back-EMF constant $ k_e $, and armature resistance $ R $. These can be calculated from the FRC motor parameters with the formulas:
-	
-	\begin{equation}
-		k_m = \frac{T_s}{I_s - I_f}\ ; \qquad\qquad
-		k_e = \frac{12}{\omega_f}\ ; \qquad\qquad
-		R = \frac{12}{I_s - I_f}
-	\end{equation}
-	\\
-	We can then use the standard DC motor equations for applied voltage $ V $, output speed $ \omega $, current draw $ I $, and motor torque $ T_{motor} $:
-	
+
+	The simulation runs one timestep $ dt $ at a time, starting from time $ t=0 $ at position $ x=0 $ and velocity $ v=0 $, with the full resting voltage applied in the forward direction. All values are in SI units.\\
+
+	Rather than use the FRC motor parameters $ \omega_f,\ T_s,\ I_s,\ I_f $ (free speed, stall torque, stall current, free current), we use the more standard DC motor parameters: torque constant $ k_m $, back-EMF constant $ k_e $, and armature resistance $ R $. The $ n $ motors are treated as one motor, with $ T_s $, $ I_s $ and $ I_f $ multiplied by $ n $ (the $ n $ armatures in parallel have $ 1/n $ the resistance of one). We can then use the standard DC motor equations for applied voltage $ V $, output speed $ \omega $, current draw $ I $, and motor torque $ T_{motor} $, where the free current acts as the motor's own friction:
+
 	\begin{equation}
 		V = I \cdot R + k_e \cdot \omega\ ; \qquad\qquad
 		T_{motor} = k_m \cdot \left( I - I_f \right)
 	\end{equation}
 	\\
-	The rotational output speed of the motor is equal to the robot's velocity divided by the wheel radius $ r $, and multiplied by the gear ratio $ G $. So we can calculate the total current draw across all $ n $ motors as:
-	
+	The motor parameters follow from the spec points, all measured at 12 V. At stall ($ \omega = 0 $, $ I = I_s $, $ T_{motor} = T_s $) and at free speed ($ \omega = \omega_f $, $ I = I_f $):
+
 	\begin{equation}
-		I = \frac{n}{R} \left( V - k_e \cdot \frac{v \cdot G}{r} \right)
+		12 = I_s R \ ; \qquad\qquad 12 = I_f R + k_e \, \omega_f \ ; \qquad\qquad T_s = k_m \left( I_s - I_f \right)
 	\end{equation}
 	\\
-	We can apply the current limit by limiting the magnitude of this calculated current to be less than the desired value. In reality, this is done through complex algorithms to change the applied voltage in order to give the proper current draw. For the purposes of this simulation, we will assume the current is properly limited so $ I \leq I_{limit} $. This is the stator current limit. A supply current limit $ I_{supply} $ caps the current drawn from the battery instead: the battery can then give the motors at most $ P_{max} = I_{supply} \left( V_{rest} - R_{sys} I_{supply} \right) $, so when the motors' power $ I \left( I R + k_e \omega \right) $ would exceed it, the current is lowered to the root of $ R I^2 + k_e \omega I - P_{max} = 0 $ with the same sign as $ I $.\\
-	
-	With this current, we can use the second DC motor equation to calculate the torque generated by the motor. From there, the torque at the wheels $ T $ is the motor torque multiplied by the gear ratio and adjusted for the gearbox efficiency $ \eta $. Gearbox friction always takes power away, so the wheels get less torque than the motors make while driving, and need more than the motors take while the motors hold them back (braking):
-	
+	so
+
+	\begin{equation}
+		k_m = \frac{T_s}{I_s - I_f}\ ; \qquad\qquad
+		k_e = \frac{12 - I_f R}{\omega_f} = \frac{12}{\omega_f} \left( 1 - \frac{I_f}{I_s} \right)\ ; \qquad\qquad
+		R = \frac{12}{I_s}
+	\end{equation}
+	\\
+	Earlier versions of this page used $ k_e = 12/\omega_f $ and $ R = 12/(I_s - I_f) $, which drop the free current from both spec points; they leave $ R $ and $ k_e $ low by $ I_f/(I_s - I_f) $ and $ I_f/I_s $, about 2\% for a NEO or CIM.\\
+
+	The rotational output speed of the motor is equal to the robot's velocity divided by the wheel radius $ r $, and multiplied by the gear ratio $ G $: $ \omega = v \, G / r $. Ignoring the battery, we can calculate the total current draw across all $ n $ motors (with $ R_1 = 12/I_{s,1} $ the resistance of one motor) as:
+
+	\begin{equation}
+		I = \frac{n}{R_1} \left( V - k_e \cdot \frac{v \cdot G}{r} \right) = \frac{V - k_e \, \omega}{R}
+	\end{equation}
+	\\
+	The simulation adds two things to this. First, the motors have a small inductance $ L = 0.1 $ mH, so the motor equation gains a term $ L \, dI/dt $, which we take over one timestep as $ L \left( I - I_{prev} \right) / dt $, with $ I_{prev} $ the current of the previous timestep:
+
+	\begin{equation}
+		V = I \cdot R + k_e \cdot \omega + L \frac{I - I_{prev}}{dt}
+	\end{equation}
+	\\
+	\textbf{Battery and current.} Second, the battery sags. The code asks the motor controllers for a voltage $ V_{cmd} $, a fraction $ d = V_{cmd}/V_{rest} $ (the duty cycle) of the resting voltage. The controllers give the motors $ V = d \cdot V_{bus} $ and draw $ I_{batt} = d \cdot I $ from the battery, which sags through the system resistance $ R_{sys} $:
+
+	\begin{equation}
+		V_{bus} = V_{rest} - R_{sys} \, I_{batt} = V_{rest} - R_{sys} \, d \, I
+		\qquad\implies\qquad
+		V = d \cdot V_{rest} - R_{sys} \, d^2 \, I
+	\end{equation}
+	\\
+	Putting this $ V $ into the motor equation and solving for $ I $ gives the motor and battery together (using the previous timestep's $ V_{bus} $ instead makes the voltage flip back and forth each timestep):
+
+	\begin{equation}
+		d \cdot V_{rest} - R_{sys} \, d^2 \, I = I \cdot R + k_e \, \omega + \frac{L}{dt} \left( I - I_{prev} \right)
+		\qquad\implies\qquad
+		I = \frac{d \cdot V_{rest} + \frac{L}{dt} I_{prev} - k_e \, \omega}{R + \frac{L}{dt} + R_{sys} \, d^2}
+	\end{equation}
+	\\
+	\textbf{Current limits.} We can apply the current limit by limiting the magnitude of this calculated current. In reality, this is done through complex algorithms that change the applied voltage to give the proper current draw. For the purposes of this simulation, we assume the current is properly limited, so $ |I| \leq I_{limit} $. This is the stator current limit (per motor, times $ n $).\\
+
+	A supply current limit $ I_{supply} $ (per motor, times $ n $) caps the current drawn from the battery instead. At that battery current the battery voltage is $ V_{rest} - R_{sys} I_{supply} $, so the battery can give the motors at most
+
+	\begin{equation}
+		P_{max} = I_{supply} \left( V_{rest} - R_{sys} I_{supply} \right)
+	\end{equation}
+	\\
+	The motors take the power $ I \cdot V_{motor} = I \left( I R + k_e \omega \right) $. If the battery current $ d \cdot I $ would exceed $ I_{supply} $ (or, once the stator limit applies, the motors' power would exceed $ P_{max} $), the current is lowered to where the motors' power equals $ P_{max} $, the root of $ R I^2 + k_e \omega I - P_{max} = 0 $ with the same sign as $ I $:
+
+	\begin{equation}
+		I = \frac{-k_e \omega + \operatorname{sign}(I) \sqrt{\left( k_e \omega \right)^2 + 4 R P_{max}}}{2 R}
+	\end{equation}
+	\\
+	and kept within the stator limit. The supply limit doesn't apply while the motors brake or coast.\\
+
+	\textbf{Battery voltage.} While nothing limits the current, the battery voltage is $ V_{bus} = V_{rest} - R_{sys} \, d \, I $ and $ I_{batt} = d \cdot I $, as above. While the current is limited, the controllers pass the motors only the voltage they need, $ V_{motor} = I R + k_e \omega $ (at most $ \pm V_{bus} $), so the battery supplies the motors' electrical power $ P = I \cdot V_{motor} $ rather than their current. With $ P = V_{bus} I_{batt} $ and $ V_{bus} = V_{rest} - R_{sys} I_{batt} $, the battery voltage that delivers this power through $ R_{sys} $ solves $ V_{bus}^2 - V_{rest} V_{bus} + R_{sys} P = 0 $:
+
+	\begin{equation}
+		V_{bus} = \frac{V_{rest} + \sqrt{V_{rest}^2 - 4 R_{sys} P}}{2} \ ; \qquad\qquad I_{batt} = \frac{P}{V_{bus}}
+	\end{equation}
+	\\
+	(the larger root; the smaller one is past the battery's peak power). Past the battery's peak power $ V_{rest}^2 / 4 R_{sys} $ there is no solution, and we hold $ V_{bus} = V_{rest}/2 $. Shorted (brake) or disconnected (coast) motors draw nothing from the battery.\\
+
+	\textbf{Torque.} The torque at the wheels $ T $ is the motor torque multiplied by the gear ratio and adjusted for the gearbox efficiency $ \eta $. Gearbox friction always takes power away, so the wheels get less torque than the motors make while driving, and need more than the motors take while the motors hold them back (braking):
+
 	\begin{equation}
 		T = \begin{cases} T_{motor} \cdot G \cdot \eta & T_{motor} \cdot v \geq 0 \\ T_{motor} \cdot G / \eta & T_{motor} \cdot v < 0 \end{cases}
 	\end{equation}
 	\\
-	In order to account for wheel slip, we calculate the maximum torque that can be transferred through static and kinetic friction. This is the friction force multiplied by the wheel radius:
-	
+	\textbf{Wheel slip.} The most torque the wheels can transfer is the friction force times the wheel radius, with static ($ \mu_s $) and dynamic ($ \mu_k $) coefficients of friction and the driven weight $ \%W $:
+
 	\begin{equation}
 		T_{slip_s} = \mu_s \cdot mg \cdot \left( \% W \right) \cdot r\ ; \qquad\qquad
 		T_{slip_k} = \mu_k \cdot mg \cdot \left( \% W \right) \cdot r
 	\end{equation}
 	\\
-	At $ t=0 $ the wheels are not slipping. If $ T > T_{slip_s} $, the wheels begin to slip. If $ T < T_{slip_k} $, the wheels stop slipping. If the wheels are slipping, the magnitude of the torque at the wheels is limited to $ T_{slip_k} $, and we work backwards to calculate the associated current draw $ I $.\\
-	
-	With the limited torque at the wheel, we can calculate the net force on the robot, and therefore the robot's acceleration $ a $:
-	
+	At $ t=0 $ the wheels are not slipping. If $ |T| > T_{slip_s} $, the wheels begin to slip. If $ |T| < T_{slip_k} $, the wheels stop slipping. While the wheels slip, the magnitude of the torque at the wheels is limited to $ T_{slip_k} $, and we work backwards through the torque equations to the motor current:
+
+	\begin{equation}
+		T_{motor} = \frac{T}{G \cdot \eta} \ \left( \text{or } \frac{T \cdot \eta}{G} \text{ while braking} \right) \ ; \qquad\qquad
+		I = \frac{T_{motor}}{k_m} + I_f
+	\end{equation}
+	\\
+	With $ T = T_{slip_k} $ while driving, and divided per motor, this is the slip current $ I_{slip} $ in the results.\\
+
+	\textbf{Motion.} With the (slip-limited) torque at the wheels, we can calculate the net force on the robot, and therefore the robot's acceleration $ a $:
+
 	\begin{equation}
 		F = \frac{T}{r} \qquad\implies\qquad a = \frac{F}{m}
 	\end{equation}
 	\\
-	And then we can apply that acceleration to change the robot's velocity and position:
-	
+	And then we apply that acceleration, constant over the timestep, to change the robot's velocity and position from their values at the start of the timestep:
+
 	\begin{equation}
-		v = v_{prev} + a \cdot dt \qquad\implies\qquad x = x_{prev} + v \cdot dt + \tfrac{1}{2} a \cdot dt^2
+		v = v_{prev} + a \cdot dt \qquad\implies\qquad x = x_{prev} + v_{prev} \cdot dt + \tfrac{1}{2} a \cdot dt^2
 	\end{equation}
-	
-	
+	\\
+	(Earlier versions used the new $ v $ in place of $ v_{prev} $ in the position, which moves the robot $ a \, dt^2 $ too far per timestep.)\\
+
+	\textbf{Voltage ramp.} At the end of each timestep, $ V_{cmd} $ moves toward its target: $ V_{rest} $ while driving; while stopping, 0 for brake and coast, and $ -V_{rest} $ for drive backwards. It changes by at most the voltage ramp times $ dt $ per timestep (1200 V/s if the field is blank, about 10 ms from 0 to full voltage).
+
 	\section*{Stopping Calculations}
-	
-	At the end of each timestep, we check if our conditions for stopping the simulation have been met, and if not how much voltage we should apply in the next timestep.\\
-	
-	For stopping type "No Stop", the simulation is done when the robot reaches the sprint distance, $ x \geq x_{sprint} $. For type "Stop After", the simulation is done when $ x \geq x_{sprint} $ and the robot has come to rest, $ v = 0 $. For type "Predictive", the robot does not need to reach the sprint distance but it does need to have passed the stopping point (to be calculated shortly) and come to rest.\\
-	
-	The stopping point $ x_{stop} $ is the distance at which the robot stops accelerating and begins decelerating, which is calculated based on the stopping type. If the stopping type is "No Stop" or "Stop After", the stopping point is the desired sprint distance, $ x_{stop} = x_{sprint} $. If the stopping type is "Predictive", the stopping point is moved forward so that the robot should come to rest at the sprint distance. The deceleration is not constant: in "Brake" the shorted motors push back in proportion to speed, $ I = -k_e \omega / R $, until the wheels slip; in "Reverse" the current limit or wheel grip sets it; in "Coast" only the motors' own friction ($ k_m I_f $) and the gearbox slow the robot. So before the sprint we simulate one stop from free speed with the same timestep equations and record the stopping distance $ d(v) $ remaining from each speed. During the sprint, braking starts at the first timestep where
-	
+
+	At the end of each timestep, we check whether the conditions for ending the simulation have been met, and if not, how much voltage to apply in the next timestep.\\
+
+	For ``still be moving fast'', the sprint ends when the robot passes the distance, $ x > x_{sprint} $. For ``come to a stop'', the robot starts stopping just in time to come to rest at the sprint distance, and the sprint ends once it has started stopping and its speed is below 0.1 m/s. For ``pass the distance, then stop'', the robot drives at full power until $ x > x_{sprint} $, then stops, ending past the distance; the sprint ends once its speed is below 0.1 m/s.\\
+
+	The motors slow the robot down differently for each stopping method. For ``brake'', the motor leads are shorted ($ V_{cmd} = 0 $), so the motors push back in proportion to speed, $ I \approx -k_e \omega / R $, until the wheels slip. For ``coast'', the motors are disconnected ($ I = 0 $), so only the motors' own friction ($ k_m I_f $) and the gearbox slow the robot. For ``drive backwards'', the full voltage is applied in reverse, and the current limits or wheel grip set the deceleration.\\
+
+	Since the deceleration is not constant, before the sprint we simulate one stop with the same timestep equations, starting from free speed (scaled by $ V_{rest}/12 $ if that is higher) and running for up to the larger of the max sim.\ time and 60 s (with timesteps of at least 20 ms when coasting). From it we record the stopping distance $ d(v) $ remaining from each speed. During the sprint, stopping starts at the first timestep where
+
 	\begin{equation}
 		x + d(v) \geq x_{sprint}
 	\end{equation}
 	\\
-	This assumes a stop depends only on the speed it starts from, ignoring the brief voltage ramp when braking begins.\\
-	
-	If the simulation is not finished, we will calculate what voltage to apply to the system on the next timestep. If the robot has not yet reached its stopping point ($ x < x_{stop} $), it is given full battery voltage. If it has reached the stopping point, the applied voltage is based on the selected stopping method. For "Coast", the battery is disconnected and no voltage is applied (i.e. the motor voltage is not constrained). For "Brake", the motor leads are "shorted", and the lead-to-lead voltage is forced to zero. For "Reverse", the full battery voltage is applied in reverse.
-	
+	This assumes a stop depends only on the speed it starts from, ignoring the brief voltage ramp when stopping begins.
+
 	\blfootnote{The calculations for this simulation are based in part on work done by Jesse Knight and FRC team 1885.}
-	
-	
-	
-	
-	
-	
+
 \end{document}

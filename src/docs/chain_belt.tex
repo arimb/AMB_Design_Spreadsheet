@@ -33,60 +33,74 @@
 
 \begin{document}
 	
-	\Huge\textbf{Chain Belt C-C Distance Calculator}
+	\Huge\textbf{Chain/Belt C-C Distance Calculator}
 	\newline
 	\LARGE AMB Calculator
 	
 	\vspace{0.5cm}
 	\normalsize
 	
-	This calculator determines the proper center-to-center spacing between two sprockets or pulleys, as based on the belt/chain length or an approximate center-to-center distance.\\
+	This calculator finds the center-to-center (C-C) distance between two sprockets or pulleys that fits a whole number of chain links or belt teeth. For this document we use chain words (sprocket, link); the equations are the same for belts (pulley, tooth).\\
 	
-	The calculator comes loaded with the standard types of belt and chain used in FRC, and their respective pitch lengths, $ p $. If you want a non-standard pitch length, you can set that by choosing a "Custom" type. For the standard types, useful dimensions are also shown including the width, thickness, and weight. These dimensions do not affect the calculations. Suggested adders (i.e. the recommended amount to over/under tension the system) and load ratings are given for some types, though these values may vary based on the source of the belt/chain and team preference.\\
+	\textbf{Using the calculator}
+	\begin{enumerate}
+		\item \textbf{Chain or belt:} pick a \textbf{Type}. The standard FRC chains and belts fill in their \textbf{Pitch} $ p $ (the length of one link, or the distance between two belt teeth). Pick \textbf{Custom} to type your own pitch. \textbf{Reference dimensions} (width, thickness, C-C adder, weight, load rating) are shown for reference only and do not affect the calculation. The C-C adder is a suggested amount to add to (or subtract from) the C-C distance for a better fit; it varies by supplier and team.
+		\item \textbf{Sprockets:} enter \textbf{Sprocket 1 teeth} and \textbf{Sprocket 2 teeth}. Their \textbf{Pitch diameter} is shown.
+		\item \textbf{Find the distance}, either:
+		\begin{itemize}
+			\item \textbf{From an approximate C-C} (default): enter the \textbf{Approx. C-C} you would like. The chain size is rounded (\textbf{Round} nearest, up or down) to a \textbf{Multiple of} some number of links (blank means 1; chain is usually 2, so it needs no half link). Up gives a larger C-C, down a smaller one.
+			\item \textbf{From the number of links} (belt: \textbf{belt size (teeth)}): enter the chain size directly.
+		\end{itemize}
+		\item \textbf{Result:} the \textbf{Chain size} (links, or belt teeth), the exact \textbf{C-C distance}, the \textbf{Chain length} $ L $, and the \textbf{Clearance}, the smallest gap between the two pitch circles. A warning appears if the chain is too short to reach around both sprockets (they overlap), or if the sprockets are less than 2 pitches apart (their teeth may hit; check in CAD).
+	\end{enumerate}
 	
-	For this document we will use the nomenclature for chain, though the equations apply identically to belts.\\
+	\textbf{The math}\\
 	
-	To calculate the pitch diameter of each sprocket with $ n $ teeth, we use the formula:
+	The pitch diameter of a sprocket with $ n $ teeth is
 	
 	\begin{equation}
 		d_p = \frac{n \cdot p}{\pi}
 	\end{equation}
 	\\
-	Halving this value gives us the pitch radius for each sprocket, $ r_x = \frac{n_x p}{2\pi} $.\\
+	and its pitch radius is half that, $ r_x = \frac{n_x p}{2\pi} $. The clearance is $ D - r_1 - r_2 $.\\
 	
-	Defining the total chain length as $ L $ and the number of links as $ \ell $, we know $ L = \ell \cdot p $. We can also find the total chain length geometrically using the sprocket radii and center-to-center distance $ D $.
+	With $ \ell $ links, the chain length is $ L = \ell \cdot p $. We can also find $ L $ from the geometry, using the sprocket radii and the C-C distance $ D $:
 	
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=0.9\linewidth]{chain_belt_layout}
 	\end{figure}
 
-	Adding up the various sections of the chain path, it is clear that:
+	Adding up the various sections of the chain path (two straight spans of length $ X $, an arc of angle $ 2\beta $ around sprocket 1 and an arc of angle $ 2\pi - 2\beta $ around sprocket 2), it is clear that:
 	
 	\begin{equation} \label{Lbase}
 		L = 2X + r_1 \cdot 2\beta + r_2 \cdot \left( 2\pi - 2\beta \right)
 	\end{equation}
 	\\
-	Using the Pythagorean theorem and trigonometry on the right triangle in the center of the diagram, we can see that:
+	Using the Pythagorean theorem and trigonometry on the right triangle in the center of the diagram (hypotenuse $ D $, legs $ X $ and $ r_2 - r_1 $; each straight span is tangent to both sprockets, so it meets both radii at right angles), we can see that:
 	
 	\begin{equation} \label{X}
-		D^2 = X^2 + \left( r_2 - r_1 \right)^2 \implies X = \sqrt{D^2 - \left( r_1 - r_2 \right)^2}
+		D^2 = X^2 + \left( r_2 - r_1 \right)^2 \implies X = \sqrt{D^2 - \left( r_2 - r_1 \right)^2}
 	\end{equation}
 	
 	\begin{equation} \label{beta}
-		\beta = \cos^{-1} \left( \frac{r_2 - r_1}{D} \right) = \cos^{-1} \left( \frac{r_1 - r_2}{D} \right)
+		\cos \beta = \frac{r_2 - r_1}{D} \implies \beta = \cos^{-1} \left( \frac{r_2 - r_1}{D} \right)
 	\end{equation}
 	\\
+	Since it is squared, the order of $ r_1 $ and $ r_2 $ does not matter in (\ref{X}), but it does in (\ref{beta}): $ \cos^{-1}(-x) = \pi - \cos^{-1}(x) $, so swapping them would give the wrap angle of the other sprocket. (An earlier version of this document wrote $ \cos^{-1} \left( \frac{r_1 - r_2}{D} \right) $ here, which is only correct for equal sprockets; the calculator has always used the form above.) When sprocket 2 is the larger one, $ \beta < \frac{\pi}{2} $, so the smaller sprocket 1 has the shorter wrap, as expected.\\
+	
 	Substituting (\ref{X}) and (\ref{beta}) into (\ref{Lbase}) gives:
 	
 	\begin{gather} \label{L}
 	\begin{aligned}
-		L &= 2 \sqrt{D^2 - (r_1 - r_2)^2} + r_1 \cdot 2 \cos^{-1} \left( \frac{r_1 - r_2}{D} \right) + r_2 \cdot \left( 2\pi - 2\cos^{-1} \left( \frac{r_1 - r_2}{D} \right) \right) \\
-		&= 2 \sqrt{D^2 - \left( r_1 - r_2 \right)^2} + 2 \left( r_1 - r_2 \right) \cos^{-1} \left( \frac{r_1 - r_2}{D} \right) + 2\pi r_2
+		L &= 2 \sqrt{D^2 - (r_2 - r_1)^2} + r_1 \cdot 2 \cos^{-1} \left( \frac{r_2 - r_1}{D} \right) + r_2 \cdot \left( 2\pi - 2\cos^{-1} \left( \frac{r_2 - r_1}{D} \right) \right) \\
+		&= 2 \sqrt{D^2 - \left( r_2 - r_1 \right)^2} + 2 \left( r_1 - r_2 \right) \cos^{-1} \left( \frac{r_2 - r_1}{D} \right) + 2\pi r_2
 	\end{aligned}
 	\end{gather}
 	\\
-	Unfortunately, this equation cannot be solved analytically for $ D $. So instead, the calculator solves it numerically using the \href{https://en.wikipedia.org/wiki/Newton\%27s_method}{Newton-Raphson Method}. For the calculation based on number of links, our goal is $ L = \ell \cdot p $ and our initial guess is $ D = \frac{1}{2} L $, which would be the case if both sprockets had zero pitch diameter. For the approximate center-to-center distance calculation, our initial guess for $ D $ is the approximate distance. To get the target value, we plug in the approximate distance to (\ref{L}) and find the non-integer number of links that would produce. That number is then rounded to an even multiple in the direction specified to get $ \ell $, and the target is $ L = \ell \cdot p $. The numerical solver continues until a precision of at least $ 10^{-3} $ is reached.
+	This can't be solved for $ D $ directly, so the calculator solves it numerically. $ L $ grows as $ D $ grows, so it uses \href{https://en.wikipedia.org/wiki/Bisection_method}{bisection}: start with $ D $ between $ |r_2 - r_1| $ (the smallest $ D $ the equation allows) and $ \frac{1}{2} \ell p $ (the length if both sprockets had zero size), and halve that range 100 times, keeping the half where (\ref{L}) crosses $ \ell p $. If the chain is longer than $ \ell p $ even at the smallest $ D $, it is too short and no C-C is shown. (Earlier versions iterated from the initial guess $ D = \frac{1}{2} L $ with a Newton-Raphson style update until the result changed by less than $ 10^{-3} $; that loop could fail to stop for equal sprockets with too few links, and gave a C-C even when the chain could not reach around both sprockets.)\\
+	
+	When working from an approximate C-C, the calculator first plugs the approximate distance into (\ref{L}) and divides by $ p $ to get the (non-whole) number of links it would take. That is rounded as chosen to a multiple of the \textbf{Multiple of} value to get $ \ell $, which is then solved as above.
 	
 	\blfootnote{The derivation of this algorithm is based on work done by Clem McKown of FRC team 1640.}
 	

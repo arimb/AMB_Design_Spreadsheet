@@ -1,0 +1,17 @@
+% ALL DOCS button (index.html): every calculator doc merged in one PDF.
+% Rebuild after any docs/<page>.pdf changes: latexmk -pdf all_docs.tex && latexmk -c all_docs.tex
+% startup.pdf is not included: the Startup calculator is a section of mechanism.pdf now.
+\documentclass{article}
+\usepackage{pdfpages}
+\begin{document}
+\includepdf[pages=-]{mechanism.pdf}
+\includepdf[pages=-]{drivetrain.pdf}
+\includepdf[pages=-]{chain_belt.pdf}
+\includepdf[pages=-]{gearbox_options.pdf}
+\includepdf[pages=-]{reduction_swap.pdf}
+\includepdf[pages=-]{projectile.pdf}
+\includepdf[pages=-]{motor_curves.pdf}
+\includepdf[pages=-]{pneumatics.pdf}
+\includepdf[pages=-]{beam_bend.pdf}
+\includepdf[pages=-]{lead_screw.pdf}
+\end{document}

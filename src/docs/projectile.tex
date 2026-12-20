@@ -40,14 +40,32 @@
 	\vspace{0.5cm}
 	\normalsize
 	
-	This calculator is used to help plan the trajectory of an object launched by a shooter. It can be used both to predict the object's final position and heading angle based on the initial values, or to calculate the needed initial values to arrive at the desired target values. All angles are measured in degrees above the horizontal.
+	This calculator plans the flight of a game piece launched by a shooter: where the shot goes from a given launch, or what launch reaches a given target. Heights are measured from the floor, distances along the floor from the launch point, and all angles in degrees up from horizontal (negative when coming down).
 	
 	
-	\section*{Find Target Values}
+	\section*{Using the Calculator}
 	
-	These modes iteratively simulates the object's trajectory from its launch until it hits the target, defined either by a horizontal distance or both a vertical height and direction of travel. In this mode, the simulation can incorporate drag and lift (Magnus) forces for spherical objects. In this configuration we will refer to the spherical object as a ball, but the purely parabolic equations hold for objects of any shape by setting the respective coefficients to zero.\\
+	\begin{enumerate}
+		\item \textbf{What to find.} Pick one of three questions:
+		\begin{itemize}
+			\item \textbf{Where does my shot land?} From the launch and the target \textbf{Distance}, finds the target \textbf{Height} and \textbf{Angle up} there.
+			\item \textbf{How far to reach a height?} From the launch, the target \textbf{Height} and whether it is reached \textbf{Rising} or \textbf{Falling}, finds the target \textbf{Distance} and \textbf{Angle up}.
+			\item \textbf{What launch do I need?} From the launch \textbf{Height} and the target's \textbf{Distance}, \textbf{Height} and \textbf{Angle up}, finds the launch \textbf{Speed} and \textbf{Angle up}. This one assumes no air.
+		\end{itemize}
+		\item \textbf{Launch:} Height (starts at 0 ft), Speed (30 ft/s), Angle up ($55^\circ$).
+		\item \textbf{Target:} Distance (15 ft), Height, Reached while Rising/Falling, Angle up. A shot passes most heights twice, once on the way up and once on the way down; Rising/Falling picks which one.
+		\item \textbf{Drag \& spin} (off unless \textbf{Include drag \& spin} is checked): Drag coefficient (0.5), Ball diameter (7 in), Ball mass (0.31 lb), Avg. backspin (10 rev/s). Only used by the first two questions.
+		\item \textbf{Obstacle} (off unless \textbf{Check an obstacle} is checked): Distance (6 ft) and Height (4 ft) of something the shot must pass over, such as a defending robot. The \textbf{Clearance} result (in or mm) is how far the shot passes above its top; negative means it hits. The ball's own size is not counted.
+	\end{enumerate}
 	
-	We have a ball of radius $ r $ and mass $ m $, moving at velocity $ \bar{v} $ with rotational velocity $ \bar{\omega} $. The ball has cross-sectional area $ A_c = \pi r^2 $, and drag and lift coefficients $ C_D $ and $ C_L $ respectively. At any time $ t $ there are three forces acting on the ball: the gravity force $ F_g $, drag force $ F_D $, and lift force $ F_L $. These can be expressed in vector form as:
+	The \textbf{Answer} card states the result in a sentence and draws the shot (equal scales on both axes, the floor along the bottom, the obstacle as a red bar, the target as a green dot). When there is no answer it says why: the shot lands before the target distance, it never gets up to the target height (its highest point is given), it starts above the height so never reaches it while rising, or no launch can arrive at the requested angle.
+	
+	
+	\section*{Where Does My Shot Land? / How Far to Reach a Height?}
+	
+	These two questions simulate the shot step by step from its launch until it reaches the target or hits the floor. With \textbf{Include drag \& spin} checked, the simulation adds air drag and backspin lift (Magnus force) on a round ball; otherwise only gravity acts.\\
+	
+	We have a ball of radius $ r $ and mass $ m $, moving at velocity $ \bar{v} $ with backspin $ \bar{\omega} $. The ball has cross-sectional area $ A_c = \pi r^2 $, and drag and lift coefficients $ C_D $ and $ C_L $ respectively. There are three forces acting on the ball: the gravity force $ F_g $, drag force $ F_D $, and lift force $ F_L $. In vector form:
 	
 	\begin{equation}
 		F_g = m g \left( - \hat{y} \right)
@@ -63,7 +81,7 @@
 		= \frac{\pi}{2} \rho r^2 v^2 C_L \left( \hat{\omega} \times \hat{v} \right)
 	\end{equation}
 	\\
-	where $ \rho $ is the air density and $ g $ is the gravitational constant.\\
+	where $ \rho = 1.2754\ \frac{\text{kg}}{\text{m}^3} $ is the air density and $ g = 9.8\ \frac{\text{m}}{\text{s}^2} $. $ C_L $ comes from the backspin (see the last section).\\
 	
 	We will define $ \theta_v $ as the angle of $ \hat{v} $ counter-clockwise relative to $ + \hat{x} $. So we can combine the $ x $ and $ y $ components of all the forces:
 	
@@ -83,17 +101,23 @@
 		\end{aligned}
 	\end{gather}
 	\\
-	Starting with $ \bar{x} = \bar{0} $ and $ \bar{v} = v_i \angle \theta_i $, we can calculate the acceleration components $ a_x $ and $ a_y $. We can then calculate the position and velocity of the ball at the next timestep as:
+	Starting at $ \bar{x} = (0, h_0) $ with $ \bar{v} = v_0 \angle \theta_0 $, each time step of $ dt = 1 $ ms calculates $ \bar{a} $ from the current velocity, then moves the ball:
 	
 	\begin{equation}
 		\bar{v}_{i+1} = \bar{v}_i + \bar{a} \cdot dt \qquad\implies\qquad
-		\bar{x}_{i+1} = \bar{x}_{i} + \bar{v}_i \cdot dt + \tfrac{1}{2} \bar{a} \cdot dt^2		
+		\bar{x}_{i+1} = \bar{x}_{i} + \bar{v}_i \cdot dt + \tfrac{1}{2} \bar{a} \cdot dt^2
 	\end{equation}
+	\\
+	The position uses the velocity at the start of the step, $ \bar{v}_i $, plus the $ \tfrac{1}{2} \bar{a} \cdot dt^2 $ term (the average of $ \bar{v}_i $ and $ \bar{v}_{i+1} $ over the step). Without drag $ \bar{a} = -g\hat{y} $ is constant, so this step is exact and the result matches the parabola.\\
 	
-	\newpage
-	The simulation end condition is determined by the mode. For "Find Target Values by Target Distance", the simulation ends when $ x_x \geq d $, the horizontal distance to the target. For "Find Target Values by Target Height", the simulation ends when $ x_y \geq h_{target} $ and $ v_y \leq 0 $ if the target height direction arrow is up, or $ x_y \leq h_{target} $ and $ v_y \leq 0 $ if the target direction arrow is down.\\
+	The simulation stops when it reaches the target:
+	\begin{itemize}
+		\item \textbf{Where does my shot land?} when $ x \geq d $, the target distance.
+		\item \textbf{How far to reach a height?} when $ y \geq h_{target} $ with $ v_y \geq 0 $ (Rising), or $ y \leq h_{target} $ with $ v_y \leq 0 $ (Falling).
+	\end{itemize}
+	The last step is then interpolated back to exactly $ x = d $ (or $ y = h_{target} $), and the results are read there: the height or distance, and the arrival angle $ \theta_{target} = \tan^{-1} \left( v_y / v_x \right) $. If the ball reaches the floor ($ y < 0 $) first, or a Falling shot tops out below $ h_{target} $, there is no answer.\\
 	
-	If drag and Magnus forces are ignored, we can use traditional parabolic trajectory equations to find the object's final position and angle:
+	Without drag and spin these match the parabolic trajectory equations (derived in the next section), giving the height at a distance, or the distance at a height from the quadratic formula:
 	
 	\begin{gather}
 	\begin{aligned}
@@ -101,15 +125,17 @@
 		d &= \frac{v_0^2 \cos^2 \theta_0}{g} \left( \tan \theta_0 \pm \sqrt{\tan^2 \theta_0 - \frac{2g}{v_0^2 \cos^2 \theta_0} \left( h_{target} - h_0 \right) } \right)
 	\end{aligned}
 	\end{gather}
+	\\
+	where the $ - $ root is the Rising crossing and the $ + $ root the Falling one; with a negative square root argument the shot never reaches $ h_{target} $. And the arrival angle:
 	
 	\begin{equation}
 		\theta_{target} = \tan^{-1} \left( 2\ \frac{h_{target} - h_0}{d} - \tan \theta_0 \right)
 	\end{equation}
 	
 	
-	\section*{Find Launch Values}
+	\section*{What Launch Do I Need?}
 	
-	This mode calculates the launch velocity and angle needed to arrive at the desired target values in the absence of drag or Magnus forces. //
+	This question calculates the launch speed and angle needed to arrive at the target with the given angle, without drag or spin. \\
 	
 	Starting with basic projectile motion equations:
 	
@@ -125,7 +151,7 @@
 		\theta_{target} = \tan^{-1} \left( \frac{v_{y, target}}{v_{x, target}} \right) = \tan^{-1} \left( \frac{v_0 \sin \theta_0 - g \cdot t}{v_0 \cos \theta_0} \right)
 	\end{equation}
 	\\
-	Solving (\ref{Dx}) for $ t $ and substituting into (\ref{Dy}) gives:
+	Solving (\ref{Dx}) for $ t = \frac{\Delta x}{v_0 \cos \theta_0} $ and substituting into (\ref{Dy}) gives:
 	
 	\begin{equation}
 		\Delta y = \Delta x \cdot \tan \theta_0 - \frac{g \cdot \left( \Delta x \right)^2}{2 v_0^2 \cos^2 \theta_0}
@@ -139,12 +165,12 @@
 	\\
 	Substituting $ t $ from (\ref{Dx}) into (\ref{th_target}):
 	
-	\begin{equation}
+	\begin{equation} \label{dtan}
 		\theta_{target} = \tan^{-1} \left( \frac{v_0 \sin \theta_0 - g \cdot \frac{\Delta x}{v_0 \cos \theta_0}}{v_0 \cos \theta_0} \right)
 		 = \tan^{-1} \left( \tan \theta_0 - \frac{g \cdot d}{v_0^2 \cos^2 \theta_0} \right)
 	\end{equation}
 	\\
-	Further substituting in (\ref{hf}) and simplifying gives:
+	Further substituting in (\ref{hf}), which gives $ \frac{g \cdot d}{v_0^2 \cos^2 \theta_0} = 2 \tan \theta_0 - 2 \frac{h_{target} - h_0}{d} $, and simplifying gives:
 	
 	\begin{equation}
 		\theta_{target} = \tan^{-1} \left( 2 \frac{h_{target} - h_0}{d} - \tan \theta_0 \right)
@@ -155,26 +181,42 @@
 	\begin{equation}
 		\theta_0 = \tan^{-1} \left( 2 \frac{h_{target} - h_0}{d} - \tan \theta_{target} \right)
 	\end{equation}
-	
-	\newpage
-	We can then substitute in (\ref{hf}):
+	\\
+	We can then substitute this $ \theta_0 $ back into (\ref{dtan}):
 	
 	\begin{equation}
 		\tan \theta_{target} - \tan \theta_0 = - \frac{g \cdot d}{v_0^2 \cos^2 \theta_0}
 	\end{equation}
 	\\
-	Which can be solved for $ v_0 $:
+	The right side is negative for any real launch, so $ \tan \theta_0 - \tan \theta_{target} > 0 $. Multiplying by $ -1 $ and solving for $ v_0 $:
 	
 	\begin{equation}
-		v_0 = \sec \theta_0 \cdot \sqrt{\frac{g \cdot d}{\left| \tan \theta_{target} - \tan \theta_0 \right|}}
+		v_0 = \sec \theta_0 \cdot \sqrt{\frac{g \cdot d}{\tan \theta_0 - \tan \theta_{target}}}
 	\end{equation}
 	\\
-	Thus we have the initial velocity $ v_0 $ and angle $ \theta_0 $. We can then run the simulator without drag or Magnus forces to track the projectile's trajectory.\\
+	The square root needs $ \tan \theta_0 > \tan \theta_{target} $. With $ \tan \theta_0 $ from above,
+	
+	\begin{equation}
+		\tan \theta_0 - \tan \theta_{target} = 2 \left( \frac{h_{target} - h_0}{d} - \tan \theta_{target} \right)
+	\end{equation}
+	\\
+	so this works out to
+	
+	\begin{equation}
+		\theta_{target} < \tan^{-1} \left( \frac{h_{target} - h_0}{d} \right)
+	\end{equation}
+	\\
+	that is, the shot must arrive pointing below the straight line from the launch point to the target. Otherwise no launch works, and the calculator says so. It then simulates the found launch (without air) to draw it and check that it does not hit the floor before the target.
 	
 	
-	\section*{Experimentally Determining Drag and Lift Coeffieicnts}
+	\section*{Obstacle Clearance}
 	
-	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. By entering the rotational velocity, assumed to be constant throughout the trajectory, the simulation automatically calculates the lift coefficient according to the spin factor for each timestep.\\
+	The clearance is the height of the simulated path where it first reaches the obstacle's distance $ x_{obs} $ (interpolated between steps), minus the obstacle's height: $ \text{Clearance} = y(x_{obs}) - h_{obs} $. If the obstacle is past the target, the Answer card says so.
+	
+	
+	\section*{Experimentally Determining Drag and Lift Coefficients}
+	
+	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. The \textbf{Avg. backspin} is assumed constant throughout the flight, and the simulation calculates the lift coefficient from the spin factor at each time step.\\
 	
 	Determining the drag coefficient is more complicated. Earlier versions calculated the Reynolds number of the ball and used that to find the drag coefficient, but this method was not very accurate as typical values often fell in the transition range between laminar and turbulent flow. Instead, the recommended method now involves experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.\\
 	
@@ -216,7 +258,7 @@
 		C_D = \frac{2\alpha \cdot m}{\pi \rho \cdot r^2}
 	\end{equation}
 	\\
-	Where $ m $ is the ball's mass, $ r $ is its radius, and $ \rho $ is the density of air ($ 1.275\ \frac{\text{kg}}{\text{m}^3} $ at STP). Note that all of the units in the equation should match so that $ C_D $ is a dimensionless parameter.
+	Where $ m $ is the ball's mass, $ r $ is its radius, and $ \rho $ is the density of air ($ 1.2754\ \frac{\text{kg}}{\text{m}^3} $, as the calculator uses). Note that all of the units in the equation should match so that $ C_D $ is a dimensionless parameter.
 	
 	
 	\blfootnote{The equations in this calculator are based in part by work done by the \href{http://baseball.physics.illinois.edu/ajpfeb08.pdf}{University of Illinois Department of Physics}}
