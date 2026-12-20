@@ -29,7 +29,7 @@ function simulateSprint(p, ratio) {
     const Tslip_k = 9.8 * m * mu_k * r;
     const vmax = wf / ratio * r;
     const stopAtEnd = p.stopType !== "No Stop";
-    const stopAfter = p.stopType === "Stop After";  // old links only: full power past the distance, then stop
+    const stopAfter = p.stopType === "Stop After";  // full power past the distance, then stop
     const method = p.stopMethod;
     const stopped = s => s.v < 0.1;
 

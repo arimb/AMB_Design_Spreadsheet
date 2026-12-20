@@ -36,7 +36,7 @@ function oldSimulate(ratio, fixed) {
     const Tslip_k = 9.8 * m * mu_k * r;
     const vmax = wf / ratio * r;
     const stopAtEnd = $("#stop-type").val() !== "No Stop";
-    const stopAfter = $("#stop-type").val() === "Stop After";  // old links only: full power past the distance, then stop
+    const stopAfter = $("#stop-type").val() === "Stop After";  // full power past the distance, then stop
     const method = $("#stop-method").val();
     const stopped = s => s.v < 0.1;
 
