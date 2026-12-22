@@ -62,6 +62,7 @@ const MechanismPresets = (() => {
     // force pushing back at that radius, so each helper turns real measurements into
     //   radius,   load = torque about the axis / radius,   mass = moment of inertia / radius².
     // fields: key -> [label, default, default unit, visible(v)?]; page input id is "h-" + key.
+    // Optional inputs (counterbalance, inertia wheel) default to blank, which counts as 0 (hint "0").
     // compute() and visible() get SI values (m, kg, N, kg·m²).
     const G = 9.81, LB_IN2 = 0.0002926;  // lb·in² in kg·m², matching the page option
     presets.arm.helper = {
@@ -69,7 +70,7 @@ const MechanismPresets = (() => {
             "Inertia = arm weight × length²/3 + end weight × length². Both are referred to the end of the arm.",
         fields: {
             massA: ["Arm weight", 4, LB_MASS], len: ["Arm length (pivot to end)", 24, INCH],
-            massB: ["End weight (claw + piece)", 5, LB_MASS], assist: ["Counterbalance at the end", 0, LBS]
+            massB: ["End weight (claw + piece)", 5, LB_MASS], assist: ["Counterbalance at the end", "", LBS]
         },
         compute: v => ({ radius: v.len, load: G * (v.massA / 2 + v.massB) - v.assist, mass: v.massA / 3 + v.massB })
     };
@@ -81,7 +82,7 @@ const MechanismPresets = (() => {
         fields: {
             r: ["Pulley / sprocket radius", 1, INCH], stages: ["Stages (counting the carriage)", 2],
             rig: ["Rigging", 1, undefined, v => Math.round(v.stages) > 1], massB: ["Weight of each extra stage", 4, LB_MASS, v => Math.round(v.stages) > 1],
-            massA: ["Carriage weight (+ game piece)", 10, LB_MASS], assist: ["Counterbalance force", 0, LBS]
+            massA: ["Carriage weight (+ game piece)", 10, LB_MASS], assist: ["Counterbalance force", "", LBS]
         },
         compute: v => {
             const n = Math.max(1, Math.round(v.stages));
@@ -98,13 +99,13 @@ const MechanismPresets = (() => {
             "An inertia wheel geared to the flywheel adds its inertia × (its turns per flywheel turn)².",
         fields: {
             r: ["Flywheel radius", 2, INCH], massA: ["Flywheel weight", 3, LB_MASS],
-            iMoi: ["Inertia wheel MoI", 0, LB_IN2], iRatio: ["Inertia wheel speed ÷ flywheel", 1]
+            iMoi: ["Inertia wheel MoI", "", LB_IN2], iRatio: ["Inertia wheel speed ÷ flywheel", 1]
         },
         compute: v => ({ radius: v.r, load: 0, mass: (v.massA * v.r ** 2 / 2 + v.iMoi * v.iRatio ** 2) / v.r ** 2 })
     };
     presets.winch.helper = {
         how: "Lifts the whole robot straight up: load = robot weight × g − any spring or gas-shock help. Mass = robot weight.",
-        fields: { r: ["Spool radius", 0.5, INCH], massA: ["Robot weight", 154, LB_MASS], assist: ["Spring / gas shock help", 0, LBS] },
+        fields: { r: ["Spool radius", 0.5, INCH], massA: ["Robot weight", 154, LB_MASS], assist: ["Spring / gas shock help", "", LBS] },
         compute: v => ({ radius: v.r, load: G * v.massA - v.assist, mass: v.massA })
     };
     presets.roller.helper = {

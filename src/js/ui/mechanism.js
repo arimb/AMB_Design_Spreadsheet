@@ -143,6 +143,9 @@ $(function(){
         for (const [k, [label, , , visible]] of Object.entries(h.fields))
             $(`#h-${k}`).closest(".h-field").toggle(!visible || visible(v)).children("label").text(label);
         fitLabels();
+        // a blank weight counts as 0 unless every weight is blank; then the weight is unknown
+        const weights = $("#h-massA, #h-massB").filter((i, el) => el.id.slice(2) in h.fields);
+        weights.attr("placeholder", weights.toArray().every(el => el.value === "") ? "unknown" : "0");
         const out = h.compute(v);
         if (!(out.radius > 0)) return;
         setHidden("radius", out.radius);
