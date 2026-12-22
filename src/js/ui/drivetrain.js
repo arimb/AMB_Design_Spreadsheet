@@ -107,7 +107,8 @@ $(function(){
         // Sweep wide, then zoom to the ratios near the fastest one
         const sweep = (lo, hi, steps) => Array.from({ length: steps + 1 }, (_, i) => {
             const ratio = lo * Math.pow(hi / lo, i / steps);
-            return { ratio, time: simulate(ratio).time };
+            const sim = simulate(ratio);
+            return { ratio, time: sim.time, freeSpeed: sim.freeSpeed, pushCurrent: sim.pushCurrent };
         });
         let lo = 1.5, hi = 40, sw = sweep(lo, hi, 30);
         let fastest = Math.min(...sw.map(s => s.time));
@@ -207,14 +208,17 @@ $(function(){
         const pts = sw.map(s => ({ x: s.ratio, y: Number.isFinite(s.time) ? s.time : null }));
         const band = rec ? pts.filter(pt => pt.x >= rec.min * (1 - 1e-9) && pt.x <= rec.max * (1 + 1e-9)) : [];
         const yMax = (Number.isFinite(fastest) ? Math.min(tmax, 2 * fastest) : tmax) * 1.05;
+        const speedU = $("#free_speed-u option:selected").text();
         const datasets = [
-            { label: "Time", data: pts, borderColor: "#333", borderWidth: 2, pointRadius: 0, spanGaps: false },
-            { label: "Recommended", data: band, borderColor: GREEN, borderWidth: 6, pointRadius: 0, fill: "origin", backgroundColor: "rgba(46,158,68,0.2)" }
+            { label: "Sprint time", data: pts, borderColor: "#333", backgroundColor: "#333", borderWidth: 2, pointRadius: 0, spanGaps: false, unit: "s" },
+            { label: "Free speed", data: sw.map(s => ({ x: s.ratio, y: s.freeSpeed })), borderColor: BLUE, backgroundColor: BLUE, borderWidth: 2, pointRadius: 0, yAxisID: "ys", unit: speedU },
+            { label: "Push current", data: sw.map(s => ({ x: s.ratio, y: s.pushCurrent })), borderColor: ORANGE, backgroundColor: ORANGE, borderWidth: 2, pointRadius: 0, yAxisID: "yi", unit: "A per motor" },
+            { label: "Recommended", data: band, borderColor: GREEN, borderWidth: 6, pointRadius: 0, pointHoverRadius: 0, fill: "origin", backgroundColor: "rgba(46,158,68,0.2)" }
         ];
         if (ratio > 0) {
-            datasets.push({ label: "Your ratio", data: [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], borderColor: RED, borderDash: [5, 5], pointRadius: 0 });
+            datasets.push({ label: "Your ratio", data: [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], borderColor: RED, borderDash: [5, 5], pointRadius: 0, pointHoverRadius: 0 });
             if (Number.isFinite(time) && time <= yMax)
-                datasets.push({ label: "Your ratio", data: [{ x: ratio, y: time }], borderColor: RED, backgroundColor: RED, pointRadius: 6, showLine: false });
+                datasets.push({ label: "Your ratio", data: [{ x: ratio, y: time }], borderColor: RED, backgroundColor: RED, pointRadius: 6, pointHoverRadius: 6, showLine: false });
         }
         if (ratioChart) ratioChart.destroy();
         ratioChart = new Chart("ratio-graph", {
@@ -222,17 +226,20 @@ $(function(){
             data: { datasets },
             options: {
                 animation: { duration: 0 },
-                interaction: { mode: "nearest", axis: "x", intersect: false },
+                interaction: { mode: "index", axis: "x", intersect: false },  // the first three lines share the sweep's x values
                 onClick: (e, _, chart) => setRatio(chart.scales.x.getValueForPixel(e.x)),
                 scales: {
                     x: { type: "logarithmic", min: minR, max: maxR, title: { display: true, text: "Gear ratio (X:1)" },
                         ticks: { autoSkip: false, maxRotation: 0, callback: logTick } },
-                    y: { min: 0, max: yMax, ticks: { includeBounds: false }, title: { display: true, text: "Sprint time (s)" } }
+                    y: { min: 0, max: yMax, ticks: { includeBounds: false }, title: { display: true, text: "Sprint time (s)" } },
+                    ys: { position: "right", min: 0, grid: { drawOnChartArea: false }, title: { display: true, text: `Free speed (${speedU})`, color: BLUE } },
+                    yi: { position: "right", min: 0, grid: { drawOnChartArea: false }, title: { display: true, text: "Push current (A)", color: ORANGE } }
                 },
                 plugins: {
-                    legend: { display: false },
-                    tooltip: { filter: item => item.datasetIndex === 0, displayColors: false,
-                        callbacks: { title: items => `${fmtR(items[0].parsed.x)}:1`, label: item => `${item.parsed.y.toFixed(2)} s (click to use)` } }
+                    legend: { labels: { filter: item => item.datasetIndex < 3, boxHeight: 2 } },
+                    tooltip: { filter: item => item.datasetIndex < 3 && item.parsed.y != null,
+                        callbacks: { title: items => `${fmtR(items[0].parsed.x)}:1 (click to use)`,
+                            label: item => `${item.dataset.label}: ${item.datasetIndex ? nice(item.parsed.y) : item.parsed.y.toFixed(2)} ${item.dataset.unit}` } }
                 }
             }
         });
