@@ -119,7 +119,8 @@ function url_query(){
             input.data("unit-factor", val);
         input.trigger("change");
     }
-    $("input, select").on("change", url_query_set);
+    // "input" too: change only fires on leaving the field, so a reload right after typing would lose the edit
+    $("input, select").on("input change", url_query_set);
     $("input.title").trigger("change");
 }
 

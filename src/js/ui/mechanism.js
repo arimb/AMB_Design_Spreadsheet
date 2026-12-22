@@ -232,6 +232,7 @@ $(function(){
         const [src, dst, factor] = from === "rot"
             ? [`#stop-${kind}-rot`, `#stop-${kind}-lin`, rotU * r / linU]
             : [`#stop-${kind}-lin`, `#stop-${kind}-rot`, linU / r / rotU];
+        if ($(src).val() === "") return $(dst).removeData("full-val").val("");  // unknown stays unknown
         const val = fullVal(src) * factor;
         $(dst).data("full-val", val).val(nice(val));
     }
@@ -495,6 +496,19 @@ $(function(){
     // ---- Graphs ----
     const GREEN = "#2e9e44", RED = "#c62828", BLUE = "#1f5fbf", ORANGE = "#e08600";
     // Log axes: label only 1, 2, 5 × 10^n so the ticks stay readable
+    // Legend entries drawn as a short piece of the line itself, so dotted and dashed lines look that way
+    // (Chart.js's "line" point style ignores the dash)
+    function legendLine(ds) {
+        const c = document.createElement("canvas"), x = c.getContext("2d");
+        [c.width, c.height] = [30, 8];
+        x.strokeStyle = ds.borderColor;
+        x.lineWidth = ds.borderWidth ?? 2;
+        x.setLineDash(ds.borderDash || []);
+        x.beginPath(); x.moveTo(0, 4); x.lineTo(30, 4); x.stroke();
+        return c;
+    }
+    const legendLines = chart => Chart.defaults.plugins.legend.labels.generateLabels(chart)
+        .map(l => ({ ...l, pointStyle: legendLine(chart.data.datasets[l.datasetIndex]) }));
     const logTick = v => { const m = v / 10 ** Math.floor(Math.log10(v) + 1e-9); return [1, 2, 5].some(k => Math.abs(m - k) < 1e-6) ? v : ""; };
 
     function drawRatioGraph(rec, tmax, ratio, time) {
@@ -581,7 +595,7 @@ $(function(){
                         y: { min: 0, title: { display: true, text: title, font }, ticks: { font } }  // auto top, so the ticks land on round numbers
                     },
                     plugins: {
-                        legend: { labels: { filter: item => item.text !== "Your ratio", boxHeight: 2, font } },
+                        legend: { labels: { usePointStyle: true, pointStyleWidth: 34, generateLabels: legendLines, filter: item => item.text !== "Your ratio", font } },
                         tooltip: { filter: item => item.dataset.label !== "Your ratio",
                             callbacks: { title: items => `${fmtR(items[0].parsed.x)}:1 (click to use)`, label: item => `${item.dataset.label}: ${nice(item.parsed.y)}` } }
                     }
@@ -631,7 +645,7 @@ $(function(){
                     y3: { position: "right", display: "auto", title: { display: true, text: "Acceleration (rad/s²)" }, grid: { drawOnChartArea: false } }
                 },
                 plugins: {
-                    legend: { labels: { usePointStyle: true, pointStyle: "line", boxWidth: 30, filter: item => item.text !== "Goal" } },
+                    legend: { labels: { usePointStyle: true, pointStyleWidth: 34, generateLabels: legendLines, filter: item => item.text !== "Goal" } },
                     tooltip: { callbacks: { title: items => `t = ${items[0].parsed.x.toFixed(2)} s`,
                         label: item => `${item.dataset.label}: ${formatValue(item.parsed.y, 2)} ${units[item.dataset.label]}` } }
                 }
