@@ -36,6 +36,7 @@ function holdCheck(stallLoad, load) {
 
 function currentCheck(steadyAmpsPerMotor, limitPerMotor) {
     const a = steadyAmpsPerMotor.toFixed(0);
+    if (!isFinite(limitPerMotor)) return { level: "ok", text: `Draws about ${a} A per motor while moving (no current limit)` };
     if (steadyAmpsPerMotor <= limitPerMotor)
         return { level: "ok", text: `Draws about ${a} A per motor while moving, under your ${limitPerMotor} A limit` };
     return { level: "warn", text: `Draws about ${a} A per motor while moving, over your ${limitPerMotor} A limit, so the limit will slow it down` };

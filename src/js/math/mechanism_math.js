@@ -27,6 +27,23 @@ function calculateMechanismValues(state, ratio) {
     ];
 }
 
+// The reverse of calculateMechanismValues: the gear ratio that gives `value` (in the field's display unit) for one
+// details field. NaN when no ratio can (e.g. a loaded speed faster than the load allows). Stall load is in N here.
+function solveMechanismRatio(state, key, value) {
+    const { wf, Ts, If, Is, radius: r, load, motorCount: n, voltage } = state;
+    const loaded = s => s > 0 ? wf / (2 * s) * (1 + Math.sqrt(1 - 4 * (r * load / Ts) * (s / wf))) : NaN;  // larger root, as the old page
+    const ratio = {
+        rot_f: () => wf / (value * state.rotFUnit),
+        lin_f: () => wf * r / (value * state.linFUnit),
+        st_load: () => value * r / maxMotorTorque(state),
+        rot_l: () => loaded(value * state.rotLUnit),
+        lin_l: () => loaded(value * state.linLUnit / r),
+        current: () => (Is - If) / Ts * r * load / (value * n - If),
+        st_volt: () => r * load * voltage / (Ts * value),
+    }[key]();
+    return value > 0 && ratio > 0 && isFinite(ratio) ? ratio : NaN;
+}
+
 function calculateMechanismGraphLimits(state) {
     return {
         min: 2 * state.load * state.radius / state.Ts,
@@ -35,9 +52,9 @@ function calculateMechanismGraphLimits(state) {
 }
 
 if (typeof window !== "undefined") {
-    window.MechanismMath = { maxMotorTorque, calculateMechanismValues, calculateMechanismGraphLimits };
+    window.MechanismMath = { maxMotorTorque, calculateMechanismValues, solveMechanismRatio, calculateMechanismGraphLimits };
 }
 
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { maxMotorTorque, calculateMechanismValues, calculateMechanismGraphLimits };
+    module.exports = { maxMotorTorque, calculateMechanismValues, solveMechanismRatio, calculateMechanismGraphLimits };
 }

@@ -15,13 +15,13 @@ $(function(){
     const fromStartup = window.location.hash === "#startup";
 
     // Links only store changed fields, so restore the old pages' defaults before url_query runs:
-    // old Ratio page radius was 1 in; old Startup page (redirects here with #startup) fell back to 60 A
+    // old Ratio page radius was 1 in and it had no current limit; old Startup page (redirects here with #startup) fell back to 60 A
     const legacyDefaults = [];  // re-triggered after url_query so they get written into the link
     if (isLegacyLink) {
         if (!fromStartup && !initialParams.get("radius") && !initialParams.has("preset"))
             legacyDefaults.push($("#radius").val(1));
-        if (fromStartup && !initialParams.get("maxI"))
-            legacyDefaults.push($("#maxI").val(60));
+        if (!initialParams.get("maxI"))
+            legacyDefaults.push($("#maxI").val(fromStartup ? 60 : ""));
     }
 
     // Old Ratio-page links may set the ratio through a speed, current, etc.: replay them once the link is read and motors are known
@@ -31,14 +31,24 @@ $(function(){
         legacyPending = false;
         applyLegacyMotorSpecs(initialParams);
         if (fromStartup) return;
+        dropLinkParams(DRIVES);  // replayed into the ratio below; left in, they'd drive it again when the link is reopened
         const r = legacyRatio(initialParams, motors);
         if (!(r > 0)) return;
         followRecommendation = false;
         $("#rat").val(+r.toPrecision(6)).trigger("change");
     }
 
+    // Details fields the student can type into to solve the ratio (the old Ratio page's driving fields).
+    // The one typed last drives: it's kept in the link and re-solved whenever anything else changes.
+    const DRIVES = ["rot_f", "lin_f", "st_load", "rot_l", "lin_l", "current", "st_volt"];
+    let driver = isLegacyLink ? null : DRIVES.find(k => initialParams.get(k)) || null;
+    function dropLinkParams(keys) {
+        const q = new URLSearchParams(window.location.search);
+        keys.forEach(k => q.delete(k));
+        window.history.replaceState({}, "", "?" + q.toString());
+    }
     // Follow the recommended ratio until the student picks their own
-    let followRecommendation = !initialParams.get("rat");
+    let followRecommendation = !initialParams.get("rat") && !driver;
     let last = null;  // {ss, radius, load} from the latest recompute, for the MAX buttons
     let ratioChart, simChart, pending;
     function schedule() {
@@ -232,13 +242,23 @@ $(function(){
     });
 
     // ---- Step 4: ratio ----
-    $("#rat").on("input", () => { followRecommendation = false; });
+    function stopDriving() {
+        if (driver) dropLinkParams(DRIVES);
+        driver = null;
+    }
+    $("#rat").on("input", () => { followRecommendation = false; stopDriving(); });
     // blank the ratio so the link stops storing the old one and follows the recommendation when reopened
-    $("#use-recommended").on("click", () => { followRecommendation = true; $("#rat").val("").trigger("change"); });
+    $("#use-recommended").on("click", () => { followRecommendation = true; stopDriving(); $("#rat").val("").trigger("change"); });
+    $("#details").on("input", "input.drives", function(){
+        dropLinkParams(DRIVES.filter(k => k !== this.id));
+        driver = this.value === "" ? null : this.id;
+        if (driver) followRecommendation = false;
+    });
 
     function setRatio(r) {
         if (!(r > 0)) return;
         followRecommendation = false;
+        stopDriving();
         $("#rat").val(fmtR(r)).trigger("change");
     }
 
@@ -267,7 +287,7 @@ $(function(){
         const n = Math.max(1, Math.round(num("#mot_num")));
         const volt = num("#volt"), eff = num("#gbx_eff") / 100;
         const wf0 = num("#mot_wf") * Math.PI / 30, Ts0 = num("#mot_ts") * num("#mot_ts-u"), If0 = num("#mot_if"), Is0 = num("#mot_is");
-        const limit = num("#maxI") || 40;  // per motor; blank means the default (placeholder). Old Startup links get their 60 A above
+        const limit = num("#maxI") || Infinity;  // per motor; blank (or 0) means no limit
         const radius = fullVal("#radius") * num("#radius-u");
         const mass = fullVal("#mass") * num("#mass-u");
         const load = fullVal("#load") * num("#load-u");
@@ -301,6 +321,19 @@ $(function(){
             $("#rat").val(fmtR(rec.best));
         $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");  // hidden, not removed, so the centered row keeps its width
 
+        // a typed details field sets the ratio; written to the link directly, as a change event would recompute again
+        $("input.drives").removeClass("driving invalid");
+        let driverOk = true;
+        if (driver) {
+            const r = MechanismMath.solveMechanismRatio(ss, driver, fullVal(`#${driver}`) * (driver === "st_load" ? num("#st_load-u") : 1));
+            driverOk = r > 0;
+            $(`#${driver}`).addClass(driverOk ? "driving" : "invalid");
+            if (driverOk) {
+                $("#rat").val(fmtR(r));
+                url_query_set.call($("#rat")[0]);
+            }
+        }
+
         const ratio = num("#rat");
         if (!(ratio > 0)) {
             if (!steadyOnly) drawRatioGraph(rec, p.tmax, ratio, Infinity);
@@ -311,6 +344,8 @@ $(function(){
         const hold = A.holdCheck(maxPush(ratio), load);
         const vals = MechanismMath.calculateMechanismValues(ss, ratio);
         const checks = [];
+        if (!driverOk)
+            checks.push({ level: "bad", text: `No gear ratio gives that ${$(`label[for=${driver.replace("lin_", "rot_")}]`).text().toLowerCase()} with this motor and load. The numbers below are for ${fmtR(ratio)}:1` });
         let sim, simP, time;
         if (steadyOnly) {
             // loaded surface speed vs the target
@@ -352,7 +387,7 @@ $(function(){
         const ids = ["rot_f", "lin_f", "st_load", "rot_l", "lin_l", "current", "st_volt", "eff"];
         vals[2] /= num("#st_load-u");
         vals[7] *= 100;
-        ids.forEach((id, i) => $(`#${id}`).removeData("full-val").val(nice(vals[i])));
+        ids.forEach((id, i) => { if (id !== driver) $(`#${id}`).removeData("full-val").val(nice(vals[i])); });  // keep what the student typed
 
         showFeedforward({ key, ratio, radius, mass, load, wf0, Ts0, eff, n, kG: vals[6], gravity: byPos && load > 0 && key !== "roller" && key !== "flywheel" });
         if (!steadyOnly) {
@@ -495,7 +530,7 @@ $(function(){
             line("Speed", series(sim.v, toDisp), GREEN, byPos ? "yv" : "y"),
             line("Goal", flat(toDisp(p.target.value)), byPos ? BLUE : GREEN, "y", { borderDash: [6, 4] }),  // matches the line it targets
             line("Current per motor", series(sim.current, c => c / n), ORANGE, "y2"),
-            line("Current limit", flat(limit), ORANGE, "y2", { borderDash: [2, 3], borderWidth: 1 }),
+            ...(isFinite(limit) ? [line("Current limit", flat(limit), ORANGE, "y2", { borderDash: [2, 3], borderWidth: 1 })] : []),
             line("Acceleration", series(sim.a, a => a), "magenta", "y3", { hidden: true })
         );
         const units = { Position: posUnit, Speed: speedUnit, Goal: byPos ? posUnit : speedUnit, "Current per motor": "A", "Current limit": "A", Acceleration: "rad/s²" };

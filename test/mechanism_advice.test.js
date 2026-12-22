@@ -23,6 +23,7 @@ runTest("holdCheck levels", () => {
 
 runTest("currentCheck levels", () => {
     assert.equal(currentCheck(30, 40).level, "ok");
+    assert.equal(currentCheck(300, Infinity).level, "ok");  // blank limit = unlimited
     assert.equal(currentCheck(50, 40).level, "warn");
 });
 

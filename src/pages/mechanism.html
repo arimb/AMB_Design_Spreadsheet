@@ -71,8 +71,8 @@
                     </div>
                     <div class="field">
                         <label for="maxI">Current limit per motor</label>
-                        <input id="maxI" type="number" step="any" min="0" value="40" placeholder="40">
-                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The most current your motor controller lets each motor draw. 40 A is a safe starting point.">ⓘ</span>
+                        <input id="maxI" type="number" step="any" min="0" value="40" placeholder="unlimited">
+                        <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The most current your motor controller lets each motor draw. 40 A is a safe starting point. Leave it blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="volt">Battery voltage</label>
@@ -259,46 +259,53 @@
             </div>
 
             <details class="page-element" id="details">
-                <summary><h3>Show me the details</h3> <span class="tip tipso-nounderline" tabindex="0" data-tipso="The numbers below are for the gear ratio above.">ⓘ</span></summary>
+                <summary><h3>Show me the details</h3> <span class="tip tipso-nounderline" tabindex="0" data-tipso="The numbers below are for the gear ratio above. Type a speed, current, stall load or stall voltage to get the gear ratio that gives it; that number stays fixed (outlined) while you change the rest, until you type a ratio.">ⓘ</span></summary>
                 <div class="form">
                 <div class="field">
-                    <label for="rot_f" data-tipso="Output speed with nothing pushing back">Free speed</label>
-                    <input id="rot_f" type="number" readonly>
+                    <label for="rot_f">Free speed</label>
+                    <input id="rot_f" class="drives" type="number" step="any">
                     <select id="rot_f-u"><option value="6.283">rev/s</option><option value="0.10472">rpm</option><option value="1">rad/s</option></select>
-                    <input id="lin_f" type="number" readonly>
+                    <input id="lin_f" class="drives" type="number" step="any">
                     <select id="lin_f-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select>
+                    <span class="tip tipso-nounderline" tabindex="0" data-tipso="Output speed with nothing pushing back">ⓘ</span>
                 </div>
                 <div class="field">
-                    <label for="rot_l" data-tipso="Output speed while pushing the load">Loaded speed</label>
-                    <input id="rot_l" type="number" readonly>
+                    <label for="rot_l">Loaded speed</label>
+                    <input id="rot_l" class="drives" type="number" step="any">
                     <select id="rot_l-u"><option value="6.283">rev/s</option><option value="0.10472">rpm</option><option value="1">rad/s</option></select>
-                    <input id="lin_l" type="number" readonly>
+                    <input id="lin_l" class="drives" type="number" step="any">
                     <select id="lin_l-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select>
+                    <span class="tip tipso-nounderline" tabindex="0" data-tipso="Output speed while pushing the load">ⓘ</span>
                 </div>
                 <div class="field">
-                    <label for="current" data-tipso="Current each motor draws while pushing the load at steady speed">Current per motor</label>
-                    <input id="current" type="number" readonly>
+                    <label for="current">Current per motor</label>
+                    <input id="current" class="drives" type="number" step="any">
                     <span>&nbsp;A</span>
+                    <span class="tip tipso-nounderline" tabindex="0" data-tipso="Current each motor draws while pushing the load at steady speed">ⓘ</span>
                 </div>
                 <div class="field">
-                    <label for="st_load" data-tipso="The most load the motors can push at this ratio: their stall torque, or less if the current limit is lower">Stall load</label>
-                    <input id="st_load" type="number" readonly>
+                    <label for="st_load">Stall load</label>
+                    <input id="st_load" class="drives" type="number" step="any">
                     <select id="st_load-u"><option value="4.448" class="imperial">lbs</option><option value="9.81">kg</option><option value="1" class="metric">N</option></select>
+                    <span class="tip tipso-nounderline" tabindex="0" data-tipso="The most load the motors can push at this ratio: their stall torque, or less if the current limit is lower">ⓘ</span>
                 </div>
                 <div class="field">
-                    <label for="st_volt" data-tipso="The voltage at which the motors could just barely hold the load">Stall voltage</label>
-                    <input id="st_volt" type="number" readonly>
+                    <label for="st_volt">Stall voltage</label>
+                    <input id="st_volt" class="drives" type="number" step="any">
                     <span>&nbsp;V</span>
+                    <span class="tip tipso-nounderline" tabindex="0" data-tipso="The voltage at which the motors could just barely hold the load">ⓘ</span>
                 </div>
                 <div class="field">
-                    <label for="eff" data-tipso="How much of the electrical power becomes motion">Motor efficiency</label>
+                    <label for="eff">Motor efficiency</label>
                     <input id="eff" type="number" readonly>
                     <span>&nbsp;%</span>
+                    <span class="tip tipso-nounderline" tabindex="0" data-tipso="How much of the electrical power becomes motion">ⓘ</span>
                 </div>
                 <div class="field max-buttons">
-                    <button class="max" id="max_power" type="button" data-tipso="Ratio where the motors put out the most power for this load">MAX POWER</button>
-                    <button class="max" id="max_eff" type="button" data-tipso="Ratio where the motors are most efficient for this load">MAX EFFICIENCY</button>
-                    <button class="max" id="stall" type="button" data-tipso="Ratio where the motors just barely stall on this load">STALL</button>
+                    <button class="max" id="max_power" type="button">MAX POWER</button>
+                    <button class="max" id="max_eff" type="button">MAX EFFICIENCY</button>
+                    <button class="max" id="stall" type="button">STALL</button>
+                    <span class="tip tipso-nounderline" tabindex="0" data-tipso="MAX POWER: Ratio where the motors put out the most power for this load. MAX EFFICIENCY: Ratio where the motors are most efficient for this load. STALL: Ratio where the motors just barely stall on this load.">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="min-ratio">Graph ratios from</label>

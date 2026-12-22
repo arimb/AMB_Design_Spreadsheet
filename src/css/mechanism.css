@@ -384,3 +384,7 @@ div#ff div.field > label:first-child {
 div#ratio-tester div.tester-grid small {
     color: var(--muted);
 }
+
+/* a details field the student typed into: the gear ratio is solved from it */
+input.drives.driving { outline: 2px solid var(--med-light); }
+input.drives.invalid { outline: 2px solid #c62828; }
