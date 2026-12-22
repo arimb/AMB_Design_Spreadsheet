@@ -63,20 +63,17 @@
 	All pressures are gauge pressures (psig) and the simulation is run discretely in time with timesteps of one second ($\Delta t = 1$ s, $t = 0 \dots 150$).\\
 
 	We know the energy of the system $E$ at any time can be represented by the pressure of the system $P$ times its volume $V$, $E = P \cdot V$. (For air at constant temperature $PV$ is also proportional to the amount of air, so $PV$ measures how much air is stored; differences in $PV$ are the same in gauge and absolute pressure, so gauge pressures can be used throughout.) We can find the energy of the system at any timestep by adding the total work done on the system during that time to the energy at the previous step. That work comes in the form of positive work done by the compressor and negative work done by the cylinders:
-
 	\begin{equation}
 		E_{n+1} = E_n + W_{tot} \implies
 		\left( P V \right)_{n+1} = \left( P V \right)_n + W_{comp} - \sum W_{cyl}
 	\end{equation}
 	\\
 	Since the volume of the system remains constant, we can divide by $V$ to get:
-
 	\begin{equation}
 		P_{n+1} = P_n + \frac{W_{comp} - \sum W_{cyl}}{V}
 	\end{equation}
 	\\
 	The pressure can't drop below atmospheric, so the page also clamps it at 0 psig, and every work term in a step is evaluated at the pressure $P = P_n$ at the start of that step:
-
 	\begin{equation}
 		P_{n+1} = \max\left( P_n + \frac{W_{comp} - \sum W_{cyl}}{V},\ 0 \right)
 	\end{equation}
@@ -84,7 +81,6 @@
 	\subsection*{Storage volume}
 
 	The page treats all the tanks as one tank. The volume $V$ it divides by is the \textbf{Total storage}: each tank's volume scaled by its rated pressure to the volume of a tank at 120 psig that would hold the same air,
-
 	\begin{equation}
 		V = \frac{1}{120} \sum_{\text{tanks}} V_{tank} \cdot \text{qty} \cdot P_{tank}
 	\end{equation}
@@ -94,19 +90,16 @@
 	\subsection*{Cylinders}
 
 	According to the laws of thermodynamics, the work done by compression/expansion of a gas at constant pressure can be represented by $W = P \cdot \Delta V$. In each actuation of the cylinder gas is allowed to expand twice, once when it extends and once when it retracts. So for each actuation, the work lost by a cylinder with cross-sectional area $A_c$ and length $L$ is:
-
 	\begin{equation}
 		W_{cyl} = \left( P \cdot A_c L \right)_{push} + \left( P \cdot A_c L \right)_{pull}
 	\end{equation}
 	\\
 	$L$ is constant between the extend and retract stroke, so it can be factored out. For the extend stroke, $A_c = \frac{\pi}{4} D^2$ for a piston of diameter $D$. For the retract stroke, $A_c = \frac{\pi}{4} \left( D^2 - d^2 \right)$ with rod diameter $d$. So the work used in each actuation cycle is:
-
 	\begin{equation}
 		W_{cyl} = \frac{\pi}{4} L \left[ D^2 P_{push} + \left( D^2 - d^2 \right) P_{pull} \right]
 	\end{equation}
 	\\
 	Here $P_{push}$ and $P_{pull}$ are the pressures each side is filled to, from atmospheric. That is the regulated working pressure, but a regulator can't supply more than the tanks hold: when the tank pressure $P$ is lower, the side only fills to $P$. So one cycle (extend and retract) uses:
-
 	\begin{equation}
 		W_{cycle} = \frac{\pi}{4} L \left[ D^2 \min(P_{push}, P) + \left( D^2 - d^2 \right) \min(P_{pull}, P) \right]
 	\end{equation}
@@ -123,13 +116,11 @@
 	\subsection*{Compressor}
 
 	Similar to the cylinders, we can represent the work done by the compressor as:
-
 	\begin{equation}
 		W_{comp} = \Delta V \cdot P = \dot{V}(P) \cdot \Delta t \cdot 1 \text{ atm}
 	\end{equation}
 	\\
 	Where $\dot{V}(P)$ is the compressor's volumetric flow rate as a function of the system pressure, measured at atmospheric pressure (hence multiplying by 1 atm). We approximate this function with a cubic fit of the manufacturer's flow curve, $\dot{V}(P) = c_0 + c_1 P + c_2 P^2 + c_3 P^3$, in CFM of free air. Converting CFM to in$^3$/s ($\times 1728/60$) and using 1 atm $= 14.7$ psi:
-
 	\begin{equation}
 		W_{comp} = \dot{V}(P) \cdot \frac{1728}{60} \cdot 14.7 \text{ psi} \cdot \Delta t
 	\end{equation}

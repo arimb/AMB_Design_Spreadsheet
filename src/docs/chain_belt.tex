@@ -57,7 +57,6 @@
 	\textbf{The math}\\
 	
 	The pitch diameter of a sprocket with $ n $ teeth is
-	
 	\begin{equation}
 		d_p = \frac{n \cdot p}{\pi}
 	\end{equation}
@@ -72,17 +71,15 @@
 	\end{figure}
 
 	Adding up the various sections of the chain path (two straight spans of length $ X $, an arc of angle $ 2\beta $ around sprocket 1 and an arc of angle $ 2\pi - 2\beta $ around sprocket 2), it is clear that:
-	
 	\begin{equation} \label{Lbase}
 		L = 2X + r_1 \cdot 2\beta + r_2 \cdot \left( 2\pi - 2\beta \right)
 	\end{equation}
 	\\
 	Using the Pythagorean theorem and trigonometry on the right triangle in the center of the diagram (hypotenuse $ D $, legs $ X $ and $ r_2 - r_1 $; each straight span is tangent to both sprockets, so it meets both radii at right angles), we can see that:
-	
 	\begin{equation} \label{X}
 		D^2 = X^2 + \left( r_2 - r_1 \right)^2 \implies X = \sqrt{D^2 - \left( r_2 - r_1 \right)^2}
+		\postdisplaypenalty=10000
 	\end{equation}
-	
 	\begin{equation} \label{beta}
 		\cos \beta = \frac{r_2 - r_1}{D} \implies \beta = \cos^{-1} \left( \frac{r_2 - r_1}{D} \right)
 	\end{equation}
@@ -90,7 +87,6 @@
 	Since it is squared, the order of $ r_1 $ and $ r_2 $ does not matter in (\ref{X}), but it does in (\ref{beta}): $ \cos^{-1}(-x) = \pi - \cos^{-1}(x) $, so swapping them would give the wrap angle of the other sprocket. (An earlier version of this document wrote $ \cos^{-1} \left( \frac{r_1 - r_2}{D} \right) $ here, which is only correct for equal sprockets; the calculator has always used the form above.) When sprocket 2 is the larger one, $ \beta < \frac{\pi}{2} $, so the smaller sprocket 1 has the shorter wrap, as expected.\\
 	
 	Substituting (\ref{X}) and (\ref{beta}) into (\ref{Lbase}) gives:
-	
 	\begin{gather} \label{L}
 	\begin{aligned}
 		L &= 2 \sqrt{D^2 - (r_2 - r_1)^2} + r_1 \cdot 2 \cos^{-1} \left( \frac{r_2 - r_1}{D} \right) + r_2 \cdot \left( 2\pi - 2\cos^{-1} \left( \frac{r_2 - r_1}{D} \right) \right) \\

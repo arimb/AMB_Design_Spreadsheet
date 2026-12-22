@@ -66,16 +66,15 @@
 	These two questions simulate the shot step by step from its launch until it reaches the target or hits the floor. With \textbf{Include drag \& spin} checked, the simulation adds air drag and backspin lift (Magnus force) on a round ball; otherwise only gravity acts.\\
 	
 	We have a ball of radius $ r $ and mass $ m $, moving at velocity $ \bar{v} $ with backspin $ \bar{\omega} $. The ball has cross-sectional area $ A_c = \pi r^2 $, and drag and lift coefficients $ C_D $ and $ C_L $ respectively. There are three forces acting on the ball: the gravity force $ F_g $, drag force $ F_D $, and lift force $ F_L $. In vector form:
-	
 	\begin{equation}
 		F_g = m g \left( - \hat{y} \right)
+		\postdisplaypenalty=10000
 	\end{equation}
-	
 	\begin{equation}
 		F_D = \frac{1}{2} \rho \left| \bar{v} \right|^2 A_c C_D \left( - \hat{v} \right)
 		= \frac{\pi}{2} \rho r^2 v^2 C_D \left( -\hat{v} \right)
+		\postdisplaypenalty=10000
 	\end{equation}
-	
 	\begin{equation}
 		F_L = \frac{1}{2} \rho \left| \bar{v} \right|^2 A_c C_L \left( \hat{\omega} \times \hat{v} \right)
 		= \frac{\pi}{2} \rho r^2 v^2 C_L \left( \hat{\omega} \times \hat{v} \right)
@@ -84,7 +83,6 @@
 	where $ \rho = 1.2754\ \frac{\text{kg}}{\text{m}^3} $ is the air density and $ g = 9.8\ \frac{\text{m}}{\text{s}^2} $. $ C_L $ comes from the backspin (see the last section).\\
 	
 	We will define $ \theta_v $ as the angle of $ \hat{v} $ counter-clockwise relative to $ + \hat{x} $. So we can combine the $ x $ and $ y $ components of all the forces:
-	
 	\begin{gather}
 	\begin{aligned}
 		m a_x = \sum F_x &= -F_L \sin \theta_v - F_D \cos \theta_v \\
@@ -92,7 +90,6 @@
 		&= - \frac{\pi}{2} \rho r^2 v \left( C_L \cdot v_y + C_D \cdot v_x \right)
 	\end{aligned}
 	\end{gather}
-	
 	\begin{gather}
 		\begin{aligned}
 			m a_y = \sum F_y &= F_L \cos \theta_v - F_D \sin \theta_v - F_g \\
@@ -102,7 +99,6 @@
 	\end{gather}
 	\\
 	Starting at $ \bar{x} = (0, h_0) $ with $ \bar{v} = v_0 \angle \theta_0 $, each time step of $ dt = 1 $ ms calculates $ \bar{a} $ from the current velocity, then moves the ball:
-	
 	\begin{equation}
 		\bar{v}_{i+1} = \bar{v}_i + \bar{a} \cdot dt \qquad\implies\qquad
 		\bar{x}_{i+1} = \bar{x}_{i} + \bar{v}_i \cdot dt + \tfrac{1}{2} \bar{a} \cdot dt^2
@@ -118,7 +114,6 @@
 	The last step is then interpolated back to exactly $ x = d $ (or $ y = h_{target} $), and the results are read there: the height or distance, and the arrival angle $ \theta_{target} = \tan^{-1} \left( v_y / v_x \right) $. If the ball reaches the floor ($ y < 0 $) first, or a Falling shot tops out below $ h_{target} $, there is no answer.\\
 	
 	Without drag and spin these match the parabolic trajectory equations (derived in the next section), giving the height at a distance, or the distance at a height from the quadratic formula:
-	
 	\begin{gather}
 	\begin{aligned}
 		h_{target} &= h_0 + d \cdot \tan \theta_0 - \frac{g \cdot d^2}{2 v_0^2 \cos^2 \theta_0} \iff \\
@@ -127,7 +122,6 @@
 	\end{gather}
 	\\
 	where the $ - $ root is the Rising crossing and the $ + $ root the Falling one; with a negative square root argument the shot never reaches $ h_{target} $. And the arrival angle:
-	
 	\begin{equation}
 		\theta_{target} = \tan^{-1} \left( 2\ \frac{h_{target} - h_0}{d} - \tan \theta_0 \right)
 	\end{equation}
@@ -138,70 +132,60 @@
 	This question calculates the launch speed and angle needed to arrive at the target with the given angle, without drag or spin. \\
 	
 	Starting with basic projectile motion equations:
-	
 	\begin{equation} \label{Dx}
 		\Delta x = v_0 \cos \theta_0 \cdot t
+		\postdisplaypenalty=10000
 	\end{equation}
-	
 	\begin{equation} \label{Dy}
 		\Delta y = v_0 \sin \theta_0 \cdot t - \tfrac{1}{2} g \cdot t^2
+		\postdisplaypenalty=10000
 	\end{equation}
-	
 	\begin{equation} \label{th_target}
 		\theta_{target} = \tan^{-1} \left( \frac{v_{y, target}}{v_{x, target}} \right) = \tan^{-1} \left( \frac{v_0 \sin \theta_0 - g \cdot t}{v_0 \cos \theta_0} \right)
 	\end{equation}
 	\\
 	Solving (\ref{Dx}) for $ t = \frac{\Delta x}{v_0 \cos \theta_0} $ and substituting into (\ref{Dy}) gives:
-	
 	\begin{equation}
 		\Delta y = \Delta x \cdot \tan \theta_0 - \frac{g \cdot \left( \Delta x \right)^2}{2 v_0^2 \cos^2 \theta_0}
 	\end{equation}
 	\\
 	And with $ \Delta x = d $ and $ \Delta y = h_{target} - h_0 $:
-	
 	\begin{equation} \label{hf}
 		h_{target} = h_0 + d \cdot \tan \theta_0 - \frac{g \cdot d^2}{2 v_0^2 \cos^2 \theta_0}
 	\end{equation}
 	\\
 	Substituting $ t $ from (\ref{Dx}) into (\ref{th_target}):
-	
 	\begin{equation} \label{dtan}
 		\theta_{target} = \tan^{-1} \left( \frac{v_0 \sin \theta_0 - g \cdot \frac{\Delta x}{v_0 \cos \theta_0}}{v_0 \cos \theta_0} \right)
 		 = \tan^{-1} \left( \tan \theta_0 - \frac{g \cdot d}{v_0^2 \cos^2 \theta_0} \right)
 	\end{equation}
 	\\
 	Further substituting in (\ref{hf}), which gives $ \frac{g \cdot d}{v_0^2 \cos^2 \theta_0} = 2 \tan \theta_0 - 2 \frac{h_{target} - h_0}{d} $, and simplifying gives:
-	
 	\begin{equation}
 		\theta_{target} = \tan^{-1} \left( 2 \frac{h_{target} - h_0}{d} - \tan \theta_0 \right)
 	\end{equation}
 	\\
 	Which can easily be solved for $ \theta_0 $:
-	
 	\begin{equation}
 		\theta_0 = \tan^{-1} \left( 2 \frac{h_{target} - h_0}{d} - \tan \theta_{target} \right)
 	\end{equation}
 	\\
 	We can then substitute this $ \theta_0 $ back into (\ref{dtan}):
-	
 	\begin{equation}
 		\tan \theta_{target} - \tan \theta_0 = - \frac{g \cdot d}{v_0^2 \cos^2 \theta_0}
 	\end{equation}
 	\\
 	The right side is negative for any real launch, so $ \tan \theta_0 - \tan \theta_{target} > 0 $. Multiplying by $ -1 $ and solving for $ v_0 $:
-	
 	\begin{equation}
 		v_0 = \sec \theta_0 \cdot \sqrt{\frac{g \cdot d}{\tan \theta_0 - \tan \theta_{target}}}
 	\end{equation}
 	\\
 	The square root needs $ \tan \theta_0 > \tan \theta_{target} $. With $ \tan \theta_0 $ from above,
-	
 	\begin{equation}
 		\tan \theta_0 - \tan \theta_{target} = 2 \left( \frac{h_{target} - h_0}{d} - \tan \theta_{target} \right)
 	\end{equation}
 	\\
 	so this works out to
-	
 	\begin{equation}
 		\theta_{target} < \tan^{-1} \left( \frac{h_{target} - h_0}{d} \right)
 	\end{equation}
@@ -221,25 +205,21 @@
 	Determining the drag coefficient is more complicated. Earlier versions calculated the Reynolds number of the ball and used that to find the drag coefficient, but this method was not very accurate as typical values often fell in the transition range between laminar and turbulent flow. Instead, the recommended method now involves experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.\\
 	
 	We will define a constant $ \alpha = \frac{\pi}{2 m} \rho r^2 C_D  $. In this case, the motion equation is:
-	
 	\begin{equation}
 		m a = m \frac{dv}{dt} = \sum F = F_D - F_g = \alpha m v^2 (t) - m g
 	\end{equation}
 	\\
 	This differential equation can be solved for $ v(t) $ with initial condition $ v(0) = 0 $:
-	
 	\begin{equation}
 		v(t) = -\sqrt{\frac{g}{\alpha}} \tanh \left( \sqrt{\alpha g} \cdot t \right)
 	\end{equation}
 	\\
 	This can then be integrated with initial condition $ x(0) = h $ to get the position equation:
-	
 	\begin{equation}
 		x(t) = h - \frac{1}{\alpha} \ln \left( \cosh \left( \sqrt{g \alpha} \cdot t \right) \right)
 	\end{equation}
 	\\
 	So solving for the time the ball hits the ground, $ x(t) = 0 $, gives:
-	
 	\begin{equation}
 		t = \frac{1}{\sqrt{g \alpha}} \cosh^{-1} \left( \exp \left( \alpha \cdot h \right) \right)
 	\end{equation}
@@ -253,7 +233,6 @@
 	\end{figure}
 	
 	We can now find $ C_D $ using the definition of $ \alpha $:
-	
 	\begin{equation}
 		C_D = \frac{2\alpha \cdot m}{\pi \rho \cdot r^2}
 	\end{equation}
