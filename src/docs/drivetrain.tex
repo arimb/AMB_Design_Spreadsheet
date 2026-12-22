@@ -98,7 +98,6 @@
 		R = \frac{12}{I_s}
 	\end{equation}
 	\\
-	Earlier versions of this page used $ k_e = 12/\omega_f $ and $ R = 12/(I_s - I_f) $, which drop the free current from both spec points; they leave $ R $ and $ k_e $ low by $ I_f/(I_s - I_f) $ and $ I_f/I_s $, about 2\% for a NEO or CIM.\\
 
 	The rotational output speed of the motor is equal to the robot's velocity divided by the wheel radius $ r $, and multiplied by the gear ratio $ G $: $ \omega = v \, G / r $. Ignoring the battery, we can calculate the total current draw across all $ n $ motors (with $ R_1 = 12/I_{s,1} $ the resistance of one motor) as:
 	\begin{equation}
@@ -174,7 +173,6 @@
 		v = v_{prev} + a \cdot dt \qquad\implies\qquad x = x_{prev} + v_{prev} \cdot dt + \tfrac{1}{2} a \cdot dt^2
 	\end{equation}
 	\\
-	(Earlier versions used the new $ v $ in place of $ v_{prev} $ in the position, which moves the robot $ a \, dt^2 $ too far per timestep.)\\
 
 	\textbf{Voltage ramp.} At the end of each timestep, $ V_{cmd} $ moves toward its target: $ V_{rest} $ while driving; while stopping, 0 for brake and coast, and $ -V_{rest} $ for drive backwards. It changes by at most the voltage ramp times $ dt $ per timestep (1200 V/s if the field is blank, about 10 ms from 0 to full voltage).
 

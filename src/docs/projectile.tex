@@ -52,10 +52,32 @@
 			\item \textbf{How far to reach a height?} From the launch, the target \textbf{Height} and whether it is reached \textbf{Rising} or \textbf{Falling}, finds the target \textbf{Distance} and \textbf{Angle up}.
 			\item \textbf{What launch do I need?} From the launch \textbf{Height} and the target's \textbf{Distance}, \textbf{Height} and \textbf{Angle up}, finds the launch \textbf{Speed} and \textbf{Angle up}. This one assumes no air.
 		\end{itemize}
-		\item \textbf{Launch:} Height (starts at 0 ft), Speed (30 ft/s), Angle up ($55^\circ$).
-		\item \textbf{Target:} Distance (15 ft), Height, Reached while Rising/Falling, Angle up. A shot passes most heights twice, once on the way up and once on the way down; Rising/Falling picks which one.
-		\item \textbf{Drag \& spin} (off unless \textbf{Include drag \& spin} is checked): Drag coefficient (0.5), Ball diameter (7 in), Ball mass (0.31 lb), Avg. backspin (10 rev/s). Only used by the first two questions.
-		\item \textbf{Obstacle} (off unless \textbf{Check an obstacle} is checked): Distance (6 ft) and Height (4 ft) of something the shot must pass over, such as a defending robot. The \textbf{Clearance} result (in or mm) is how far the shot passes above its top; negative means it hits. The ball's own size is not counted.
+		\item \textbf{Launch:} how the ball leaves the shooter.
+		\begin{itemize}
+			\item \textbf{Height} $ h_0 $: height of the ball off the floor when it leaves the shooter.
+			\item \textbf{Speed} $ v_0 $: speed of the ball when it leaves the shooter.
+			\item \textbf{Angle up} $ \theta_0 $: direction the ball travels at launch, up from horizontal.
+		\end{itemize}
+		\item \textbf{Target:} where the shot should go.
+		\begin{itemize}
+			\item \textbf{Distance} $ d $: horizontal distance from the launch point to the target.
+			\item \textbf{Height} $ h_{target} $: height of the target off the floor.
+			\item \textbf{Reached while} Rising or Falling: a shot passes most heights twice, once on the way up and once on the way down; this picks which one.
+			\item \textbf{Angle up} $ \theta_{target} $: direction the ball travels when it reaches the target, up from horizontal (negative when falling).
+		\end{itemize}
+		\item \textbf{Drag \& spin} (off unless \textbf{Include drag \& spin} is checked; only used by the first two questions, and only for round balls):
+		\begin{itemize}
+			\item \textbf{Drag coefficient} $ C_D $ : how strongly the air slows the ball (about 0.5 for a smooth ball). See Experimentally Determining Drag and Lift Coefficients to measure it.
+			\item \textbf{Ball diameter} $ 2r $: sets the area the air pushes on.
+			\item \textbf{Ball mass} $ m $: a heavier ball is slowed less by the same air force.
+			\item \textbf{Avg. backspin} $ \omega $: average spin of the ball during its flight. Backspin lifts the ball (the Magnus effect).
+		\end{itemize}
+		\item \textbf{Obstacle} (off unless \textbf{Check an obstacle} is checked): something the shot must pass over, such as a defending robot.
+		\begin{itemize}
+			\item \textbf{Distance} $ x_{obs} $: horizontal distance from the launch point to the obstacle.
+			\item \textbf{Height} $ h_{obs} $: height of the top of the obstacle off the floor.
+			\item \textbf{Clearance} (result, in or mm): how far the ball passes above the top of the obstacle; negative means it hits. The ball's own size is not counted.
+		\end{itemize}
 	\end{enumerate}
 	
 	The \textbf{Answer} card states the result in a sentence and draws the shot (equal scales on both axes, the floor along the bottom, the obstacle as a red bar, the target as a green dot). When there is no answer it says why: the shot lands before the target distance, it never gets up to the target height (its highest point is given), it starts above the height so never reaches it while rising, or no launch can arrive at the requested angle.
@@ -202,7 +224,7 @@
 	
 	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. The \textbf{Avg. backspin} is assumed constant throughout the flight, and the simulation calculates the lift coefficient from the spin factor at each time step.\\
 	
-	Determining the drag coefficient is more complicated. Earlier versions calculated the Reynolds number of the ball and used that to find the drag coefficient, but this method was not very accurate as typical values often fell in the transition range between laminar and turbulent flow. Instead, the recommended method now involves experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.\\
+	Determining the drag coefficient is more complicated. Calculating it from the Reynolds number of the ball is not very accurate, as typical values often fall in the transition range between laminar and turbulent flow. Instead, the recommended method is experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.\\
 	
 	We will define a constant $ \alpha = \frac{\pi}{2 m} \rho r^2 C_D  $. In this case, the motion equation is:
 	\begin{equation}

@@ -1,10 +1,11 @@
 # Changed src/docs/*.pdf vs HEAD, pages side by side, changed words highlighted -> docs_changes.html (repo root)
-# Usage: PYTHONIOENCODING=utf-8 python scripts/docs_pdf_diff.py "$(pwd -W)"   (needs MiKTeX poppler tools)
+# Usage: PYTHONIOENCODING=utf-8 python scripts/docs_pdf_diff.py "$(pwd -W)" [base commit, default HEAD]   (needs MiKTeX poppler tools)
 import base64, difflib, glob, html, os, re, subprocess, sys, tempfile
 root = sys.argv[1]
+BASE = sys.argv[2] if len(sys.argv) > 2 else "HEAD"
 BIN = "C:/Users/Ari/AppData/Local/Programs/MiKTeX/miktex/bin/x64/"  # poppler tools with -bbox
 run = lambda *a: subprocess.run(a, cwd=root, capture_output=True)
-names = [n for n in run("git", "diff", "--name-only", "HEAD", "--", "src/docs/*.pdf").stdout.decode().split()
+names = [n for n in run("git", "diff", "--name-only", BASE, "--", "src/docs/*.pdf").stdout.decode().split()
          if not n.endswith("all_docs.pdf")]  # merge of the others
 tmp = tempfile.mkdtemp()
 PAGE = re.compile(r'<page width="([\d.]+)" height="([\d.]+)">')
@@ -34,7 +35,7 @@ out, summary = [], []
 for n in names:
     base = os.path.basename(n)[:-4]
     old = os.path.join(tmp, base + "_old.pdf")
-    open(old, "wb").write(run("git", "show", "HEAD:" + n).stdout)
+    open(old, "wb").write(run("git", "show", BASE + ":" + n).stdout)
     new = os.path.join(root, n)
     wa, wb = words(old), words(new)
     sm = difflib.SequenceMatcher(None, [w[5] for w in wa], [w[5] for w in wb], autojunk=False)
@@ -45,7 +46,7 @@ for n in names:
         for w in wb[j1:j2]: mb.setdefault(w[0], []).append(w[1:5])
     a, b = images(old, os.path.join(tmp, base + "_o")), images(new, os.path.join(tmp, base + "_n"))
     summary.append(f"<a href='#{base}'>{base}.pdf</a> ({len(a)}→{len(b)} pages, {round(100*sm.ratio())}% same)")
-    out.append(f"<h2 id='{base}'>{base}.pdf</h2><table><tr><th>before (last commit)</th><th>after</th></tr>")
+    out.append(f"<h2 id='{base}'>{base}.pdf</h2><table><tr><th>before ({BASE})</th><th>after</th></tr>")
     for i in range(max(len(a), len(b))):
         ca = render(a[i], ma.get(i, []), "del") if i < len(a) else "<i>(no page)</i>"
         cb = render(b[i], mb.get(i, []), "ins") if i < len(b) else "<i>(no page)</i>"

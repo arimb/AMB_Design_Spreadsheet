@@ -81,6 +81,12 @@ from = "/startup"
 to = "/pages/startup.html"
 status = 200
 
+# The Startup docs are a section of the Mechanism docs; keep old links to the PDF working
+[[redirects]]
+from = "/docs/startup.pdf"
+to = "/docs/mechanism.pdf"
+status = 301
+
 [[redirects]]
 from = "/*"
 to = "/pages/:splat"
