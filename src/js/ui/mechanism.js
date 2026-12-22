@@ -51,6 +51,7 @@ $(function(){
     let followRecommendation = !initialParams.get("rat") && !driver;
     let last = null;  // {ss, radius, load} from the latest recompute, for the MAX buttons
     let ratioChart, simChart, pending;
+    let detailCharts = [];  // speed, current, stall voltage and efficiency against the ratio, in "Show me the details"
     function schedule() {
         clearTimeout(pending);
         pending = setTimeout(recompute, 30);
@@ -306,7 +307,7 @@ $(function(){
         const vs = volt / 12;
         const ss = { wf: wf0 * vs, Ts: Ts0 * vs * eff * n, If: If0 * vs * n, Is: Is0 * vs * n, currentLimit: limit * n, radius, load, motorCount: n, voltage: volt,
             rotFUnit: num("#rot_f-u"), linFUnit: num("#lin_f-u"), stLoadUnit: 1, rotLUnit: num("#rot_l-u"), linLUnit: num("#lin_l-u") };
-        last = { ss, radius, load };
+        last = { ss, radius, load, limit };
         // these ratios are 0 (or infinite) without a load, or without free current for MAX EFFICIENCY
         $("#max_power, #stall").prop("disabled", !(load > 0));
         $("#max_eff").prop("disabled", !(load > 0 && ss.If > 0));
@@ -507,6 +508,59 @@ $(function(){
                 }
             }
         });
+        drawRatioDetails(minR, maxR, ratio);
+    }
+
+    $("#details").on("toggle", function(){ if (this.open) schedule(); });  // the detail graphs are only drawn while open
+
+    // The old Ratio page's graph, split up so each quantity gets its own readable axis
+    function drawRatioDetails(minR, maxR, ratio) {
+        detailCharts.forEach(c => c.destroy());
+        detailCharts = [];
+        if (!$("#details").prop("open") || !graphData || !last) return;
+        const ratios = graphData.sweep.map(s => s.ratio);
+        const vals = ratios.map(r => MechanismMath.calculateMechanismValues(last.ss, r));
+        const series = (i, f = v => v) => ratios.map((x, k) => { const y = f(vals[k][i]); return { x, y: Number.isFinite(y) && y >= 0 ? y : null }; });
+        const lin = presetOf() ? presetOf().target.unitKind === "lin" : false;
+        const unit = sel => $(sel + " option:selected").text();
+        const [fi, li] = lin ? [1, 4] : [0, 3];
+        const [fu, lu] = lin ? ["#lin_f-u", "#lin_l-u"] : ["#rot_f-u", "#rot_l-u"];
+        const flat = y => [{ x: minR, y }, { x: maxR, y }];
+        const line = (label, data, color, extra) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, ...extra });
+        const graphs = [
+            ["ratio-speed", `Speed (${unit(fu)})`, [
+                line("Free speed", series(fi), BLUE),
+                line("Loaded speed", series(li, v => v * num(lu) / num(fu)), GREEN)]],  // in the free speed's unit, to share the axis
+            ["ratio-current", "Current per motor (A)", [line("Current per motor", series(5), ORANGE),
+                ...(last.limit < Infinity ? [line("Current limit", flat(last.limit), ORANGE, { borderDash: [2, 3], borderWidth: 1 })] : [])]],
+            ["ratio-volt", "Stall voltage (V)", [line("Stall voltage", series(6), "#7b3fa0"), line("Battery", flat(last.ss.voltage), "#7b3fa0", { borderDash: [2, 3], borderWidth: 1 })]],
+            ["ratio-eff", "Motor efficiency (%)", [line("Motor efficiency", series(7, v => v * 100), "#333")]],
+        ];
+        const font = { size: 14 };  // bigger than Chart.js's 12 px, to read easily
+        for (const [id, title, datasets] of graphs) {
+            const yMax = Math.max(...datasets.flatMap(d => d.data.map(p => p.y ?? 0))) * 1.05 || 1;
+            if (ratio > 0) datasets.push(line("Your ratio", [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], RED, { borderDash: [5, 5] }));
+            detailCharts.push(new Chart(id, {
+                type: "line",
+                data: { datasets },
+                options: {
+                    aspectRatio: 1.6,
+                    animation: { duration: 0 },
+                    interaction: { mode: "nearest", axis: "x", intersect: false },
+                    onClick: (e, _, chart) => setRatio(chart.scales.x.getValueForPixel(e.x)),
+                    scales: {
+                        x: { type: "logarithmic", min: minR, max: maxR, title: { display: true, text: "Gear ratio (X:1)", font },
+                            ticks: { autoSkip: false, maxRotation: 0, callback: logTick, font } },
+                        y: { min: 0, title: { display: true, text: title, font }, ticks: { font } }  // auto top, so the ticks land on round numbers
+                    },
+                    plugins: {
+                        legend: { labels: { filter: item => item.text !== "Your ratio", boxHeight: 2, font } },
+                        tooltip: { filter: item => item.dataset.label !== "Your ratio",
+                            callbacks: { title: items => `${fmtR(items[0].parsed.x)}:1 (click to use)`, label: item => `${item.dataset.label}: ${nice(item.parsed.y)}` } }
+                    }
+                }
+            }));
+        }
     }
 
     function drawSimGraph(sim, p, n, limit) {

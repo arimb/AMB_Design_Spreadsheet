@@ -327,8 +327,31 @@ button.max:disabled {
     cursor: not-allowed;
 }
 
-canvas#ratio-graph {
+canvas#ratio-graph, div#ratio-details canvas {
     cursor: crosshair;
+}
+/* speed, current, stall voltage and efficiency against the ratio: two across, one across on phones
+   (flex, not grid: grid rows kept each graph's first, full-width height) */
+div#ratio-details {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 16px;
+}
+h4#ratio-details-title {
+    margin: 2em 0 0 0;  /* space between the numbers and the graphs */
+    padding-top: 1em;
+    border-top: 1px solid var(--med-light);
+}
+p.ratio-details-notes {
+    margin: 4px 0 8px 0;
+    color: var(--muted);
+    line-height: 1.45;
+}
+div#ratio-details > div {
+    display: block;
+    position: relative;  /* Chart.js sizes the canvas from this box */
+    flex: 1 1 380px;
+    min-width: 0;  /* lets Chart.js shrink with the card */
 }
 
 details#h-adv {
