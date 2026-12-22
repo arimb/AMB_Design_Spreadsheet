@@ -63,7 +63,7 @@ div.answer {
 }
 
 div.answer-main {
-    flex: 1 1 auto;
+    flex: 1 1 300px;  /* not auto: a long message's width would push the gear builder below */
     flex-direction: column;
     min-width: 0;
 }
@@ -350,8 +350,8 @@ p.ratio-details-notes {
 div#ratio-details > div {
     display: block;
     position: relative;  /* Chart.js sizes the canvas from this box */
-    flex: 1 1 380px;
-    min-width: 0;  /* lets Chart.js shrink with the card */
+    flex: 0 1 calc(50% - 8px);  /* half width even when alone (no load: speed only) */
+    min-width: min(380px, 100%);  /* one across on phones */
 }
 
 details#h-adv {

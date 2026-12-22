@@ -298,8 +298,14 @@ $(function(){
 
         if (!(wf0 > 0 && Ts0 > 0 && Is0 > If0 && If0 >= 0))
             return showMessage("Fill in the motor specs (under <b>Motor specs</b>) to see results.");
-        if (!(radius > 0 && mass > 0 && target.value > 0 && volt > 0 && eff > 0))
-            return showMessage("Fill in a radius, weight, goal, voltage and efficiency above zero to see results.");
+        if (!(radius > 0 && volt > 0 && eff > 0))
+            return showMessage("Fill in a radius, voltage and efficiency above zero to see results.");
+        // Without a weight or goal there's no motion to simulate: show only the steady-state numbers (in the details)
+        const missing = [!(mass > 0) && "weight", !(target.value > 0) && "goal"].filter(Boolean);
+        const partial = missing.length > 0;
+        $("#graph-ratio, #graph-sim, #ff").toggle(!partial);
+        if (partial && !wasPartial) $("#details").prop("open", true);  // its toggle event redraws
+        wasPartial = partial;
 
         const p = { wf: wf0, Ts: Ts0 * eff * n, If: If0 * n, Is: Is0 * n, voltage: volt, currentLimit: limit * n,
             radius, mass, load, target, stopType: byPos ? $("#stop-type").val() : "At Speed", dt: Math.max(0.5, num("#dt") || 1) / 1000 };  // floor: a tiny step from an old link would hang the page
@@ -308,6 +314,11 @@ $(function(){
         const ss = { wf: wf0 * vs, Ts: Ts0 * vs * eff * n, If: If0 * vs * n, Is: Is0 * vs * n, currentLimit: limit * n, radius, load, motorCount: n, voltage: volt,
             rotFUnit: num("#rot_f-u"), linFUnit: num("#lin_f-u"), stLoadUnit: 1, rotLUnit: num("#rot_l-u"), linLUnit: num("#lin_l-u") };
         last = { ss, radius, load, limit };
+        // with no load, the "while pushing the load" numbers are just the free ones (or zero): leave them out
+        const LOADED = ["rot_l", "lin_l", "current", "st_volt"];
+        $("#rot_l, #current, #st_volt, #eff").closest(".field").toggle(load > 0);
+        $("#ratio-current, #ratio-volt, #ratio-eff").parent().toggle(load > 0);
+        if (!(load > 0) && LOADED.includes(driver)) stopDriving();
         // these ratios are 0 (or infinite) without a load, or without free current for MAX EFFICIENCY
         $("#max_power, #stall").prop("disabled", !(load > 0));
         $("#max_eff").prop("disabled", !(load > 0 && ss.If > 0));
@@ -317,7 +328,13 @@ $(function(){
         const holdOk = r => A.holdCheck(maxPush(r), load).level !== "bad";
 
         const key = $("#preset").val(), steadyOnly = key === "roller";
-        const rec = steadyOnly ? steadyRecommendation(ss, radius, load, target) : sweepRecommendation(p, ss, radius, load, target, key, holdOk);
+        let rec = null;
+        if (partial) {
+            graphData = null;
+            $("#recommendation").html(`<b>Fill in a ${missing.join(" and ")} above zero</b> to get a recommended gear ratio and see how long it takes. ` +
+                "The speeds, current and stall numbers for your ratio are in <b>Show me the details</b> below.");
+        } else
+            rec = steadyOnly ? steadyRecommendation(ss, radius, load, target) : sweepRecommendation(p, ss, radius, load, target, key, holdOk);
         if (rec && followRecommendation)
             $("#rat").val(fmtR(rec.best));
         $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");  // hidden, not removed, so the centered row keeps its width
@@ -337,7 +354,7 @@ $(function(){
 
         const ratio = num("#rat");
         if (!(ratio > 0)) {
-            if (!steadyOnly) drawRatioGraph(rec, p.tmax, ratio, Infinity);
+            if (!steadyOnly && !partial) drawRatioGraph(rec, p.tmax, ratio, Infinity);
             $("#checks").html('<li class="info"><span class="mark">ℹ</span>Enter a gear ratio to check it.</li>');
             return;
         }
@@ -348,7 +365,9 @@ $(function(){
         if (!driverOk)
             checks.push({ level: "bad", text: `No gear ratio gives that ${$(`label[for=${driver.replace("lin_", "rot_")}]`).text().toLowerCase()} with this motor and load. The numbers below are for ${fmtR(ratio)}:1` });
         let sim, simP, time;
-        if (steadyOnly) {
+        if (partial) {
+            // nothing to check against a goal
+        } else if (steadyOnly) {
             // loaded surface speed vs the target
             const v = ss.wf / ratio * (1 - load * radius / (ss.Ts * ratio)), linU = num("#stop-vel-lin-u");
             const show = x => `${nice(x * radius / linU)} ${$("#stop-vel-lin-u option:selected").text()}`;
@@ -369,7 +388,7 @@ $(function(){
         checks.push(hold);
         // "while moving" current makes no sense if it can't move
         if (hold.level !== "bad") {
-            checks.push(A.currentCheck(vals[5], limit));
+            if (load > 0) checks.push(A.currentCheck(vals[5], limit));  // with no load it's just the free current
             if (load > 0 && vals[7] > 0 && vals[7] < 0.4) {
                 const best = ss.If > 0 ? radius * load / ss.Ts * (1 + Math.sqrt(ss.Is / ss.If)) : 0;
                 checks.push({ level: "warn", text: `Motors turn only ${(vals[7] * 100).toFixed(0)}% of their power into motion; the rest becomes heat.` +
@@ -391,9 +410,14 @@ $(function(){
         ids.forEach((id, i) => { if (id !== driver) $(`#${id}`).removeData("full-val").val(nice(vals[i])); });  // keep what the student typed
 
         showFeedforward({ key, ratio, radius, mass, load, wf0, Ts0, eff, n, kG: vals[6], gravity: byPos && load > 0 && key !== "roller" && key !== "flywheel" });
-        if (!steadyOnly) {
+        if (!steadyOnly && !partial) {
             drawRatioGraph(rec, p.tmax, ratio, time);
             drawSimGraph(sim, simP, n, limit);
+        } else {
+            // no ratio sweep to follow: the graph range fields, or 5x either side of the ratio
+            const userMin = num("#min-ratio"), userMax = num("#max-ratio");
+            if (userMin > 0 && userMax > userMin) drawRatioDetails(userMin, userMax, ratio);
+            else drawRatioDetails(ratio / 5, ratio * 5, ratio);
         }
     }
 
@@ -409,7 +433,7 @@ $(function(){
     }
 
     // Everything else: sweep ratios, zoom the graph to the useful range, pick the fastest
-    let graphData = null;
+    let graphData = null, wasPartial = false;
     function sweepRecommendation(p, ss, radius, load, target, key, holdOk) {
         const userMin = num("#min-ratio"), userMax = num("#max-ratio");
         const manual = userMin > 0 && userMax > userMin;
@@ -459,7 +483,7 @@ $(function(){
             ["kS", "measure it", "Raise the voltage slowly until it just starts to move"],
             ...(f.gravity ? [["kG", `${nice(f.kG)} V`, f.key === "arm" ? "Holds the arm level (use with cos of the arm angle)" : "Holds it still against gravity"]] : []),
             ["kV", `${nice(kV)} V per ${name}/s`, "Voltage per unit of speed"],
-            ["kA", `${nice(kA)} V per ${name}/s²`, "Voltage per unit of acceleration"]
+            ...(f.mass > 0 ? [["kA", `${nice(kA)} V per ${name}/s²`, "Voltage per unit of acceleration"]] : [])  // needs the weight
         ];
         $("#ff-table").html(rows.map(([k, v, why]) => `<tr><th>${k}</th><td>${v}</td><td><small class="hint">${why}</small></td></tr>`).join(""));
     }
@@ -517,8 +541,8 @@ $(function(){
     function drawRatioDetails(minR, maxR, ratio) {
         detailCharts.forEach(c => c.destroy());
         detailCharts = [];
-        if (!$("#details").prop("open") || !graphData || !last) return;
-        const ratios = graphData.sweep.map(s => s.ratio);
+        if (!$("#details").prop("open") || !last || !(minR > 0 && maxR > minR)) return;
+        const ratios = Array.from({ length: 61 }, (_, i) => minR * (maxR / minR) ** (i / 60));
         const vals = ratios.map(r => MechanismMath.calculateMechanismValues(last.ss, r));
         const series = (i, f = v => v) => ratios.map((x, k) => { const y = f(vals[k][i]); return { x, y: Number.isFinite(y) && y >= 0 ? y : null }; });
         const lin = presetOf() ? presetOf().target.unitKind === "lin" : false;
@@ -530,14 +554,14 @@ $(function(){
         const graphs = [
             ["ratio-speed", `Speed (${unit(fu)})`, [
                 line("Free speed", series(fi), BLUE),
-                line("Loaded speed", series(li, v => v * num(lu) / num(fu)), GREEN)]],  // in the free speed's unit, to share the axis
+                ...(last.load > 0 ? [line("Loaded speed", series(li, v => v * num(lu) / num(fu)), GREEN)] : [])]],  // in the free speed's unit, to share the axis
             ["ratio-current", "Current per motor (A)", [line("Current per motor", series(5), ORANGE),
                 ...(last.limit < Infinity ? [line("Current limit", flat(last.limit), ORANGE, { borderDash: [2, 3], borderWidth: 1 })] : [])]],
             ["ratio-volt", "Stall voltage (V)", [line("Stall voltage", series(6), "#7b3fa0"), line("Battery", flat(last.ss.voltage), "#7b3fa0", { borderDash: [2, 3], borderWidth: 1 })]],
             ["ratio-eff", "Motor efficiency (%)", [line("Motor efficiency", series(7, v => v * 100), "#333")]],
         ];
         const font = { size: 14 };  // bigger than Chart.js's 12 px, to read easily
-        for (const [id, title, datasets] of graphs) {
+        for (const [id, title, datasets] of graphs.slice(0, last.load > 0 ? 4 : 1)) {  // the rest need a load
             const yMax = Math.max(...datasets.flatMap(d => d.data.map(p => p.y ?? 0))) * 1.05 || 1;
             if (ratio > 0) datasets.push(line("Your ratio", [{ x: ratio, y: 0 }, { x: ratio, y: yMax }], RED, { borderDash: [5, 5] }));
             detailCharts.push(new Chart(id, {
