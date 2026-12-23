@@ -4,6 +4,9 @@ base = "/"
 publish = "src"
 command = "node scripts/stamp_version.js"
 
+[build.environment]
+NODE_VERSION = "24"
+
 # Pretty URLs would rewrite links in served HTML to the file's real path (/pages/mechanism).
 [build.processing.html]
 pretty_urls = false
