@@ -51,10 +51,16 @@ from = "/mechanism"
 to = "/pages/mechanism.html"
 status = 200
 
+# Motor Curves calculator was removed; old links go to the home page
 [[redirects]]
 from = "/motor_curves"
-to = "/pages/motor_curves.html"
-status = 200
+to = "/"
+status = 301
+
+[[redirects]]
+from = "/motor_curves.html"
+to = "/"
+status = 301
 
 [[redirects]]
 from = "/planetary"
