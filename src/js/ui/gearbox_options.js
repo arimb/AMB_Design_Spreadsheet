@@ -50,7 +50,7 @@ $(function(){
         
         update_gearbox();
     });
-    $("input#vex").trigger("change");
+    $("input#wcp").trigger("change");
 
     $("input[type=radio][name=num_stages]").on("change", function(){
         switch ($("input[type=radio][name=num_stages]:checked").prop("id")) {

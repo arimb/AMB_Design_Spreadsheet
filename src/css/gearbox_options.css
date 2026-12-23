@@ -46,7 +46,7 @@ div.form h3 {
     align-items: center;
 }
 
-/* four sources in two columns so the card stays narrow */
+/* sources in two columns so the card stays narrow */
 div.sources {
     display: grid;
     grid-template-columns: auto auto;
