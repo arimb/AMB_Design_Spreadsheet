@@ -8,12 +8,12 @@
     "doc": "docs"
   },
   "devDependencies": {
-    "@electron-forge/cli": "^6.0.0-beta.65",
-    "@electron-forge/maker-deb": "^6.0.0-beta.65",
-    "@electron-forge/maker-rpm": "^6.0.0-beta.65",
-    "@electron-forge/maker-squirrel": "^6.0.0-beta.65",
-    "@electron-forge/maker-zip": "^6.0.0-beta.65",
-    "electron": "20.0.3"
+    "@electron-forge/cli": "^8.1.2",
+    "@electron-forge/maker-deb": "^8.1.2",
+    "@electron-forge/maker-rpm": "^8.1.2",
+    "@electron-forge/maker-squirrel": "^8.1.2",
+    "@electron-forge/maker-zip": "^8.1.2",
+    "electron": "45.8.2"
   },
   "scripts": {
     "prestart": "node scripts/stamp_version.js",
@@ -35,8 +35,10 @@
   "homepage": "https://github.com/arimb/AMB_Design_Spreadsheet#readme",
   "dependencies": {
     "electron-prompt": "^1.7.0",
-    "electron-squirrel-startup": "^1.0.0",
-    "electron.js": "^0.0.1"
+    "electron-squirrel-startup": "^1.0.0"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   },
   "config": {
     "forge": {
