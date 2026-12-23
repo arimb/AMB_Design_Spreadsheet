@@ -40,17 +40,27 @@
 	\vspace{0.5cm}
 	\normalsize
 	
-	This calculator is used to check the deflection or twist in a beam (extrusion of uniform cross-section). It can be helpful for determining whether a profile or axle will be strong enough to carry the desired load. Note that this is not a replacement for proper Finite Element Analysis simulation and does not return the material stress.
+	This calculator is used to check the deflection or twist in a beam (extrusion of uniform cross-section). It can be helpful for determining whether a profile or axle will be strong enough to carry the desired load. Note that this is not a replacement for proper Finite Element Analysis simulation and does not return the material stress: it shows how far the beam moves, not whether it breaks.
+
+	\section*{Using the Calculator}
+
+	\begin{enumerate}
+		\item \textbf{How it is held:} pick whether the beam is held at both ends, held at one end (cantilevered), or twisted. For the first two, \textbf{Attached} sets whether it is held solidly, so it can't tilt where it is held (like a tube bolted or welded in place), or in bearings, which let it tilt (like most axles). A cantilevered axle runs through two bearings and sticks out past them.
+		\item \textbf{Material} and \textbf{3. Cross-section:} pick from the lists, or choose Custom to enter the values yourself. Custom starts from the values of the last pick.
+		\setcounter{enumi}{3}
+		\item \textbf{Load:} fill in the lengths and the force or torque, as labeled in the diagram.
+		\item \textbf{Answer:} the largest bend or twist, and the weight of the beam. Results below 1 are shown to 3 significant figures.
+	\end{enumerate}
 	
 	\section*{Material \& Cross-Section}
 	
 	Materials are defined with three values: Young's Modulus $ E $, Shear Modulus $ G $, and density $ \rho $. You can choose one of the pre-defined materials or enter these values manually.\\
 	
-	Five types of cross-sections are defined: hex, round, round tube, rectangular, and rectangular tube. Each cross-section geometry has its own equations to find the corresponding Area $ A $, Area Moment of Inertia $ I $, and Torsional Constant $ J $. These can also be entered manually.\\
+	Five types of cross-sections are defined: hex, round, round tube, rectangular, and rectangular tube. Each cross-section geometry has its own equations to find the corresponding Area $ A $, Area Moment of Inertia $ I $, and Torsional Constant $ J $. These can also be entered manually. The equations are derived in the last section.\\
 	
 	For hex beams with distance $ a $ between the flat sides:
 	\begin{equation}
-		A = \frac{3 \sqrt{3}}{8} a^2 \qquad\qquad
+		A = \frac{\sqrt{3}}{2} a^2 \qquad\qquad
 		I = 0.0601 a^4 \qquad\qquad
 		J = 0.1154 a^4
 	\end{equation}
@@ -62,11 +72,11 @@
 		J = \frac{\pi}{32} D^4
 	\end{equation}
 	\\
-	For round tubes with outside diameter $ D $ and thickness $ t $:
+	For round tubes with outside diameter $ D $ and thickness $ t $, we subtract the hole, of diameter $ d = D - 2t $, from the solid beam:
 	\begin{equation}
-		A = \pi D \cdot t \qquad\qquad
-		I = \frac{\pi}{8} D^3 t \qquad\qquad
-		J = \frac{\pi}{4} D^3 t
+		A = \frac{\pi}{4} \left( D^2 - d^2 \right) \qquad\qquad
+		I = \frac{\pi}{64} \left( D^4 - d^4 \right) \qquad\qquad
+		J = \frac{\pi}{32} \left( D^4 - d^4 \right)
 	\end{equation}
 	\\
 	For solid rectangular beams with width (perpendicular to the applied force) $ w $ and height (parallel to the applied force) $ h $, and where $ a $ is the larger of $ w $ and $ h $ and $ b $ is the smaller:
@@ -76,32 +86,63 @@
 		J \approx \frac{1}{3} a b^3 - 0.21 b^4 + 0.0175 \frac{b^8}{a^4}
 	\end{equation}
 	\\
-	For rectangular tubes with width $ w $, height $ h $, and thickness $ t $:
+	For rectangular tubes with width $ w $, height $ h $, and thickness $ t $, the hole has width $ w_i = w - 2t $ and height $ h_i = h - 2t $. $ J $ is the closed thin-wall (Bredt) formula, taken along the middle of the wall:
 	\begin{equation}
-		A = 2t(a+b) \qquad\qquad
-		I = \frac{1}{3} w h^2 t \qquad\qquad
-		J = \frac{2t (w-2)^2 (h-t)^2}{w + h - t}
+		A = w h - w_i h_i \qquad\quad
+		I = \frac{1}{12} \left( w h^3 - w_i h_i^3 \right) \qquad\quad
+		J \approx \frac{2t (w-t)^2 (h-t)^2}{w + h - 2t}
 	\end{equation}
 	
 	
 	\section*{Deflection Equations}
 	
-	With the cross-sectional area and the beam's length $ l $, we can calculate its mass $ m $:
+	With the cross-sectional area $ A_c $ and the beam's length $ l $, we can calculate its mass $ m $:
 	\begin{equation}
 		m = \ell \cdot A_c \cdot \rho
 	\end{equation}
 	\\
-	Based on the beam's material, cross-section, and relevant dimension we can calculate the amount it will deflect under a given load. We will use the equations from Shigley's Mechanical Engineering Design textbook, Appendix A-9.\\
+	Based on the beam's material, cross-section, and relevant dimensions we can calculate the amount it will deflect under a given load. A bending moment $ M $ curves the beam by $ y'' = \frac{M}{EI} $, so for each case we find the moment along the beam and integrate twice. The results match Shigley's Mechanical Engineering Design textbook, Appendix A-9.\\
 	
-	\newpage
-	We will define a force on a beam supported on both sides.
+	\subsection*{Between Fixtures, Attached Solidly}
+
+	We will define a force on a beam clamped on both sides, so its ends can neither move nor tilt.
 	
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=0.7\linewidth]{beam_bend_btwn}
 	\end{figure}
 	
-	With a force $ F $ applied perpendicularly at distance $ a $ from the left side of the beam and $ b $ from the right side, the deflection $ y $ at distance $ x $ from the left side is:
+	A force $ F $ is applied perpendicularly at distance $ a $ from the left side of the beam and $ b $ from the right side. The left fixture holds the beam with an unknown force $ R $ and moment $ M_0 $. With $ y $ the deflection in the direction of the force, at distance $ x $ from the left side:
+	\begin{gather}
+	\begin{aligned}
+		EI \cdot y''\left( x \leq a \right) &= M_0 - R x \\
+		EI \cdot y''\left( x \geq a \right) &= M_0 - R x + F \left( x - a \right)
+	\end{aligned}
+	\end{gather}
+	\\
+	We integrate twice. The left end can't tilt or move, so $ y'(0) = 0 $ and $ y(0) = 0 $, and the integration constants are zero. Past the force:
+	\begin{gather}
+	\begin{aligned}
+		EI \cdot y' &= M_0 x - \frac{R x^2}{2} + \frac{F \left( x - a \right)^2}{2} \\
+		EI \cdot y &= \frac{M_0 x^2}{2} - \frac{R x^3}{6} + \frac{F \left( x - a \right)^3}{6}
+	\end{aligned}
+	\end{gather}
+	\\
+	Up to the force these are the same without the last term. The right end can't tilt or move either, so $ y'(l) = 0 $ and $ y(l) = 0 $. With $ l - a = b $:
+	\begin{gather}
+	\begin{aligned}
+		M_0 l - \frac{R l^2}{2} + \frac{F b^2}{2} &= 0 \\
+		\frac{M_0 l^2}{2} - \frac{R l^3}{6} + \frac{F b^3}{6} &= 0
+	\end{aligned}
+	\end{gather}
+	\\
+	Solving these two equations gives the force and moment at the left fixture:
+	\begin{equation}
+		R = \frac{F b^2 \left( 3a + b \right)}{l^3} \qquad\qquad
+		M_0 = \frac{F a b^2}{l^2}
+	\end{equation}
+	\newpage
+	Putting them back in gives the deflection up to the force. The other side is the same seen from the right end, swapping $ a $ with $ b $ and $ x $ with $ l - x $:
 	\begin{gather}
 	\begin{aligned}
 		y\left( x \leq a \right) &= F \cdot \frac{b^2 x^2}{6 EI \cdot l^3} \left[ 3a l - x \left( 3a+b \right) \right] \\
@@ -131,38 +172,213 @@
 	\end{aligned}
 	\end{gather}
 	\\
-	The domain $ a \geq \frac{l}{2} $ for the first solution contradicts our definition of $ a \leq \frac{l}{2} \leq b $, therefore that solution is not valid. The second solution does not conflict, therefore it is valid and the maximum deflection occurs at $ x = \frac{l^2}{3l-2a} $. Plugging this into the corresponding deflection equation gives the maximum deflection for a beam supported on both sides:
+	The domain $ a \geq \frac{l}{2} $ for the first solution contradicts our definition of $ a \leq \frac{l}{2} \leq b $, therefore that solution is not valid. The second solution does not conflict, therefore it is valid and the maximum deflection occurs at $ x = \frac{l^2}{3l-2a} $. Plugging this into the corresponding deflection equation gives the maximum deflection for a beam clamped on both sides:
 	\begin{equation}
 		y_{max} = \frac{2F a^2 \left( l - a \right)^3}{3 EI \left( 2a-3l \right)^2}
 	\end{equation}
+
+	\subsection*{Between Fixtures, In Bearings}
+
+	A bearing holds the axle in place but lets it tilt, so an axle with one bearing at each end bends more than a clamped beam.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{beam_bend_btwn_bearings}
+	\end{figure}
+
+	Again we take $ a \leq \frac{l}{2} $, measuring from the nearer bearing. The largest deflection is on the longer side of the force.
+
+	\newpage
+	We measure from the farther bearing, with $ u = l - x $. That bearing carries the force $ \frac{F a}{l} $ (balancing moments about the nearer one), so:
+	\begin{gather}
+	\begin{aligned}
+		EI \cdot y''\left( u \leq l - a \right) &= -\frac{F a}{l} u \\
+		EI \cdot y''\left( u \geq l - a \right) &= -\frac{F a}{l} u + F \left( u - \left( l - a \right) \right)
+	\end{aligned}
+	\end{gather}
+	\\
+	We integrate twice. The bearing allows tilt but no movement, so $ y(0) = 0 $ but the slope there is an unknown $ C $. Past the force:
+	\begin{equation}
+		EI \cdot y = C u - \frac{F a u^3}{6 l} + \frac{F \left( u - l + a \right)^3}{6}
+	\end{equation}
+	\\
+	The other bearing doesn't move either, so $ y(l) = 0 $, which gives $ C $:
+	\begin{equation}
+		C l - \frac{F a l^2}{6} + \frac{F a^3}{6} = 0 \implies C = \frac{F a \left( l^2 - a^2 \right)}{6 l}
+	\end{equation}
+	\\
+	On the longer side the last term is not there, so the deflection is:
+	\begin{equation}
+		y\left( u \leq l - a \right) = F \cdot \frac{a u}{6 EI \cdot l} \left( l^2 - a^2 - u^2 \right)
+	\end{equation}
+	\\
+	Taking the derivative and setting it equal to zero, we find where the deflection is largest:
+	\begin{equation}
+		l^2 - a^2 - 3u^2 = 0 \implies u = \sqrt{\frac{l^2 - a^2}{3}}
+	\end{equation}
+	\\
+	This is on the longer side ($ u \leq l - a $) whenever $ a \leq \frac{l}{2} $, so it is always valid. Plugging it into the deflection equation gives the maximum deflection:
+	\begin{equation}
+		y_{max} = \frac{F a \left( l^2 - a^2 \right)^{3/2}}{9 \sqrt{3}\, EI \cdot l}
+	\end{equation}
+	\\
+	With the force in the middle this is $ \frac{F l^3}{48 EI} $, 4 times the $ \frac{F l^3}{192 EI} $ of a clamped beam. The difference grows as the force moves towards one end.\\
+
+	Play in the bearings is not included, here or in the cantilevered case. It adds to the deflection.
 	
 	\newpage
-	We will now define a force on a beam supported only on one side. 
+	\subsection*{Cantilevered, Attached Solidly}
+
+	We will now define a force on a beam clamped only on one side.
 	
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=0.7\linewidth]{beam_bend_cantilever}
 	\end{figure}
 
-	The beam is of length $ l $, fixed on the left side, with a force $ F $ applied perpendicularly at a distance of $ a $ away from the fixture. It is clear that the maximum deflection will occur at the right end of the beam. The magnitude of this deflection is represented by:
+	The beam is of length $ l $, fixed on the left side, with a force $ F $ applied perpendicularly at a distance of $ a $ away from the fixture. At distance $ x $ from the fixture, the force bends the beam with the moment $ M = F \left( a - x \right) $ up to the force, and $ M = 0 $ past it. The curvature of the beam is $ y'' = \frac{M}{EI} $, so up to the force:
+	\begin{equation}
+		y''\left( x \leq a \right) = \frac{F}{EI} \left( a - x \right)
+	\end{equation}
+	\\
+	We integrate twice. The fixture allows no tilt and no movement, so $ y'(0) = 0 $ and $ y(0) = 0 $, and both integration constants are zero:
+	\begin{gather}
+	\begin{aligned}
+		y'\left( x \leq a \right) &= \frac{F}{EI} \left( a x - \frac{x^2}{2} \right) \\
+		y\left( x \leq a \right) &= \frac{F x^2}{6 EI} \left( 3a - x \right)
+	\end{aligned}
+	\end{gather}
+	\\
+	At the force ($ x = a $) this gives the slope and deflection:
+	\begin{equation}
+		y'(a) = \frac{F a^2}{2 EI} \qquad\qquad
+		y(a) = \frac{F a^3}{3 EI}
+	\end{equation}
+	\\
+	Past the force there is no moment, so the beam is straight and continues at that slope:
+	\begin{equation}
+		y\left( x \geq a \right) = \frac{F a^3}{3 EI} + \frac{F a^2}{2 EI} \left( x - a \right) = \frac{F a^2}{6 EI} \left( 3x - a \right)
+	\end{equation}
+	\\
+	The deflection keeps growing along the beam, so the maximum is at the free end, $ x = l $:
 	\begin{equation}
 		y_{max} = \frac{F a^2}{6 EI} \left( 3l - a \right)
-	\end{equation}\\\\
-	
-	
-	Again we will define a beam of length $ l $ supported only on one side, but this time we apply a twisting torque $ T $ at the opposite end.
+	\end{equation}
+
+	\newpage
+	\subsection*{Cantilevered, In Two Bearings}
+
+	A cantilevered axle usually runs through two bearings, a distance $ s $ apart, and sticks out a length $ l $ past the outer one. The force $ F $ is applied at a distance $ a $ from the outer bearing.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{beam_bend_cantilever_bearings}
+	\end{figure}
+
+	The force puts a bending moment $ F a $ on the axle at the outer bearing. Between the bearings the moment grows evenly from zero at the inner bearing to $ F a $ at the outer one. With $ x $ the distance from the inner bearing and $ z $ the deflection away from the direction of the force:
+	\begin{equation}
+		z'' = -\frac{F a}{EI} \cdot \frac{x}{s}
+	\end{equation}
+	\\
+	We integrate twice. The bearings allow tilt but no movement, so $ z(0) = 0 $ and $ z(s) = 0 $:
+	\begin{gather}
+	\begin{aligned}
+		z &= \frac{F a}{6 EI \cdot s}\, x \left( s^2 - x^2 \right) \\
+		z' &= \frac{F a}{6 EI \cdot s} \left( s^2 - 3x^2 \right)
+	\end{aligned}
+	\end{gather}
+	\\
+	At the outer bearing ($ x = s $) the axle is tilted towards the force by the angle:
+	\begin{equation}
+		\theta = -z'(s) = \frac{F a s}{3 EI}
+	\end{equation}
+	\\
+	Past the outer bearing the axle bends like a clamped beam that starts at this tilt. The free end moves by the deflection of the clamped beam, plus the tilt over the length $ l $:
+	\begin{equation}
+		y_{end} = \frac{F a^2}{6 EI} \left( 3l - a \right) + \frac{F a s l}{3 EI}
+	\end{equation}
+	\\
+	With the force at the free end ($ a = l $) this is $ 1 + \frac{s}{l} $ times the deflection of a clamped beam.\\
+
+	The axle also bows the other way between the bearings. This is largest where $ z' = 0 $, at $ x = \frac{s}{\sqrt{3}} $:
+	\begin{equation}
+		y_{bow} = z\left( \tfrac{s}{\sqrt{3}} \right) = \frac{F a s^2}{9 \sqrt{3}\, EI}
+	\end{equation}
+	\\
+	This is only larger when the bearings are far apart compared to $ l $. The calculator gives the larger of the two:
+	\begin{equation}
+		y_{max} = \max \left( y_{end},\ y_{bow} \right)
+	\end{equation}
+	\\
+	The beam weight here includes the part between the bearings, so its length is $ l + s $. Bearings close together make this result smaller, but they also carry more force, and any play in them moves the end of the axle more.
+
+	\newpage
+	\subsection*{Shaft Twist}
+
+	Again we will define a beam of length $ l $ clamped only on one side, but this time we apply a twisting torque $ T $ at the opposite end.
 	
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=0.7\linewidth]{beam_bend_twist}
 	\end{figure}
 
-	This beam will deflect angularly along its axis. It is clear that the maximum angular deflection occurs at the end where the force is being applied. The magnitude of this deflection is:
+	This beam will deflect angularly along its axis. Take a thin slice of a round beam, of thickness $ dx $, that twists by the angle $ d\theta $. The material at radius $ r $ is sheared by the strain $ \gamma $, which causes the stress $ \tau $:
+	\begin{equation}
+		\gamma = r \frac{d\theta}{dx} \qquad\qquad
+		\tau = G \gamma = G r \frac{d\theta}{dx}
+	\end{equation}
+	\\
+	The torque is the sum of this stress over the cross-section, each part times its radius:
+	\begin{equation}
+		T = \int r \tau\, dA = G \frac{d\theta}{dx} \int r^2\, dA = G J \frac{d\theta}{dx}
+	\end{equation}
+	\\
+	Shapes that are not round also warp out of their plane, so their $ J $ is not $ \int r^2\, dA $, but $ T = G J \frac{d\theta}{dx} $ still holds. The torque is the same all along the beam, so the twist grows evenly and is largest at the end where the torque is applied:
 	\begin{equation}
 		\theta_{max} = \frac{T l}{GJ}
-	\end{equation}\\
-	
-	
-	
-	
+	\end{equation}
+	\\
+	This is in radians. The calculator shows it in degrees.
+
+	\newpage
+	\section*{Deriving the Cross-Section Equations}
+
+	The area moment of inertia adds up the area of the shape, each part times the square of its distance $ y $ from the middle, measured along the force:
+	\begin{equation}
+		I = \int y^2\, dA
+	\end{equation}
+	\\
+	\textbf{Rectangle.} The width is $ w $ at every height:
+	\begin{equation}
+		I = w \int_{-h/2}^{h/2} y^2\, dy = \frac{1}{12} w h^3
+	\end{equation}
+	\\
+	\textbf{Round.} With $ y = r \sin \varphi $:
+	\begin{equation}
+		I = \int_0^{2\pi} \int_0^{D/2} r^2 \sin^2 \varphi \cdot r\, dr\, d\varphi = \frac{\pi}{64} D^4 \qquad\qquad
+		J = \int_0^{2\pi} \int_0^{D/2} r^2 \cdot r\, dr\, d\varphi = \frac{\pi}{32} D^4
+	\end{equation}
+	\\
+	\textbf{Hex.} The shape is six triangles with base $ \frac{a}{\sqrt{3}} $ and height $ \frac{a}{2} $. With two flat sides at $ y = \pm \frac{a}{2} $, the width at height $ y $ is $ \frac{2}{\sqrt{3}} \left( a - |y| \right) $:
+	\begin{equation}
+		A = 6 \cdot \frac{1}{2} \cdot \frac{a}{\sqrt{3}} \cdot \frac{a}{2} = \frac{\sqrt{3}}{2} a^2 \qquad\qquad
+		I = 2 \int_0^{a/2} y^2 \cdot \frac{2}{\sqrt{3}} \left( a - y \right) dy = \frac{5}{48 \sqrt{3}} a^4 \approx 0.0601 a^4
+	\end{equation}
+	\\
+	A hex has the same $ I $ in every direction, so it doesn't matter how it is turned.\\
+
+	\textbf{Tubes.} $ A $ and $ I $ (and $ J $ for round tubes) are sums over the area, so we subtract the hole from the solid shape.\\
+
+	\textbf{Torsion of a rectangular tube.} In a thin closed wall, the stress times the thickness, $ q = \tau t $, is the same all the way around. With $ A_m $ the area inside the middle line of the wall and $ p $ the length of that line, the torque is $ T = 2 A_m q $. The energy stored in the twisted tube, per length, must match the energy in its wall:
+	\begin{equation}
+		\frac{T^2}{2 G J} = \frac{\tau^2}{2 G} \cdot p t \implies J = \frac{4 A_m^2 t}{p}
+	\end{equation}
+	\\
+	Here $ A_m = \left( w - t \right) \left( h - t \right) $ and $ p = 2 \left( w + h - 2t \right) $, so:
+	\begin{equation}
+		J = \frac{2t \left( w - t \right)^2 \left( h - t \right)^2}{w + h - 2t}
+	\end{equation}
+	\\
+	\textbf{Torsion of a solid hex or rectangle.} These have no simple exact formula. The hex constant $ 0.1154 $ comes from solving the torsion equation numerically, and the rectangle formula is a standard approximation of an infinite series.
+
 \end{document}

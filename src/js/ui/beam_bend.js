@@ -1,174 +1,120 @@
+// The three cases have the same cards but keep their own values (ids btwn-*, cant-*, twist-*, as saved links store them)
+const CASES = ["btwn", "cant", "twist"];
+const LABELS = {E: "Young's modulus", G: "shear modulus", hex: "hex size", od: "outer diameter", width: "width", height: "height",
+    thick: "wall thickness", I: "area moment of inertia", J: "torsional constant", l: "length", a: "load position", F: "force", T: "torque", s: "bearing spacing"};
+const DIMENSIONS = {"Hex": ["hex"], "Round": ["od"], "Round Tube": ["od", "thick"], "Rectangle": ["width", "height"],
+    "Rectangular Tube": ["width", "height", "thick"]};
+
+// Runs before calculators.js's ready handler (script order in the page), which needs the fields to exist
 $(function(){
 
-    // Handle tabs
-    // noinspection JSJQueryEfficiency
-    $("div.tab").on("click", function(){
-        $("div.tab").css("background-color", "var(--page)");
-        $(this).css("background-color", "var(--light)").children("input").prop("checked", true);
-        $("div.tab-content").hide();
-        $(`div#${this.id}-content`).show().find("select.cross_section").trigger("change");
-    });
-    $("div.tab#btwn").trigger("click");
-    $("div.tab").on("hover", function(){
-        if (!$(this).children("input").prop("checked"))
-            $(this).css("background-color", "var(--dark)")
-    }, function(){
-        if (!$(this).children("input").prop("checked"))
-            $(this).css("background-color", "var(--med-light)")
-    });
-
-    // Custom material properties
-    $("select.material").on("change", function(){
-        let type = this.id.split("-")[0];
-        if ($(this).val() === "Custom") {
-            $("input#" + type + "-E").prop("readOnly", false);
-            $("input#" + type + "-G").prop("readOnly", false);
-            $("input#" + type + "-dens").prop("readOnly", false);
-        } else {
-            let mods = JSON.parse(this.value);
-            $("input#" + type + "-E").prop("readOnly", true).val(mods[0]);
-            $("input#" + type + "-G").prop("readOnly", true).val(mods[1]);
-            $("input#" + type + "-dens").prop("readOnly", true).val(+((mods[2] / $("select#" + type + "-dens-u").val()).toFixed(3)));
+    $("template").each(function(){
+        for (const c of CASES) {
+            const box = $(`<div class="case" data-case="${c}">`).html(this.innerHTML.replaceAll("P-", c + "-"));
+            box.find("[data-for]").not(`[data-for~=${c}]`).remove();
+            // unused by this case, but kept so links holding a value for it still load it
+            box.find(`[data-hide~=${c}]`).removeAttr("data-sect").hide();
+            $(this).before(box);
         }
     });
 
-    // Load material properties
-    const request = new XMLHttpRequest();
-    request.onload = function() {
-        let materials = JSON.parse(this.responseText);
-        const material_names = Object.keys(materials);
-        for (let i = material_names.length-1; i >= 0; i--) {
-            let x = material_names[i];
-            $("select.material").prepend(`<option value="[${materials[x]}]">${x}</option>`);
-        }
-        $("select.material option:first-child").prop("selected", true);
-        $("select.material").trigger("change");
-    };
-    request.open("GET", "../ref/materials.json", false);
-    request.send();
+    $.ajax({url: "../ref/materials.json", dataType: "json", async: false, success: materials => {
+        for (const [name, values] of Object.entries(materials).reverse())
+            $("select.material").prepend($("<option>").val(`[${values}]`).text(name));
+        $("select.material").prop("selectedIndex", 0);
+    }});
 
-    // Geometry calculations
-    $("div.hex").find("input, select").on("change", function(){
-        let parent = $(this).parents("div.cross_section");
-        if(parent.find("select.cross_section").val() === "Hex") {
-            let hex_width = parent.find("input[id$=-hex]").val() * parent.find("select[id$=-hex-u]").val();
-            parent.find("input[id$=-I]").val( +((0.0601*Math.pow(hex_width, 4)).toFixed(0)) );
-            parent.find("input[id$=-J]").val( +((0.1154*Math.pow(hex_width, 4)).toFixed(0)) );
-            parent.find("input[id$=-A]").val( +((3*Math.sqrt(3)/8*Math.pow(hex_width, 2)).toFixed(0)) );
-        }
-    });
-    $("div.round").find("input, select").on("change", function(){
-        let parent = $(this).parents("div.cross_section");
-        if(parent.find("select.cross_section").val() === "Round") {
-            let od = parent.find("input[id$=-od]").val() * parent.find("select[id$=-od-u]").val();
-            parent.find("input[id$=-I]").val( +((Math.PI/64*Math.pow(od, 4)).toFixed(0)) );
-            parent.find("input[id$=-J]").val( +((Math.PI/32*Math.pow(od, 4)).toFixed(0)) );
-            parent.find("input[id$=-A]").val( +((Math.PI/4*Math.pow(od, 2)).toFixed(0)) );
-        }
-    });
-    $("div.round-tube").find("input, select").on("change", function(){
-        let parent = $(this).parents("div.cross_section");
-        if(parent.find("select.cross_section").val() === "Round Tube") {
-            let od = parent.find("input[id$=-od]").val() * parent.find("select[id$=-od-u]").val();
-            let thick = parent.find("input[id$=-thick]").val() * parent.find("select[id$=-thick-u]").val();
-            parent.find("input[id$=-I]").val( +((Math.PI/8*Math.pow(od, 3)*thick).toFixed(0)) );
-            parent.find("input[id$=-J]").val( +((Math.PI/4*Math.pow(od, 3)*thick).toFixed(0)) );
-            parent.find("input[id$=-A]").val( +((Math.PI*od*thick).toFixed(0)) );
-        }
-    });
-    $("div.rect").find("input, select").on("change", function(){
-        let parent = $(this).parents("div.cross_section");
-        if(parent.find("select.cross_section").val() === "Rectangle") {
-            let b = parent.find("input[id$=-width]").val() * parent.find("select[id$=-width-u]").val();
-            let a = parent.find("input[id$=-height]").val() * parent.find("select[id$=-height-u]").val();
-            parent.find("input[id$=-I]").val( +((b*Math.pow(a, 3)/12).toFixed(0)) );
-            // parent.find("input[id$=-J]").val( +((Math.pow(a,3)*b*(1/3-0.21*a/b*(1-Math.pow(a/b,4)/12))).toFixed(0)) );
-            if (b > a) {
-                let tmp = a;
-                a = b;
-                b = tmp;
-            }
-            parent.find("input[id$=-J]").val( +((a*Math.pow(b,3)/3 - 0.21*Math.pow(b,4) + 0.0175*Math.pow(b,8)/Math.pow(a,4)).toFixed(0)) );
-            parent.find("input[id$=-A]").val( +((a*b).toFixed(0)) );
-        }
-    });
-    $("div.rect-tube").find("input, select").on("change", function(){
-        let parent = $(this).parents("div.cross_section");
-        if(parent.find("select.cross_section").val() === "Rectangular Tube") {
-            let b = parent.find("input[id$=-width]").val() * parent.find("select[id$=-width-u]").val();
-            let a = parent.find("input[id$=-height]").val() * parent.find("select[id$=-height-u]").val();
-            let thick = parent.find("input[id$=-thick]").val() * parent.find("select[id$=-thick-u]").val();
-            parent.find("input[id$=-I]").val( +((b*Math.pow(a,2)*thick/3).toFixed(0)) );
-            parent.find("input[id$=-J]").val( +((2*thick*Math.pow(b-2,2)*Math.pow(a-thick,2)/(a+b-thick)).toFixed(0)) );
-            parent.find("input[id$=-A]").val( +((2*(a+b)*thick).toFixed(0)) );
-        }
+    // Old pages didn't save which tab was open: show the case whose load was filled in last
+    const params = [...new URLSearchParams(window.location.search)];
+    const filled = params.filter(([k, v]) => v && /^(btwn|cant|twist)-[laFT]$/.test(k)).pop();
+    if (filled && !params.some(([k]) => k.endsWith("-select")))
+        $(`#${filled[0].split("-")[0]}-select`).prop("checked", true);
+
+    $("button.preset-card").on("click", function(){
+        $(`#${$(this).data("case")}-select`).prop("checked", true).trigger("change");
     });
 
-    // Select geometry type
-    $("select.cross_section").on("change", function(){
-        let parent = $(this).parents("div.cross_section");
-        parent.find("div.field:not(:first-of-type)").hide();
-        switch(this.value) {
-            case "Hex":
-                parent.children("div.hex").show().find("input:first-of-type").trigger("change");
-                break;
-            case "Round":
-                parent.children("div.round").show().find("input:first-of-type").trigger("change");
-                break;
-            case "Round Tube":
-                parent.children("div.round-tube").show().find("input:first-of-type").trigger("change");
-                break;
-            case "Rectangle":
-                parent.children("div.rect").show().find("input:first-of-type").trigger("change");
-                break;
-            case "Rectangular Tube":
-                parent.children("div.rect-tube").show().find("input:first-of-type").trigger("change");
-                break;
-            case "Custom":
-                parent.children("div.custom").show().find("input:first-of-type").trigger("change");
-                break;
-        }
-
+    // on document: runs after the unit conversion bound to the field itself
+    $(document).on("change", "input, select", update);
+    // Custom starts from the values already there; put them in the link too, or it would open with other ones
+    $(document).on("change", "select.material, select.cross_section", function(){
+        if (this.value !== "Custom") return;
+        const c = this.id.split("-")[0], ids = this.id.endsWith("-mat") ? ["E", "G", "dens-u", "dens"] : ["A", "I", "J"];
+        ids.forEach(id => $(`#${c}-${id}`).trigger("change"));
     });
-    $("select.cross_section").trigger("change");
-
-    // Between fixtures
-    $("div#btwn-content").find("input, select").on("change", () => {
-        let l = parseFloat($("input#btwn-l").val() * $("select#btwn-l-u").val());
-        let a = parseFloat($("input#btwn-a").val() * $("select#btwn-a-u").val());
-        let F = parseFloat($("input#btwn-F").val() * $("select#btwn-F-u").val());
-        let E = parseFloat($("input#btwn-E").val() * 1e9);
-        let I = parseFloat($("input#btwn-I").val() * 1e-12);
-        let den = parseFloat($("input#btwn-dens").val() * $("select#btwn-dens-u").val() * 1000);
-        let A = parseFloat($("input#btwn-A").val() * 1e-6);
-        if (2*a > l) a = l-a;
-        $("input#btwn-del").val( +(((2*F*a**2*(l-a)**3) / (3*E*I*(2*a-3*l)**2) / $("select#btwn-del-u").val()).toFixed(2)) );
-        $("input#btwn-weight").val( +((l*A*den / $("select#btwn-weight-u").val()).toFixed(2)) );
-    });
-
-    // Cantilevered load
-    $("div#cant-content").find("input, select").on("change", () => {
-        let l = parseFloat($("input#cant-l").val() * $("select#cant-l-u").val());
-        let a = parseFloat($("input#cant-a").val() * $("select#cant-a-u").val());
-        let F = parseFloat($("input#cant-F").val() * $("select#cant-F-u").val());
-        let E = parseFloat($("input#cant-E").val() * 1e9);
-        let I = parseFloat($("input#cant-I").val() * 1e-12);
-        let den = parseFloat($("input#cant-dens").val() * $("select#cant-dens-u").val() * 1000);
-        let A = parseFloat($("input#cant-A").val() * 1e-6);
-        $("input#cant-del").val( +(((F*a**2*(3*l-a)) / (6*E*I) / $("select#cant-del-u").val()).toFixed(2)) );
-        $("input#cant-weight").val( +((l*A*den / $("select#cant-weight-u").val()).toFixed(2)) );
-    });
-
-    // Twist load
-    $("div#twist-content").find("input, select").on("change", () => {
-        let l = parseFloat($("input#twist-l").val() * $("select#twist-l-u").val());
-        let T = parseFloat($("input#twist-T").val() * $("select#twist-T-u").val());
-        let G = parseFloat($("input#twist-G").val() * 1e9);
-        let J = parseFloat($("input#twist-J").val() * 1e-12);
-        let den = parseFloat($("input#twist-dens").val() * $("select#twist-dens-u").val() * 1000);
-        let A = parseFloat($("input#twist-A").val() * 1e-6);
-        $("input#twist-del").val( +((T*l/(G*J) * 180/Math.PI).toFixed(2)) );
-        $("input#twist-weight").val( +((l*A*den / $("select#twist-weight-u").val()).toFixed(2)) );
-    });
+    update();
 
 });
+
+function update() {
+    const shown = $("input[name=tab]:checked").attr("id").split("-")[0];
+    $("button.preset-card").each(function(){ $(this).toggleClass("selected", $(this).data("case") === shown); });
+    $("div.case").each(function(){ $(this).toggle($(this).data("case") === shown); });
+    CASES.forEach(updateCase);
+}
+
+// 2 decimals, or 3 significant figures below 1
+const round = v => +(Math.abs(v) < 1 ? v.toPrecision(3) : v.toFixed(2));
+
+function updateCase(c) {
+    const field = id => $(`#${c}-${id}`);
+    const num = id => parseFloat(field(id).val());
+    const si = id => num(id) * field(id + "-u").val();
+    const twist = c === "twist";
+    const show = (id, value) => field(id).val(Number.isFinite(value) ? round(value / (field(id + "-u").val() || 1)) : "");
+    const say = id => `<b>${field(id).val()}${twist && id === "del" ? "°" : " " + field(id + "-u").find("option:selected").text()}</b>`;
+
+    // True when the key differs from last time. Old links can list custom values before "Custom" itself, so
+    // filled-in values are only rewritten when what they come from changes.
+    const changed = (id, key) => { const was = field(id).data("from"); field(id).data("from", key); return was !== key; };
+
+    // Material: a listed one fills in its values, Custom reads them
+    const custom = field("mat").val() === "Custom";
+    let E = num("E"), G = num("G"), density = si("dens");
+    if (!custom) {
+        [E, G, density] = JSON.parse(field("mat").val());
+        if (changed("mat", field("mat").val() + field("dens-u").val())) {
+            field("E").val(E);
+            field("G").val(G);
+            field("dens").val(+(density / field("dens-u").val()).toFixed(3));
+        }
+    }
+    field("E").add(field("G")).add(field("dens")).prop("readOnly", !custom);
+
+    // Cross-section: a listed shape also fills in A, I and J, so switching to Custom starts from them
+    const type = field("sect").val(), dims = DIMENSIONS[type];
+    $(`div.case[data-case=${c}] [data-sect]`).each(function(){ $(this).toggle($(this).data("sect").split(",").includes(type)); });
+    let section = {A: num("A"), I: num("I"), J: num("J")};
+    if (dims) {
+        section = sectionProps(type, Object.fromEntries(dims.map(id => [id, si(id)])));
+        if (changed("sect", JSON.stringify(section))) for (const id of ["A", "I", "J"]) field(id).val(section ? +section[id].toFixed(0) : "");
+    }
+
+    const bearings = field("hold").val() === "bearings", spaced = bearings && c === "cant";
+    $(`div.case[data-case=${c}] [data-hold]`).each(function(){ $(this).toggle(($(this).data("hold") === "bearings") === bearings); });
+
+    const l = si("l"), a = si("a"), s = spaced ? si("s") : 0;
+    const needs = [...(custom ? [twist ? "G" : "E"] : []), ...(dims || [twist ? "J" : "I"]), ...(twist ? ["l", "T"] : ["l", "a", "F"]), ...(spaced ? ["s"] : [])];
+    const missing = needs.filter(id => field(id).val() === "");
+    $(`div.case[data-case=${c}] input`).removeClass("need");
+    missing.forEach(id => field(id).addClass("need"));
+
+    let problem = "";
+    if (missing.length) problem = `Fill in the ${missing.map(id => LABELS[id]).join(", ")}.`;
+    else if (!section) problem = dims.includes("thick") && dims.every(id => num(id) > 0)
+        ? "The wall is too thick for this tube: the two sides would overlap." : "The cross-section size must be more than 0.";
+    else if (needs.some(id => num(id) < 0) || !(l > 0) || (spaced && !(s > 0)) || !((twist ? G * section.J : E * section.I) > 0))
+        problem = "Lengths, material and cross-section values must be more than 0, and loads can't be negative.";
+    else if (!twist && a > l * (1 + 1e-9)) problem = "The load position is past the end of the beam.";
+
+    const I = section && section.I * 1e-12, J = section && section.J * 1e-12;
+    show("del", problem ? NaN : twist ? twistAngle(si("T"), l, G * 1e9, J)
+        : spaced ? bendOverhang(si("F"), l, a, s, E * 1e9, I)
+        : (c === "cant" ? bendCantilever : bearings ? bendBetweenBearings : bendBetween)(si("F"), l, a, E * 1e9, I));
+    show("weight", section && l > 0 ? (l + s) * section.A * 1e-6 * density * 1000 : NaN);
+
+    const most = c === "btwn" || spaced;  // elsewhere it is always the free end
+    const answer = twist ? "The end of the beam twists" : most ? "The beam bends" : "The end of the beam bends";
+    field("answer").html(problem ? "" : `${answer} ${say("del")}${most ? " where it moves most" : ""}.`).toggle(!problem);
+    field("problem").text(problem).toggle(problem !== "");
+}

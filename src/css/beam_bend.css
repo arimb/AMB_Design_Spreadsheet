@@ -1,94 +1,78 @@
-main {
+/* Layout and look come from mechanism.css; this only places the beam cards */
+#intro {
+    flex: 1 1 100%;
+}
+
+div.page-element#intro p {
+    margin: 2px 0;
+}
+
+/* how it is held, material and shape on the left; load and answer beside them */
+div.inputs, div.side {
     flex-direction: column;
-    align-content: stretch;
-    /* align-content: center; */
-    justify-content: flex-start;
-    /* margin: 1em auto 0 auto; */
-    width: min(80%, 100vw);
-    /* width: 80%; */
+    align-self: flex-start;
+    flex: 1 1 360px;
+    min-width: 0;
 }
 
-/* body {
-    margin: 0;
-} */
-
-div.page-element {
-    max-width: none;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-div.tab-header {
-    
-    flex-direction: row;
-    justify-content: flex-start;
-}
-
-div.tab {
-    align-items: center;
-    height: 45px;
-    min-width: 12em;
-    cursor: pointer;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-top-right-radius: 10px;
-    border-top-left-radius: 10px;
-    background-color: var(--med-dark);
-}
-
-h4 {
-    margin: 5px 0 5px 8px;
-    word-wrap: normal;
-}
-
-div.tab input {
-    display: none;
-}
-
-div.tab-body {
-    background-color: var(--light);
-    border: 1px solid var(--line);
-    padding: 1em;
-    justify-content: center;
-}
-
-div.tab-content {
+div.case {
     flex-direction: column;
-    gap: 1em;
 }
 
-div.options {
-    flex-direction: row;
-    justify-content: space-evenly;
+main > div.page-element, div.inputs div.page-element, div.side div.page-element {
+    margin-left: 0;
+    margin-right: 0;
 }
 
-div.material, div.cross_section {
-    flex-direction: column;
-    gap: 2px;
+/* keep each input on one line with its unit and ⓘ */
+div.page-element div.field {
+    flex-wrap: nowrap;
+    max-width: 100%;
 }
 
-div.material {
-    align-items: center;
-    min-width: 225px;
+div.field span.unit, div.field select[id$=-u] {
+    min-width: 4.5em;
+    flex: 0 0 auto;
 }
 
-select.material {
-    font-size: 1em;
+#find div#presets {
+    display: flex;
 }
 
-div.cross_section {
-    align-items: flex-end;
-    min-height: 90px;
+button.preset-card small {
+    font-weight: normal;
+    color: var(--muted);
 }
 
 img.diagram {
     align-self: center;
-    border: 1px solid var(--line);
-    max-width: min(600px, 100%);
+    max-width: min(360px, 100%);
+    margin-bottom: 8px;
 }
 
-div.inputs, div.outputs {
-    flex-direction: row;
-    justify-content: space-evenly;
-    gap: inherit;
+/* an empty field the answer needs */
+input.need {
+    box-shadow: 0 0 0 2px #d08a00;
+}
+
+p.answer-text {
+    font-size: 1.15em;
+    text-align: center;
+    margin: 6px 4px;
+}
+
+span.warn {
+    color: rgb(205, 0, 0);
+    font-weight: bold;
+    text-align: center;
+}
+
+@media only screen and (max-width: 800px) {
+    div.inputs, div.side {
+        flex: 1 1 100%;
+    }
+}
+
+#find div.case {
+    margin-top: 10px;
 }

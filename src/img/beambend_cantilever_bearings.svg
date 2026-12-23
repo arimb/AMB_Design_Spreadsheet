@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" fill="none" stroke="#231f20" stroke-width="3">
+<defs><marker id="e" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#231f20" stroke="none"/></marker>
+<marker id="s" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="12" markerHeight="8" orient="auto"><path d="M10 0L0 5L10 10z" fill="#231f20" stroke="none"/></marker></defs>
+<g font-family="Georgia, serif" font-style="italic" font-size="40" text-anchor="middle"><style>text{fill:#231f20;stroke:none}</style>
+<path d="M80 90V270M320 20V270M800 20V300" stroke-width="2"/>
+<path d="M320 40H538.0M582.0 40H800" marker-start="url(#s)" marker-end="url(#e)"/><text x="560.0" y="52">l</text>
+<path d="M320 120H438.0M482.0 120H600" marker-start="url(#s)" marker-end="url(#e)"/><text x="460.0" y="132">a</text>
+<path d="M80 120H178.0M222.0 120H320" marker-start="url(#s)" marker-end="url(#e)"/><text x="200.0" y="132">s</text>
+<path d="M60 320H800" stroke="#00aeef"/>
+<rect x="62" y="282" width="36" height="28" fill="#d1d3d4"/><circle cx="80" cy="296" r="10" fill="#fff"/><rect x="62" y="330" width="36" height="28" fill="#d1d3d4"/><circle cx="80" cy="344" r="10" fill="#fff"/>
+<rect x="302" y="282" width="36" height="28" fill="#d1d3d4"/><circle cx="320" cy="296" r="10" fill="#fff"/><rect x="302" y="330" width="36" height="28" fill="#d1d3d4"/><circle cx="320" cy="344" r="10" fill="#fff"/>
+<path d="M55 325L80 320C160 300 250 300 320 320C420 345 560 350 800 385" stroke-width="7"/>
+<path d="M600 130V280" stroke-width="12"/><path d="M582 270L600 318L618 270z" fill="#231f20"/><text x="638" y="215">F</text>
+</g></svg>
