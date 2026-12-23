@@ -47,7 +47,7 @@
 	\begin{enumerate}
 		\item \textbf{Gearbox:} the gearbox type and the desired ratio, in motor turns per output turn.
 		\item \textbf{Motor (optional):} the motor and its stator current limit. Leave the limit blank for 100 A. With no motor chosen, the load isn't checked.
-		\item \textbf{Answer:} every gearbox from 0.66 to 1.5 times the desired ratio, closest first. Stages are listed from the motor outward.
+		\item \textbf{Answer:} every gearbox from 0.66 to 1.5 times the desired ratio, closest first. Stages are listed from the motor outward. With a motor chosen, gearboxes below the required load margin are hidden while others meet it. A button shows them.
 	\end{enumerate}
 	
 	\section*{Overall Ratio}
@@ -87,7 +87,7 @@
 	\begin{equation}
 		\text{margin} = \min \left( \frac{T_{max,1}}{T_1}, \; \frac{T_{max,2}}{T_2}, \; \ldots, \; \frac{T_{max,shaft}}{T_m R} \right)
 	\end{equation}
-	The part with the smallest value fails first, and is named next to the margin. A margin of at least 1.1 passes. VersaPlanetary passes at 1, because VEX's ratings already include a safety factor of 1.2.
+	The part with the smallest value fails first. A margin of at least 1.1 passes. VersaPlanetary passes at 1, because VEX's ratings already include a safety factor of 1.2.
 	
 	\section*{Stage Order}
 	

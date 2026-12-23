@@ -32,7 +32,7 @@ Table columns: overall ratio, stages from the motor outward, number of stages, e
 
 - No motor chosen: no margin column, everything else works (call).
 - Motor starts at "None". The current limit starts blank, which means 100 A (decided), or stall current if that is lower.
-- Margin colors: ok at or above the type's pass mark, bad below it. The row names the part that fails first.
+- Margin colors: ok at or above the type's pass mark, bad below it. The page doesn't name the part that fails first (user, after the build).
 - One column at 800 px and below; no sideways scroll from the page's own content at 375 px.
 - Desired ratio blank, zero or below 1, or no stack close enough: a plain message instead of an empty or broken table.
 

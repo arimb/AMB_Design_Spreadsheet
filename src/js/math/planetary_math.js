@@ -36,17 +36,15 @@ function findStacks(type, desired) {
         .sort((a, b) => Math.abs(off(a) - off(b)) > 1e-9 ? off(a) - off(b) : !!a.avoid - !!b.avoid || a.stages.length - b.stages.length);
 }
 
-// How many times the motor's torque (Nm) the gearbox can take, and the part that fails first. Losses are ignored.
+// How many times the motor's torque (Nm) the gearbox can take before its weakest part fails. Losses are ignored.
 function loadMargin(type, stack, torque) {
-    if (stack.rating) return {margin: stack.rating / (torque * stack.ratio), weak: "gearbox"};
-    const parts = [];
-    let T = torque;
+    if (stack.rating) return stack.rating / (torque * stack.ratio);
+    let T = torque, margin = Infinity;
     for (const s of stack.stages) {
         T *= s.ratio;
-        if (s.rating) parts.push({margin: s.rating / T, weak: s.label});
+        if (s.rating) margin = Math.min(margin, s.rating / T);
     }
-    if (type.output) parts.push({margin: type.output / T, weak: "output"});
-    return parts.reduce((a, b) => b.margin < a.margin ? b : a);
+    return type.output ? Math.min(margin, type.output / T) : margin;
 }
 
 if (typeof module !== "undefined" && module.exports) {

@@ -1,7 +1,6 @@
 let planetaries, motors;
+let showFailing = false;  // rows below the load margin, hidden while others meet it
 
-const PART_NAMES = {output: "output shaft", gearbox: "gearbox"};
-const partName = weak => PART_NAMES[weak] ?? weak + " stage";
 const ratioText = r => +r.toFixed(2) + ":1";
 // The name printed on the part, plus its real ratio when that differs
 const stageText = s => s.label === ratioText(s.ratio) ? s.label : `${s.label}\u00a0(${+s.ratio.toFixed(2)})`;
@@ -21,6 +20,7 @@ $(function(){
     for (const name in planetaries) $("#type").append($("<option>").text(name));
     for (const name in motors) $("#motor").append($("<option>").text(name));
 
+    $("#show-failing").on("click", () => { showFailing = !showFailing; update(); });
     $(document).on("input change", "input, select", update);
     update();
 
@@ -36,7 +36,7 @@ function update() {
     const type = planetaries[$("#type").val()], spec = motors[$("#motor").val()];
     const desired = parseFloat($("#desired").val()), ilim = parseFloat($("#ilim").val());
     if (!type) {  // a damaged link
-        $("#answer, #step-answer table").hide();
+        $("#answer, #step-answer table, #show-failing").hide();
         $("#options, #notes").empty();
         return $("#problem").text("Pick a gearbox type.").show();
     }
@@ -56,33 +56,34 @@ function update() {
 
     const torque = spec ? motorTorque(spec, ilim) : NaN, checked = torque > 0;
     if (!problem && spec && !checked) problem = `The current limit must be more than the ${spec[2]} A this motor uses to turn itself.`;
-    const rows = stacks.map(s => ({...s, ...(checked ? loadMargin(type, s, torque) : {})}));
-    const holds = r => r.margin >= type.pass && !r.avoid;
-    const level = r => holds(r) ? "ok" : r.margin >= type.pass ? "warn" : "bad", marks = {ok: ["✓", "holds"], warn: ["!", "not recommended"], bad: ["✗", "does not hold"]};
+    const rows = stacks.map(s => ({...s, margin: checked ? loadMargin(type, s, torque) : NaN}));
+    const meets = r => r.margin >= type.pass, holds = r => meets(r) && !r.avoid;
+    const best = rows.find(holds) ?? rows.find(meets) ?? rows[0];
+    const failing = rows.some(meets) ? rows.filter(r => !meets(r)).length : 0;
+    const level = r => holds(r) ? "ok" : meets(r) ? "warn" : "bad", marks = {ok: ["✓", "holds"], warn: ["!", "not recommended"], bad: ["✗", "does not hold"]};
     const mark = r => `<span role="img" aria-label="${marks[level(r)][1]}">${marks[level(r)][0]}</span>`;
     // rounded down, so a margin just under the pass mark doesn't show as the pass mark
     const marginText = m => m < 10 ? (Math.floor(m * 100) / 100).toFixed(2) : nice(m);
 
     $("#step-answer .load").toggle(checked);
-    $("#step-answer tbody").html(rows.map(r => `<tr><td>${ratioText(r.ratio)}</td><td>${stackText(r)}</td><td>${r.stages.length}</td><td>${extraText(desired, r.ratio)}</td>` +
-        (checked ? `<td class="${level(r)}">${mark(r)} ${marginText(r.margin)}x <span class="weak">${partName(r.weak)}</span></td>` : "") +
+    $("#step-answer tbody").html(rows.filter(r => showFailing || !failing || meets(r)).map(r => `<tr${r === best ? ' class="best"' : ""}><td>${ratioText(r.ratio)}</td><td>${stackText(r)}${r.avoid ? `<span class="row-note">REV advises against two 9:1 stages</span>` : ""}</td><td>${r.stages.length}</td><td>${extraText(desired, r.ratio)}</td>` +
+        (checked ? `<td class="${level(r)}">${mark(r)} ${marginText(r.margin)}x</td>` : "") +
         "</tr>").join(""));
     $("#step-answer table").toggle(rows.length > 0);
+    $("#show-failing").toggle(failing > 0)
+        .text(showFailing ? "Hide gearboxes that don't meet the load margin" : `Show ${failing} more that ${failing === 1 ? "doesn't" : "don't"} meet the load margin`);
 
-    // Answer: the closest gearbox, and if the motor can break it, the closest one that holds
+    // Answer: the closest gearbox the motor can't break, or the closest one if there is none
     let answer = "";
-    if (rows.length) {
-        const best = rows[0], safe = rows.find(holds);
-        answer = `Closest: <b>${stackText(best)}</b>, ${ratioText(best.ratio)} overall.`;
+    if (best) {
+        answer = `${holds(best) ? "Closest that holds" : "Closest"}: <b>${stackText(best)}</b>, ${ratioText(best.ratio)} overall.`;
         if (checked) {
             const amps = Math.min(Number.isNaN(ilim) ? DEFAULT_ILIM : ilim, spec[3]);
-            answer += ` At ${nice(amps)} A, the ${$("#motor").val()} puts up to ${nice(torque * best.ratio)} Nm on the output. `;
-            const trouble = best.margin < 1 ? `That is too much for the ${partName(best.weak)}.`
-                : best.margin < type.pass ? `That is too close to the limit of the ${partName(best.weak)}.` : "REV advises against two 9:1 stages.";
-            answer += holds(best) ? "The gearbox can take it." : `<b>${trouble}</b> ` +
-                (safe ? `The closest that holds is <b>${stackText(safe)}</b>, ${ratioText(safe.ratio)}.`
-                    : rows.every(r => r.avoid) ? "Every gearbox near this ratio has two 9:1 stages. Put some of the reduction after the gearbox."
-                    : "No gearbox near this ratio holds. Lower the current limit or put some of the reduction after the gearbox.");
+            answer += ` At ${nice(amps)} A, the ${$("#motor").val()} puts up to ${nice(torque * best.ratio)} Nm on the output`;
+            answer += holds(best) ? ", and the gearbox can take it." : ". <b>" +
+                (best.margin < 1 ? "That is too much for this gearbox." : meets(best) ? "REV advises against two 9:1 stages." : "That is too close to the limit of this gearbox.") + "</b> " +
+                (rows.every(r => r.avoid) ? "Every gearbox near this ratio has two 9:1 stages. Put some of the reduction after the gearbox."
+                    : `No ${meets(best) ? "other " : ""}gearbox near this ratio holds. Lower the current limit or put some of the reduction after the gearbox.`);
         }
     }
     $("#answer").html(answer).toggle(answer !== "");
@@ -90,14 +91,13 @@ function update() {
 
     const notes = [];
     if (type.fixed && rows.length) notes.push("AndyMark doesn't list the stages inside each gearbox. The ones shown are worked out from the ratios and ratings.");
-    if (rows.some(r => r.avoid))
-        notes.push("REV doesn't recommend using two 9:1 stages, with any motor.");
     if (checked) {
         notes.push(type.pass > 1 ? `✓ means a margin of at least ${type.pass}.` : "✓ means a margin of at least 1, because VEX's ratings already include a 1.2 safety factor.");
         if (rows.some(r => r.stages.some(s => s.est))) notes.push("VEX gives no number for its 7:1 and 9:1 stages. These ratings are estimates, on the low side, from its charts.");
         notes.push(type.output ? "Assumes a 1/2\" hex output. Other output shafts can be weaker."
             : type.fixed ? "Uses AndyMark's rated torque for the whole gearbox, not for each stage." : "REV gives no rating for the output shaft, so it isn't checked.");
-        notes.push("Shock loads, and sideways loads far out on the shaft, can break a gearbox that passes here. Check the manufacturer's load chart too.");
+        notes.push("Shock loads and sideways loads far out on the shaft can break a gearbox that passes here.");
+        notes.push("This information is for reference only. Check the manufacturer's load chart for their approved ratings.");
     }
     $("#notes").html(notes.map(n => `<li>${n}</li>`).join(""));
 }

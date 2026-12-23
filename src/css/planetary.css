@@ -54,7 +54,7 @@ td, th {
     text-align: center;
 }
 
-tbody tr:first-child {
+tbody tr.best {
     background-color: var(--selected);
 }
 
@@ -62,8 +62,15 @@ td.ok { color: #1f7a31; }
 td.warn { color: #855700; }
 td.bad { color: #c62828; }
 
-span.weak {
+span.row-note {
+    display: block;
     color: var(--muted);
+    font-size: 0.9em;
+}
+
+button#show-failing {
+    align-self: center;
+    padding: 2px 10px;
     font-size: 0.9em;
 }
 
