@@ -20,7 +20,8 @@
     "start": "electron-forge start",
     "package": "electron-forge package",
     "make": "electron-forge make",
-    "postmake": "node scripts/stamp_version.js",
+    "premake": "node scripts/stamp_version.js",
+    "release": "node scripts/release.js",
     "test": "node test/mechanism_math.test.js && node test/startup_math.test.js && node test/mechanism_advice.test.js && node test/mechanism_presets.test.js"
   },
   "repository": {
@@ -43,7 +44,10 @@
   "config": {
     "forge": {
       "packagerConfig": {
-        "icon": "./src/img/logo.ico"
+        "icon": "./src/img/logo.ico",
+        "ignore": [
+          "^/(?!src(/|$)|node_modules(/|$)|main\\.js$|package\\.json$)"
+        ]
       },
       "makers": [
         {

@@ -18,7 +18,8 @@
                     window.open("../docs/" + $(this).attr("data-link") + ".pdf", "_blank");
                 });
                 $("button.header-button.excel").on("click", () => { window.open("../archive/index.html"); });
-                $("button.header-button.app").on("click", () => { window.location.href = "../" + AMB_INSTALLER });
+                // GitHub turns the spaces in the built installer's name into dots
+                $("button.header-button.app").on("click", () => { window.location.href = `https://github.com/arimb/AMB_Design_Spreadsheet/releases/download/${AMB_VERSION}/AMB.Robotics.Calculator-${AMB_VERSION}.Setup.exe`; });
                 let userAgent = navigator.userAgent.toLowerCase();
                 if (userAgent.indexOf(' electron/') === -1) {
                     $("button.header-button.web-only").show();
