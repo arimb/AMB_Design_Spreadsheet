@@ -1,7 +1,7 @@
 # Planetary page rebuilt with a load margin and two new gearbox types, docs written; every calculator is now refactored
 
-**Date:** 2026-12-23
-**Status:** COMPLETED (commit 809813b, on origin/refactor; beads dolt-pushed)
+**Date:** 2026-12-23, updated 2026-12-24 with the changes from the user's first check of the page
+**Status:** COMPLETED (commits 809813b and 5466e8f, on origin/refactor; beads dolt-pushed). The user is still checking the page, so amb-bgh stays open on purpose.
 **Bead(s):** amb-mj7.6 (closed), amb-uqd.11 (closed); amb-bgh (open, P2, filed this session at the user's request)
 **Epic:** amb-mj7 — Refactor remaining calculators to the new design; docs epic amb-uqd; umbrella chain amb-658 (refactor branch work)
 **Chain:** `amb-658` seq `16`
@@ -22,7 +22,7 @@
 - The parent asked for a math audit and a scope question before building. Both happened, and the user chose the larger scope again (a load check).
 - The user added two gearbox types during the design: WCP PlanetaryX and AndyMark Sport.
 - The parent expected a fit problem at 375 px (the old page was 444 px wide). Only the known 8 px header and footer overflow (amb-lb6) is left.
-- The parent's risk that the old-link comparison ran before the last edits was avoided: it was rerun after the review fixes.
+- The parent's risk that the old-link comparison ran before the last edits was avoided: it was rerun after the review fixes. It was not rerun after 5466e8f (see Risks).
 - Parent steps 3 to 7 (amb-lb6, amb-uqd.13, amb-mj7.14, amb-mj7.12, amb-lov) are untouched and still open.
 
 ## Reference Documents
@@ -41,25 +41,28 @@ The `refactor` branch brings every calculator to one step-card design with audit
 ## Where We Are
 
 - `src/pages/planetary.html` is three step cards after an intro: 1 Gearbox (type, desired ratio, stage options), 2 Motor (optional: motor, current limit), 3 Answer (sentence, problem text, table, notes).
-- `src/js/math/planetary_math.js` (new, 54 lines): `DEFAULT_ILIM`, `stageRatio`, `motorTorque`, `allStacks`, `findStacks`, `loadMargin`. Pure.
+- `src/js/math/planetary_math.js` (new, 52 lines): `DEFAULT_ILIM`, `stageRatio`, `motorTorque`, `allStacks`, `findStacks`, `loadMargin`. Pure.
 - `src/js/ui/planetary.js` rewritten (103 lines): one `update()` runs on every input or change.
-- `src/css/planetary.css` rewritten (79 lines) on top of `mechanism.css`. The table scrolls inside its card.
+- `src/css/planetary.css` rewritten (86 lines) on top of `mechanism.css`. The table scrolls inside its card.
 - `src/ref/planetaries.json` changed shape: from arrays of ratios to objects with stages, ratings, output rating, pass mark and maximum stages.
-- Five types: REV MAXPlanetary (default), REV UltraPlanetary, Vex VersaPlanetary, WCP PlanetaryX, AndyMark Sport.
-- Table columns: Overall, Stages (motor first), # of stages, Extra needed, Load margin (only with a motor chosen).
-- Load margin = smallest of rating / torque over all stages and the output shaft. The row names the part that fails first.
+- Five types, in the user's menu order: REV MAXPlanetary (default), WCP PlanetaryX, Vex VersaPlanetary, AndyMark Sport, REV UltraPlanetary.
+- Table columns: Overall, Stages (motor first), # of stages, Additional ratio, Load margin (only with a motor chosen).
+- Load margin = smallest of rating / torque over all stages and the output shaft. The part that fails is not named (user).
 - Marks: ✓ holds, ✗ does not hold, ! enough margin but the manufacturer advises against it (two 9:1 MAXPlanetary stages).
-- If the closest gearbox doesn't hold, the sentence names the closest one that does.
+- With a motor chosen, rows below the pass mark are hidden while at least one row meets it. A button (`#show-failing`) shows and hides them. Its state is not saved in the link.
+- The answer sentence and the highlighted row are the closest gearbox that holds. If none holds: the closest that meets the margin but has two 9:1 stages, then the closest of all, with the reason.
+- "REV advises against two 9:1 stages" sits under the stages of the rows it applies to, also with no motor chosen. It is no longer in the notes list.
+- With a motor chosen, the last two notes are the user's own wording: shock and sideways loads, and "for reference only".
 - A blank current limit means 100 A. Any limit above stall counts as stall. Checked for all 29 motors in `motors.json`; 13 of them stall below 100 A.
 - UltraPlanetary shows both numbers, such as "5:1 (5.23)", joined by a non-breaking space.
 - Messages replace the table for a blank, zero or negative ratio, a ratio past the largest or below the smallest gearbox, and an unknown type in a damaged link.
 - Old ids `type` and `desired`, the three old type names and the default type are unchanged. New ids: `motor`, `ilim`.
-- Old links: no field differs, and 18 links written by the old page gave only explained table differences. Rerun after the last logic change.
+- Old links: no field differs, and 18 links written by the old page gave only explained table differences. Rerun before 809813b, not after 5466e8f.
 - `test/planetary_math.test.js` (new): 10 tests. All 12 test files in `test/` pass.
 - `src/docs/planetary.tex` / `.pdf` (new): 2 pages. `src/docs/all_docs.pdf`: 40 pages (was 38).
 - The page has a DOCS button (`data-link="planetary"`).
 - A fresh reviewer found no critical problems; all six findings were fixed.
-- Commit 809813b is on origin/refactor and `bd dolt push` completed.
+- Commits 809813b (build) and 5466e8f (changes after the user's check) are on origin/refactor, and `bd dolt push` completed.
 
 ## What We Tried (Chronological)
 
@@ -81,7 +84,11 @@ The `refactor` branch brings every calculator to one step-card design with audit
 16. **Docs.** The first build was 3 pages, because a footnote with the sources spilled onto an empty page. The user said to remove the footnote.
 17. **Fresh reviewer (Opus).** One important and five minor findings, all fixed the same day and checked in the browser.
 18. **Stall cap.** The user asked for it mid-turn. It was already in the math; the tooltip now says it.
-19. **Commit, close two beads, file amb-bgh, push, dolt push, this handoff.**
+19. **Commit, close two beads, file amb-bgh, push, dolt push, first version of this handoff.**
+20. **First round from the user's check:** menu order; the two 9:1 note only on its rows; no failing part shown; "Extra needed" renamed to "Additional ratio". `loadMargin` now returns a number, since nothing used the part name any more.
+21. **Second round:** hide rows below the margin behind a button, and lead with the best gearbox that holds. Checked in the browser with five links (table below).
+22. **Third round:** the user's text for the load warning, then split into two bullets. "This information for reference only" became "This information is for reference only", and the user was told.
+23. **Commit 5466e8f and push,** then this update.
 
 ## Key Decisions
 
@@ -96,6 +103,8 @@ The `refactor` branch brings every calculator to one step-card design with audit
 - **AndyMark Sport is a fixed list,** SD and HD in separate rows. Left out: the 1:1 (no rating), the 4:1 add-on stage and the 3.25:1 dual 775 input.
 - **Low ends of the VEX estimates** (89 and 96 Nm), named as estimates on the page.
 - **Efficiency is ignored,** which makes the check slightly strict. Stated in the docs.
+- **Hidden rows are the ones below the margin only (interpretation).** Stacks with two 9:1 stages that meet the margin stay visible with their note, but never lead while another gearbox holds.
+- **With nothing meeting the margin, every row shows** and there is no button, as the user asked ("if any meet ratings").
 - **Two 9:1 stages get "!"** through `avoidTwo` in the JSON, not a rule in the page script.
 - **Lists load synchronously,** as before, so they are filled before `calculators.js` applies the link.
 - **No worktree and no per-task commits,** unlike the skill's default: the user works in this tree and commits only when asked.
@@ -108,6 +117,7 @@ The `refactor` branch brings every calculator to one step-card design with audit
 | Hash | Summary |
 |---|---|
 | 809813b | Planetary rebuild, load margin, PlanetaryX and AndyMark Sport, docs (12 files, +731 / -178) |
+| 5466e8f | Rows below the margin hidden, best that holds leads, menu order, notes and wording |
 | 6987cfd | Other session: offline installer on GitHub Releases |
 | dcb3ea7 | Other session: Netlify builds with Node 24 |
 | 0f37f13 | HEAD when this session started |
@@ -145,7 +155,7 @@ The `refactor` branch brings every calculator to one step-card design with audit
 
 VEX's NEO tables fit an older stall torque (about 3.36 Nm), not the 2.6 in `motors.json`, so they weren't used.
 
-### Formula against REV's MAXPlanetary chart (margin at 80 A, 4:1 to 9:1 stacks, weakest part)
+### Formula against REV's MAXPlanetary chart (margin at 80 A, 4:1 to 9:1 stacks)
 
 | Motor | Torque Nm | 125:1 | 144:1 | 180:1 | 225:1 | REV's chart |
 |---|---:|---:|---:|---:|---:|---|
@@ -158,7 +168,7 @@ VEX's NEO tables fit an older stall torque (about 3.36 Nm), not the 2.6 in `moto
 - 775pro at 405:1: the formula passes it, REV rejects it. The page marks it "!" because it has two 9:1 stages.
 - PlanetaryX, Kraken X60 at 120 A, 125:1: 1.09. WCP says the 5:1 stage drops below 1.1 above 125:1.
 - UltraPlanetary, NEO 550 at stall: 1.36 at 30.4:1 (REV allows) and 1.09 at 37.9:1 (REV rejects).
-- At the 100 A default, Kraken X60 at 144:1 is 0.92, so the page rejects a stack REV allows. This follows from the user's choice.
+- At the 100 A default, Kraken X60 at 144:1 is 0.92, so the page rejects a stack REV allows and leads with 108:1 (1.22x) instead. This follows from the user's choice of 100 A.
 
 ### Old page against new page (rows, links written by the old page)
 
@@ -191,7 +201,7 @@ UltraPlanetary rows that moved across the 0.66 to 1.5 window because of the real
 | 10000 | "The largest ratio this gearbox can make is 729:1." |
 | Limit 0 or 1 A, Kraken X60 | "must be more than the 2 A this motor uses to turn itself" |
 | 400:1, NEO 550, 20 A | "!" on every row, advice to reduce after the gearbox |
-| 225:1, NEO 550, blank limit | ✗ 1.09x, suggests 180:1 |
+| 225:1, NEO 550, blank limit | ✗ 1.09x; leads with 180:1 |
 | 60:1 AndyMark, Kraken X60 | 64:1 HD 1.79x, 48:1 HD 2.54x, 80:1 HD 1.25x |
 | Reload with a motor chosen | Same text |
 
@@ -200,6 +210,16 @@ UltraPlanetary rows that moved across the 0.66 to 1.5 window because of the real
 | 375 | 360 | 368 (header and footer only) |
 | 768 | 753 | 761 (header and footer only) |
 | 1200 | 1185 | 1193 (header and footer only) |
+
+### After the changes of 5466e8f (browser, 375 px frame)
+
+| Link | Sentence starts | Rows shown | Button |
+|---|---|---|---|
+| 144:1, Kraken X60 | Closest that holds: 9:1 → 4:1 → 3:1, 108:1 | 2 of 7 | Show 5 more |
+| 81:1, NEO 550 | Closest that holds: 9:1 → 3:1 → 3:1, 81:1 | 11 of 11 | none |
+| 400:1, NEO 550, 20 A | Closest: 9:1 → 9:1 → 5:1, 405:1; REV advises against it | 2 of 2 | none |
+| 400:1, Kraken X60 | Closest: 9:1 → 9:1 → 5:1, 405:1; too much for this gearbox | 2 of 2 | none |
+| 144:1, no motor | Closest: 9:1 → 4:1 → 4:1, 144:1 | 7 of 7 | none |
 
 ### Research and testing notes
 
@@ -226,9 +246,10 @@ UltraPlanetary rows that moved across the 0.66 to 1.5 window because of the real
 - `allStacks(type)` returns `{ratio, stages, avoid}` for stackable types and `{ratio, stages, version, rating}` for fixed ones. Stages come out already ordered, because it adds stages from a sorted list without going back.
 - `rating: null` means the output shaft fails first. It sorts as the strongest stage.
 - `findStacks(type, desired)`: window 0.66 to 1.5 (as on master), sorted by |log(ratio/desired)|, then not `avoid`, then fewest stages.
-- `loadMargin(type, stack, torque)` returns `{margin, weak}`; `weak` is a stage label, `"output"` or `"gearbox"`.
+- `loadMargin(type, stack, torque)` returns the margin as a number. It no longer says which part fails.
 - JSON ratios can be a number or a pair such as `[84, 29]`; always read them through `stageRatio`.
 - `tested` and `est` flags exist on stages. The page uses only `est`, for the VEX note.
+- In `update()`: `meets(r)` is margin at or above the pass mark; `holds(r)` is that without `avoid`; `best` is the first that holds, else the first that meets, else the first row. `showFailing` keeps the button state until the page is reloaded.
 - `update()` is bound on `document`, so it runs after `url_query` sets each field.
 - Script order in the page: `shared.js` (for `nice`), `planetary_math.js`, `calculators.js`, `planetary.js`.
 - `test/link_compat.js` compares fields only, never tables. A page whose result is a table needs its own row comparison.
@@ -262,13 +283,19 @@ UltraPlanetary rows that moved across the 0.66 to 1.5 window because of the real
 - "Remove footnote" — the docs' source footnote. Don't move it elsewhere in the chapter; the sources are in the design file.
 - "Make sure current above stall current is limited to stall" — cares about physically impossible inputs.
 - "Commit and close those but add a bead to check planetary calc" — wants to look at the page personally before calling it settled.
+- "reorder planetaries max, X, versa, sport, ultra" — the menu order.
+- "put rev two 9:1 note only next to relevant rows" — warnings belong next to what they are about.
+- "don't show which part breaks" — less detail in the table.
+- "by default hide rows that dont meet load margin if any meet ratings. put a button to show them. card heading should talk about best row that meets load margin (if exists)" — lead with the usable answer and keep the rest one click away.
+- Gave exact text for the load warning, then "two bullets" — use their wording as written.
+- "handoff dont close bead" — amb-bgh stays open until the user says the check is done.
 - "handoff" — the full CLAUDE.md sequence.
 - Answers are short: give lettered or numbered options with a recommendation.
 - Standing from earlier sessions: derive every formula in the docs; docs describe only the current calculators; LINK_VERSION stays 2; the server runs detached on 8124; use the local Chrome.
 
 ## Where We're Going
 
-1. **amb-bgh (P2):** check the Planetary calculator with the user. The bead lists what to look at: the 100 A default, the VEX estimates, AndyMark's stages, the 2:1's exact ratio, the stage limits, a real phone.
+1. **amb-bgh (P2):** continue the check of the Planetary calculator with the user, who has already asked for the changes in 5466e8f. Don't close it until they say so. The bead lists what to look at: the 100 A default, the VEX estimates, AndyMark's stages, the 2:1's exact ratio, the stage limits, a real phone.
 2. **amb-uqd.13 (P2):** build all_docs as one document with a title page and table of contents. Planetary's docs were the last missing chapter, so nothing holds this up now.
 3. **amb-mj7.14 (P3):** carbon steel G from 70 to about 79-80 GPa, mapping the old option value `[206,70,7.84]` on load.
 4. **amb-mj7.12 (P3):** decide whether pneumatics' 120-psi-equivalent storage volume is intended. With .14 it is all that keeps epic amb-mj7 open.
@@ -280,6 +307,9 @@ UltraPlanetary rows that moved across the 0.66 to 1.5 window because of the real
 - The page is stricter than REV's chart for some large stacks, so a student may ask why. The docs mention it.
 - The VEX 7:1 and 9:1 ratings and AndyMark's stage make-up are inferred. Both are labelled on the page.
 - What AndyMark's "rated torque" includes is unknown; it gets the 1.1 pass mark.
+- The old-link comparison was not rerun after 5466e8f. Those edits change the menu order and what the results show, not how links load or how ratios and margins are worked out. An old link still shows every row, since it has no motor.
+- The page was not reopened after the last text change (the two bullets); the script passed a syntax check.
+- The ratings table in `planetary.tex` still lists the types in the old order.
 - The spec still describes only ok and bad colors; the "!" state came later. The code and docs are the current state.
 - Several sessions work in this same tree. Check `git status` before `git add -A`.
 - Checked only in desktop Chrome, with an iframe for phone widths.
@@ -321,10 +351,10 @@ git status -s                                              # expect clean unless
 for t in test/*.test.js; do (node $t >/dev/null 2>&1 && echo PASS || echo "FAIL $t") & done; wait
 
 # Next action
-# Ask the user for their findings on the Planetary page (amb-bgh); if none yet, start amb-uqd.13 (combined docs PDF)
+# Ask the user whether they have more changes for the Planetary page (amb-bgh, keep it open); if not, start amb-uqd.13 (combined docs PDF)
 ```
 
 ## Session Closed
-**Closed at:** 2026-12-23
-**Commit:** the `session: planetary-refactor` commit that includes this note
+**Closed at:** 2026-12-24
+**Commit:** the `session: planetary-check-changes` commit that includes this note
 **Session status:** Handed off to next session
