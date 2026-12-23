@@ -1,21 +1,56 @@
 {
-    "REV MAXPlanetary": [
-        3,
-        4,
-        5,
-        9
-    ],
-    "REV UltraPlanetary": [
-        3,
-        4,
-        5
-    ],
-    "Vex VersaPlanetary" : [
-        3,
-        4,
-        5,
-        7,
-        9,
-        10
-    ]
+    "REV MAXPlanetary": {
+        "stages": [
+            {"label": "2:1", "ratio": 2, "rating": 185},
+            {"label": "3:1", "ratio": 3, "rating": 290, "tested": true},
+            {"label": "4:1", "ratio": 4, "rating": 270},
+            {"label": "5:1", "ratio": 5, "rating": 240},
+            {"label": "9:1", "ratio": 9, "rating": 180}
+        ],
+        "output": 250, "pass": 1.1, "max": 3, "avoidTwo": "9:1"
+    },
+    "REV UltraPlanetary": {
+        "stages": [
+            {"label": "3:1", "ratio": [84, 29], "rating": 40},
+            {"label": "4:1", "ratio": [76, 21], "rating": 40},
+            {"label": "5:1", "ratio": [68, 13], "rating": 40}
+        ],
+        "output": null, "pass": 1.1, "max": 4
+    },
+    "Vex VersaPlanetary": {
+        "stages": [
+            {"label": "3:1", "ratio": 3, "rating": null},
+            {"label": "4:1", "ratio": 4, "rating": null},
+            {"label": "5:1", "ratio": 5, "rating": null},
+            {"label": "7:1", "ratio": 7, "rating": 89, "est": true},
+            {"label": "9:1", "ratio": 9, "rating": 96, "est": true},
+            {"label": "10:1", "ratio": 10, "rating": 100}
+        ],
+        "output": 154, "pass": 1, "max": 3
+    },
+    "WCP PlanetaryX": {
+        "stages": [
+            {"label": "3:1", "ratio": 3, "rating": 320, "tested": true},
+            {"label": "4:1", "ratio": 4, "rating": 320, "tested": true},
+            {"label": "5:1", "ratio": 5, "rating": 310}
+        ],
+        "output": 320, "pass": 1.1, "max": 3
+    },
+    "AndyMark Sport": {
+        "fixed": [
+            {"version": "SD", "stages": [4], "rating": 162.7},
+            {"version": "SD", "stages": [4, 3], "rating": 183},
+            {"version": "HD", "stages": [4, 3], "rating": 230.5},
+            {"version": "SD", "stages": [4, 4], "rating": 162.7},
+            {"version": "HD", "stages": [4, 4], "rating": 216.9},
+            {"version": "SD", "stages": [4, 5], "rating": 149.1},
+            {"version": "HD", "stages": [4, 5], "rating": 189.8},
+            {"version": "HD", "stages": [4, 3, 3], "rating": 230.5},
+            {"version": "HD", "stages": [4, 4, 3], "rating": 230.5},
+            {"version": "HD", "stages": [4, 4, 4], "rating": 216.9},
+            {"version": "HD", "stages": [4, 4, 5], "rating": 189.8},
+            {"version": "HD", "stages": [4, 5, 5], "rating": 189.8}
+        ],
+        "pass": 1.1
+    }
 }

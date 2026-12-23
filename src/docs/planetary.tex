@@ -1,0 +1,140 @@
+\documentclass[a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[intlimits]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[export]{adjustbox}
+\usepackage{graphicx}
+\setlength{\parindent}{0pt}
+\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
+\usepackage{float}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{cancel}
+\usepackage{bm}
+\usepackage{hyperref}
+\setcounter{tocdepth}{1}
+\usepackage[titletoc]{appendix}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	filecolor=blue,
+	urlcolor=blue,
+}
+
+\newcommand\blfootnote[1]{%
+	\begingroup
+	\renewcommand\thefootnote{}\footnote{#1}%
+	\addtocounter{footnote}{-1}%
+	\endgroup
+}
+
+\begin{document}
+	
+	\Huge\textbf{Planetary Gearbox Calculator}
+	\newline
+	\LARGE AMB Calculator
+	
+	\vspace{0.5cm}
+	\normalsize
+	
+	This calculator finds which planetary gearbox stages come closest to a desired ratio, which order to put them in, and whether the motor can break the gearbox.
+	
+	\section*{Using the Calculator}
+	
+	\begin{enumerate}
+		\item \textbf{Gearbox:} the gearbox type and the desired ratio, in motor turns per output turn.
+		\item \textbf{Motor (optional):} the motor and its stator current limit. Leave the limit blank for 100 A. With no motor chosen, the load isn't checked.
+		\item \textbf{Answer:} every gearbox from 0.66 to 1.5 times the desired ratio, closest first. Stages are listed from the motor outward.
+	\end{enumerate}
+	
+	\section*{Overall Ratio}
+	
+	Each stage slows its input down by its own ratio, and its output drives the next stage. After $ k $ stages with ratios $ r_1 $ to $ r_k $, the speed has been divided by all of them:
+	\begin{equation}
+		R_k = r_1 \cdot r_2 \cdots r_k
+	\end{equation}
+	The overall ratio $ R $ is this product over all the stages. The order of the stages doesn't change it. If the desired ratio is $ R_d $, the rest of the mechanism still has to supply:
+	\begin{equation}
+		r_{extra} = \frac{R_d}{R}
+	\end{equation}
+	When this is below 1, the rest of the mechanism has to speed up, which is shown as $ 1 : (R / R_d) $ and marked OD (overdrive).
+	
+	\section*{Motor Torque}
+	
+	The magnetic torque of a motor is proportional to its current $ I $. Part of it, $ k_T I_f $, is lost to the motor's own friction. That is the torque it makes at its free current $ I_f $, when it drives nothing. What is left on the shaft is:
+	\begin{equation}
+		T_m = k_T \left( I - I_f \right)
+	\end{equation}
+	At stall the current is $ I_s $ and the torque is $ T_s $, which gives the constant:
+	\begin{equation}
+		k_T = \frac{T_s}{I_s - I_f}
+	\end{equation}
+	With a current limit $ I_{lim} $, the largest current is the smaller of $ I_{lim} $ and $ I_s $. The most torque the motor can put on the gearbox is:
+	\begin{equation}
+		T_m = T_s \cdot \frac{\min(I_{lim}, I_s) - I_f}{I_s - I_f}
+	\end{equation}
+	
+	\section*{Load Margin}
+	
+	A stage that divides the speed by $ r $ multiplies the torque by $ r $, because the power going in and out is the same. This ignores losses, so the real torque is a little lower and the check is a little strict. The torque at the output of stage $ k $ is:
+	\begin{equation}
+		T_k = T_m \cdot R_k
+	\end{equation}
+	Manufacturers rate each stage by the torque $ T_{max,k} $ at its output. The output shaft carries the torque of the last stage. The margin is the smallest ratio of rating to torque among all the stages and the shaft:
+	\begin{equation}
+		\text{margin} = \min \left( \frac{T_{max,1}}{T_1}, \; \frac{T_{max,2}}{T_2}, \; \ldots, \; \frac{T_{max,shaft}}{T_m R} \right)
+	\end{equation}
+	The part with the smallest value fails first, and is named next to the margin. A margin of at least 1.1 passes. VersaPlanetary passes at 1, because VEX's ratings already include a safety factor of 1.2.
+	
+	\section*{Stage Order}
+	
+	The last stage carries the full torque $ T_m R $. The stage before it carries that divided by the ratio of the last stage:
+	\begin{equation}
+		T_{k-1} = \frac{T_k}{r_k}
+	\end{equation}
+	Every ratio is at least 2, so an earlier stage sees half the torque of the next one at most. The strongest stage therefore belongs at the output and the weakest at the motor. When two stages are equally strong, the higher reduction goes nearer the motor. This is the order REV and VEX recommend.
+	
+	\section*{Ratings}
+	
+	All torques are in Nm at the output of the stage. The page lists stacks of up to the number of stages shown.
+	\begin{center}
+		\begin{tabular}{l|l|c|c}
+			Gearbox & Stage (rating) & 1/2" hex output & Stages \\ \hline
+			REV MAXPlanetary & 2:1 (185), 3:1 (290*), 4:1 (270), 5:1 (240), 9:1 (180) & 250 & 3 \\
+			REV UltraPlanetary & 3:1 (40), 4:1 (40), 5:1 (40) & not rated & 4 \\
+			Vex VersaPlanetary & 3:1, 4:1, 5:1 (shaft), 7:1 (89), 9:1 (96), 10:1 (100) & 154 & 3 \\
+			WCP PlanetaryX & 3:1 (320*), 4:1 (320*), 5:1 (310) & 320* & 3
+		\end{tabular}
+	\end{center}
+	* Highest torque tested, without a failure.
+	
+	\begin{itemize}
+		\item \textbf{UltraPlanetary} stages are named after the nearest whole number. The calculator uses their real ratios: 84:29 (2.90), 76:21 (3.62) and 68:13 (5.23).
+		\item \textbf{MAXPlanetary:} REV advises against two 9:1 stages with any motor, so these are marked with ! even when the margin is high enough.
+		\item \textbf{VersaPlanetary} stages marked (shaft) are stronger than the output shaft, so the shaft fails first. VEX gives no number for the 7:1 and 9:1 stages, only tables of which ratios are safe with each motor at stall. A safe ratio puts the rating above $ T_s R $, and an unsafe one puts it below:
+		\begin{center}
+			\begin{tabular}{c|l|l|c}
+				Last stage & Highest safe & Lowest unsafe & Used \\ \hline
+				7:1 & Mini CIM, 63:1: $ 1.41 \cdot 63 = 89 $ & Mini CIM, 70:1: $ 1.41 \cdot 70 = 99 $ & 89 \\
+				9:1 & 775pro, 135:1: $ 0.71 \cdot 135 = 96 $ & 775pro, 144:1: $ 0.71 \cdot 144 = 102 $ & 96
+			\end{tabular}
+		\end{center}
+	\end{itemize}
+	
+	The AndyMark Sport is sold as a complete gearbox, so its rating is for the whole gearbox and the calculator only lists the ratios that are sold. AndyMark doesn't list the stages inside, so the ones shown are worked out from the ratios and ratings:
+	\begin{center}
+		\begin{tabular}{l|l}
+			Version & Ratio (rated torque in ft-lbs) \\ \hline
+			SD & 4:1 (120), 12:1 (135), 16:1 (120), 20:1 (110) \\
+			HD & 12:1 (170), 16:1 (160), 20:1 (140), 36:1 (170), 48:1 (170), 64:1 (160), 80:1 (140), 100:1 (140)
+		\end{tabular}
+	\end{center}
+	
+	\section*{Limits of the Check}
+	
+	The ratings are for a steady twisting load. Shock loads, and sideways loads far out on the shaft, can break a gearbox that passes. The result can also differ from the manufacturer's own chart, which may assume another current limit. For example, REV allows a 144:1 MAXPlanetary on a NEO, and this calculator doesn't. Check the manufacturer's chart before buying.
+	
+\end{document}

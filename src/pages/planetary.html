@@ -7,12 +7,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="../css/main.css">
         <link rel="stylesheet" href="../css/calculators.css">
+        <link rel="stylesheet" href="../css/mechanism.css">
         <link rel="stylesheet" href="../css/planetary.css">
         <script src="../js/lib/jquery.min.js"></script>
         <script src="../js/version.js"></script>
         <script src="../js/ui/header_menu.js"></script>
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
+        <script src="../js/math/shared.js"></script>
+        <script src="../js/math/planetary_math.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/planetary.js"></script>
     </head>
@@ -27,49 +30,68 @@
             </div>
             <div style="flex: 1;"></div>
             <div class="header-left">
+                <button class="header-button docs" data-link="planetary">DOCS</button>
                 <button class="header-button copy-link">COPY LINK</button>
                 <button class="header-button reset">RESET</button>
             </div>
         </header>
         <main>
-            <div class="page-element" id="inputs">
-                <div style="flex-direction: column;">
-                    <label for="type" data-tipso="Select the manufacturer and brand of planetary gearbox">Planetary Type</label>
-                    <select id="type"></select>
-                </div>
-                <div class="field" id="ratio-options">
-                    <label data-tipso="Single-stage ratio options for stackable planetaries, or overall ratio options for non-stackable planetaries">Stage Options</label>
-                    <textarea class="ratio-options" rows="10" readonly></textarea>
-                </div>
-                <div class="field">
-                    <label for="desired">Desired Ratio</label>
-                    <input id="desired" type="number" step="any">
-                    &nbsp;: 1
-                </div>
+            <div class="page-element step" id="intro">
+                <p><b>Which planetary gearbox stages make the ratio you need, and can your motor break them?</b> Pick a gearbox and a ratio in step 1. Add your motor in step 2 to check the load.</p>
+                <p class="blurb">Everything updates as soon as you change a value. Hover over an ⓘ to see what a field means.</p>
             </div>
-            <div class="page-element" id="combinations">
-                <h3>Planetary Combination Options</h3>
-                <table class="combinations">
-                    <thead>
-                        <tr>
-                            <th>
-                                <h4 data-tipso="Total ratio of the planetary gearbox with the given combination of stages">Overall</h4>
-                            </th>
-                            <th>
-                                <h4  data-tipso="Total number of stages in the given planetary gearbox">#</h4>
-                            </th>
-                            <th id="list">
-                                <h4 data-tipso="List of stages in the given planetary gearbox">List of Stages</h4>
-                            </th>
-                            <th>
-                                <h4 data-tipso='Additional gear ratio needed to achieve the desired reduction. "OD" refers to a reverse or overdrive ratio'>Additional</h4>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
 
-                    </tbody>
-                </table>
+            <div class="page-element step" id="step-gearbox">
+                <h2><span class="step-num">1</span> Gearbox</h2>
+                <div class="form">
+                    <div class="field">
+                        <label for="type">Type</label>
+                        <select id="type"></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Manufacturer and model of the planetary gearbox">ⓘ</span>
+                    </div>
+                    <div class="field">
+                        <label for="desired">Desired ratio</label>
+                        <input id="desired" type="number" step="any" min="0">
+                        <span>&nbsp;</span><span class="unit">: 1</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Motor turns for one turn of the gearbox output">ⓘ</span>
+                    </div>
+                </div>
+                <p class="blurb" id="options"></p>
+            </div>
+
+            <div class="page-element step" id="step-motor">
+                <h2><span class="step-num">2</span> Motor (optional)</h2>
+                <div class="form">
+                    <div class="field">
+                        <label for="motor">Motor</label>
+                        <select id="motor"><option value="">None</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="One motor driving the gearbox, with no gears before it">ⓘ</span>
+                    </div>
+                    <div class="field">
+                        <label for="ilim">Current limit</label>
+                        <input id="ilim" type="number" step="any" min="0" placeholder="100">
+                        <span>&nbsp;</span><span class="unit">A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Motor (stator) current limit set in your motor controller. Blank means 100 A. A limit above the motor's stall current counts as stall.">ⓘ</span>
+                    </div>
+                </div>
+                <p class="blurb">A stalled motor can break its own gearbox. The load margin is how many times the motor's torque the gearbox can take.</p>
+            </div>
+
+            <div class="page-element step" id="step-answer">
+                <h2><span class="step-num">3</span> Answer</h2>
+                <p class="answer-text" id="answer"></p>
+                <span class="warn" id="problem"></span>
+                <div class="table-scroll">
+                    <table class="combinations">
+                        <thead>
+                            <tr>
+                                <th>Overall</th>
+                                <th>Stages, motor first</th>
+                                <th data-tipso="Number of stages">#</th>
+                                <th data-tipso="Ratio still needed outside the gearbox to reach the desired one. OD means it has to speed up (overdrive).">Extra needed</th>
+                                <th class="load" data-tipso="What the weakest part can take, divided by what the motor can put on it">Load margin</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <ul id="notes"></ul>
             </div>
         </main>
         <footer>
