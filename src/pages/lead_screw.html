@@ -7,14 +7,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="../css/main.css">
         <link rel="stylesheet" href="../css/calculators.css">
+        <link rel="stylesheet" href="../css/mechanism.css">
         <link rel="stylesheet" href="../css/lead_screw.css">
         <script src="../js/lib/jquery.min.js"></script>
         <script src="../js/version.js"></script>
         <script src="../js/ui/header_menu.js"></script>
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
-        <script src="../js/ui/calculators.js"></script>
+        <script src="../js/math/shared.js"></script>
+        <script src="../js/math/lead_screw_math.js"></script>
+        <!-- before calculators.js: the pitch converts before the diameter's unit is marked as changed -->
         <script src="../js/ui/lead_screw.js"></script>
+        <script src="../js/ui/calculators.js"></script>
     </head>
     <body>
         <header>
@@ -37,144 +41,152 @@
             </div>
         </header>
         <main>
-            <div class="calculation">
-                <div class="page-element" id="params">
-                    <div class="field">
-                        <label for="od" data-tipso="Outer diameter of the lead screw">Diameter</label>
-                        <input id="od" type="number" step="any" min="0">
-                        <select id="od-u">
-                            <option value="0.0254" class="imperial">in</option>
-                            <option value="0.001" class="metric">mm</option>
-                        </select>
+            <div class="page-element step" id="intro">
+                <p><b>How much torque does the screw need, and will it hold its load?</b> Fill in the screw in steps 1 and 2, then a load and a speed in step 3.</p>
+                <p class="blurb">Everything updates as soon as you change a value. Shaded fields are results. Hover over an ⓘ to see what a field means.</p>
+            </div>
+
+            <div class="inputs">
+                <div class="page-element step" id="params">
+                    <h2><span class="step-num">1</span> Screw</h2>
+                    <div class="screw">
+                    <img class="diagram" src="../img/lead_screw.jpg" alt="Lead screw with outer diameter d, pitch P and thread angle alpha">
+                    <div class="form">
+                        <div class="field">
+                            <label for="od">Diameter d</label>
+                            <input id="od" type="number" step="any" min="0">
+                            <select id="od-u"><option value="0.0254" class="imperial">in</option><option value="0.001" class="metric">mm</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Outer diameter of the screw">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="pitch">Pitch P</label>
+                            <input id="pitch" type="number" step="any" min="0">
+                            <span>&nbsp;</span><span class="unit pitch">in</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Distance from one thread to the next. For a screw sold by threads per inch, it is 1 divided by that number.">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="starts"># of starts</label>
+                            <input id="starts" type="number" step="1" min="1">
+                            <span class="tip tipso-nounderline" tabindex="0" data-tipso="Number of separate threads winding around the screw. Count the thread ends at the tip of the screw.">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="angle">Thread angle α</label>
+                            <input id="angle" type="number" step="any" min="0">
+                            <span>&nbsp;</span><span class="unit">&deg;</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Angle between the two sides of a thread: 29&deg; for ACME, 30&deg; for metric trapezoidal, 0&deg; for square threads">ⓘ</span>
+                        </div>
                     </div>
-                    <div class="field">
-                        <label for="pitch" data-tipso="Pitch of the lead screw, or the spacing between adjacent threads">Pitch</label>
-                        <input id="pitch" type="number" step="any" min="0">
-                        &nbsp;<span class="pitch">in</span>
-                    </div>
-                    <div class="field">
-                        <label for="starts" data-tipso="Number of distinct threads on the lead screw, or the number of threads that can be seen from a cross-secition of the lead screw"># of Starts</label>
-                        <input id="starts" type="number" step="any" min="0">
-                    </div>
-                    <div class="field">
-                        <label for="angle" data-tipso="Angle of the thread's trapezoidal profile. Typically 29&deg; for ACME threads, 30&deg; for trapezoidal screws, and 90&deg; for square threads">Thread Angle</label>
-                        <input id="angle" type="number" step="any" min="0">
-                        <span>&nbsp;&deg;</span>
-                    </div>
-                </div>
-                <div class="page-element" id="material">
-                    <div class="field">
-                        <label for="screw-mat" data-tipso="Material of the lead screw shaft">Screw Material</label>
-                        <select id="screw-mat">
-                            <option>Steel</option>
-                            <option>Bronze</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="nut-mat" data-tipso="Material of the nut that rides along the lead screw">Nut Material</label>
-                        <select id="nut-mat">
-                            <option>Steel</option>
-                            <option>Bronze</option>
-                            <option>Brass</option>
-                            <option>Cast Iron</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="lube" data-tipso="Are the screw and nut lubricated or running dry?">Lubricated</label>
-                        <input id="lube" type="checkbox">
                     </div>
                 </div>
-                <div class="page-element" id="equiv">
-                    <div class="field">
-                        <label for="eff" data-tipso="Percent of mechanical power translated from rotational to linear motion">Efficiency</label>
-                        <input id="eff" type="number" readonly>
-                    </div>
-                    <div class="field">
-                        <label for="equiv_radius" data-tipso="Radius of a wheel that translates between rotational and linear motion with the same lead">Equiv. Radius</label>
-                        <input id="equiv_radius" type="number" readonly>
-                        &nbsp;<span class="pitch">in</span>
-                    </div>
-                    <div class="field">
-                        <label for="backdrive" data-tipso="Can an applied force on the nut produce rotational motion without additional torque?">Backdrivable</label>
-                        <input id="backdrive" type="text" readonly>
-                    </div>
-                    <button class="insert">INSERT IN MECHANISM CALC</button>
-                </div>
-                <div class="page-element" id="forces">
-                    <div class="field">
-                        <label for="force" data-tipso="Linear force applied on the nut">Applied Force</label>
-                        <input id="force" type="number" step="any" min="0">
-                        <select id="force-u">
-                            <option value="4.448" class="imperial">lbs</option>
-                            <option value="9.801">kg</option>
-                            <option value="1" class="metric">N</option>
-                        </select>
-                        <input id="force-c" type="radio" name="force">
-                    </div>
-                    <div class="field">
-                        <label for="traise" data-tipso="Torque needed to apply to the screw in order to oppose the applied load">Raise Torque</label>
-                        <input id="traise" type="number" step="any" min="0">
-                        <select id="traise-u">
-                            <option value="0.113" class="imperial">in-lbs</option>
-                            <option value="1" class="metric">Nm</option>
-                        </select>
-                        <input id="traise-c" type="radio" name="force">
-                    </div>
-                    <div class="field">
-                        <label for="tlower" data-tipso="If positive, the torque needed to apply to the screw to allow the screw to spin in thesame  direction as the applied force. If negative, the torque generated when the given force is applied on the nut, spinning the screw.">Lower Torque</label>
-                        <input id="tlower" type="number" step="any" min="0">
-                        <select id="tlower-u">
-                            <option value="0.113" class="imperial">in-lbs</option>
-                            <option value="1" class="metric">Nm</option>
-                        </select>
-                        <input id="tlower-c" type="radio" name="force">
-                    </div>
-                    <div class="field">
-                        <label for="lraise" data-tipso="Force needed to apply at the equivalent radius to generate the raise torque">Equiv. Raise Load</label>
-                        <input id="lraise" type="number" step="any" min="0">
-                        <select id="lraise-u">
-                            <option value="4.448" class="imperial">lbs</option>
-                            <option value="9.801">kg</option>
-                            <option value="1" class="metric">N</option>
-                        </select>
-                        <input id="lraise-c" type="radio" name="force">
-                    </div>
-                    <div class="field">
-                        <label for="llower" data-tipso="Force needed to apply at the equivalent radius to generate the lower torque">Equiv. Lower Load</label>
-                        <input id="llower" type="number" step="any" min="0">
-                        <select id="llower-u">
-                            <option value="4.448" class="imperial">lbs</option>
-                            <option value="9.801">kg</option>
-                            <option value="1" class="metric">N</option>
-                        </select>
-                        <input id="llower-c" type="radio" name="force">
-                    </div>
-                </div>
-                <div class="page-element" id="speeds">
-                    <div class="field">
-                        <label for="lin" data-tipso="Linear speed of the nut corresponding to the rotational speed below">Linear Speed</label>
-                        <input id="lin" type="number" step="any" min="0">
-                        <select id="lin-u">
-                            <option value="0.3048" class="imperial">feet/s</option>
-                            <option value="1" class="metric">m/s</option>
-                            <option value="0.0254">inch/s</option>
-                        </select>
-                        <input id="lin-c" type="radio" name="speed">
-                    </div>
-                    <div class="field">
-                        <label for="rot" data-tipso="Rotation speed of the screw that corresponds to the linear speed above">Rotational Speed</label>
-                        <input id="rot" type="number" step="any" min="0">
-                        <select id="rot-u">
-                            <option value="0.01667">rpm</option>
-                            <option value="1">rev/s</option>
-                            <option value="6.283">rad/s</option>
-                        </select>
-                        <input id="rot-c" type="radio" name="speed">
+                <div class="page-element step" id="material">
+                    <h2><span class="step-num">2</span> Materials</h2>
+                    <div class="form">
+                        <div class="field">
+                            <label for="screw-mat">Screw</label>
+                            <select id="screw-mat"><option>Steel</option><option>Bronze</option></select>
+                        </div>
+                        <div class="field">
+                            <label for="nut-mat">Nut</label>
+                            <select id="nut-mat"><option>Steel</option><option>Bronze</option><option>Brass</option><option>Cast Iron</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="The part that rides along the screw">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="lube">Lubricated</label>
+                            <input id="lube" type="checkbox">
+                            
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="page-element" id="img">
-                <img src="../img/lead_screw.jpg" height="auto">
+
+            <div class="side">
+                <div class="page-element step" id="load">
+                    <h2><span class="step-num">3</span> Load and speed</h2>
+                    <p class="blurb">Type any one load or torque, and either speed. The rest follow from it.</p>
+                    <div class="form" id="forces">
+                        <div class="field">
+                            <label for="force">Applied force</label>
+                            <input id="force" type="number" step="any" min="0">
+                            <select id="force-u"><option value="4.448" class="imperial">lbs</option><option value="9.801">kg</option><option value="1" class="metric">N</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Force pushing or pulling on the nut along the screw">ⓘ</span>
+                            <input id="force-c" type="radio" name="force" hidden>
+                        </div>
+                        <div class="field">
+                            <label for="traise">Raise torque</label>
+                            <input id="traise" type="number" step="any" min="0">
+                            <select id="traise-u"><option value="0.113" class="imperial">in-lbs</option><option value="1" class="metric">Nm</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Torque on the screw that moves the nut against the force">ⓘ</span>
+                            <input id="traise-c" type="radio" name="force" hidden>
+                        </div>
+                        <div class="field">
+                            <label for="tlower">Lower torque</label>
+                            <input id="tlower" type="number" step="any">
+                            <select id="tlower-u"><option value="0.113" class="imperial">in-lbs</option><option value="1" class="metric">Nm</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Torque on the screw that moves the nut the same way as the force. Negative: the force turns the screw by itself, and this torque holds it back.">ⓘ</span>
+                            <input id="tlower-c" type="radio" name="force" hidden>
+                        </div>
+                        <div class="field">
+                            <label for="lraise">Equiv. raise load</label>
+                            <input id="lraise" type="number" step="any" min="0">
+                            <select id="lraise-u"><option value="4.448" class="imperial">lbs</option><option value="9.801">kg</option><option value="1" class="metric">N</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="The raise torque as a force at the equivalent radius. Friction is already included.">ⓘ</span>
+                            <input id="lraise-c" type="radio" name="force" hidden>
+                        </div>
+                        <div class="field">
+                            <label for="llower">Equiv. lower load</label>
+                            <input id="llower" type="number" step="any">
+                            <select id="llower-u"><option value="4.448" class="imperial">lbs</option><option value="9.801">kg</option><option value="1" class="metric">N</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="The lower torque as a force at the equivalent radius. Friction is already included.">ⓘ</span>
+                            <input id="llower-c" type="radio" name="force" hidden>
+                        </div>
+                    </div>
+                    <div class="form" id="speeds">
+                        <div class="field">
+                            <label for="lin">Linear speed</label>
+                            <input id="lin" type="number" step="any" min="0">
+                            <select id="lin-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Speed of the nut along the screw">ⓘ</span>
+                            <input id="lin-c" type="radio" name="speed" hidden>
+                        </div>
+                        <div class="field">
+                            <label for="rot">Rotational speed</label>
+                            <input id="rot" type="number" step="any" min="0">
+                            <select id="rot-u"><option value="0.01667">rpm</option><option value="1">rev/s</option><option value="6.283">rad/s</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Speed of the screw">ⓘ</span>
+                            <input id="rot-c" type="radio" name="speed" hidden>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-element step" id="long">
+                    <h2><span class="step-num">4</span> Long screw check (optional)</h2>
+                    <p class="blurb">Long thin screws can buckle under load, or whip when they spin fast.</p>
+                    <div class="form">
+                        <div class="field">
+                            <label for="len">Length</label>
+                            <input id="len" type="number" step="any" min="0">
+                            <select id="len-u"><option value="0.0254" class="imperial">in</option><option value="0.001" class="metric">mm</option><option value="0.3048">ft</option><option value="1">m</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Unsupported length: the longest stretch of screw between two supports, or from the support to the free end">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="ends">Ends held</label>
+                            <select id="ends"><option value="bearings">One bearing at each end</option><option value="mixed">Solid one end, bearing other</option><option value="solid">Solid at both ends</option><option value="free">Solid one end, other end free</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Solid means that end can&#39;t tilt, such as in two bearings spaced apart">ⓘ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-element step" id="equiv">
+                    <h2><span class="step-num">5</span> Answer</h2>
+                    <p class="answer-text" id="answer"></p>
+                    <span class="warn" id="problem"></span>
+                    <ul id="checks"></ul>
+                    <div class="form">
+                        <div class="field">
+                            <label for="eff">Efficiency</label>
+                            <input id="eff" type="number" readonly>
+                            <span>&nbsp;</span><span class="unit">%</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Part of the motor&#39;s work that reaches the load. The rest is lost to friction in the threads.">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="equiv_radius">Equiv. radius</label>
+                            <input id="equiv_radius" type="number" readonly>
+                            <span>&nbsp;</span><span class="unit pitch">in</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Radius of a wheel or drum that moves the load just as far per turn">ⓘ</span>
+                        </div>
+                        <div class="field">
+                            <label for="backdrive">Backdrivable</label>
+                            <input id="backdrive" type="text" readonly>
+                            <span class="tip tipso-nounderline" tabindex="0" data-tipso="Can the load turn the screw by itself?">ⓘ</span>
+                        </div>
+                    </div>
+                    <p class="blurb" id="assumed"></p>
+                    <button class="insert">INSERT IN MECHANISM CALC</button>
+                    <p class="blurb">This sends the efficiency and equivalent radius. There, multiply the efficiency by your gearbox's, and enter the applied force as the load. Don't enter the equivalent raise load: it would count friction twice.</p>
+                </div>
             </div>
         </main>
         <footer>

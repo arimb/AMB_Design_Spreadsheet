@@ -40,60 +40,173 @@
 	\vspace{0.5cm}
 	\normalsize
 	
-	This calculator is used to determine the properties of a lead screw based on its dimensions and materials, and to use it to convert between rotational and linear motion and force. The calculator also provides equivalent parameters that can be plugged into the Mechanism Calculator in order to use a lead screw as the final stage of a mechanism.\\
+	This calculator finds how much torque a lead screw needs to move a load, whether the screw holds the load by itself, and whether a long screw will buckle or whip. It also gives the values to enter in the Mechanism Calculator to use a lead screw as the last stage of a mechanism.
 	
-	The basic transformation between rotational speed $ \omega $ and linear speed $ v $ for a lead screw with $ n $ starts and pitch $ p $ is given by:
-	\begin{equation}
-		v = np \cdot \omega
-	\end{equation}
-	\\
-	This value $ np $ is called the "lead", and is the amount the screw advances linearly for every full rotation.\\
+	\section*{Using the Calculator}
 	
-	Because of inefficiencies in power transfer however, the torque : force ratio is not equal to the inverse of the lead as you might expect for a 100\% efficient system. For a lead screw with outside diameter $ d $, we will define the "mean diameter" of the lead screw $ d_m $ to be $ d_m = d - \frac{1}{2} p $. The lead screw has a pitch angle of $ \alpha $ and a coefficient of friction between the screw and nut of $ \mu $. Then the torque needed to oppose an applied force (e.g. to raise a mass) is given by the following equation:
+	\begin{enumerate}
+		\item \textbf{Screw:} the outer diameter $ d $, the pitch $ p $ (distance from one thread to the next), the number of starts $ n $ (separate threads), and the thread angle $ \alpha $ between the two sides of a thread: 29$^\circ$ for ACME, 30$^\circ$ for metric trapezoidal, 0$^\circ$ for square threads.
+		\item \textbf{Materials:} these set the friction between the screw and the nut. There is no value for a brass nut on a bronze screw.
+		\item \textbf{Load and speed:} type any one load or torque and either speed. The value typed last is highlighted, and the rest follow from it.
+		\item \textbf{Long screw check (optional):} the longest unsupported length and how the ends are held. Leave the length blank to skip it.
+		\item \textbf{Answer:} the torque, efficiency, and checks. The button opens the Mechanism Calculator with the efficiency and equivalent radius filled in.
+	\end{enumerate}
+	
+	\section*{Speed}
+	
+	Following one thread around the screw once moves the nut past $ n $ threads. This distance is the lead $ l $:
 	\begin{equation}
-		T_R = F \cdot \frac{d_m}{2} \left( \frac{\pi \mu d_m + n p \cos (\alpha)}{\pi d_m \cos (\alpha) - \mu n p} \right)
+		l = np
 	\end{equation}
-	\\
-	Depending on the dimensions and materials of the lead screw, it may take a negative torque input in order to allow an applied force to spin the screw. This property is called being "backdrivable". The lead screw is backdrivable if the torque provided by an applied load is negative. If it is zero or positive, the lead screw is said to be non-backdrivable. For example, a mass is attached to a lead screw at height and released. If the lead screw begins to spin and the mass falls, the lead screw is backdrivable. If the mass stays in place and requires a negative torque input to lower it, the lead screw is not backdrivable.
+	With $ \omega $ in revolutions per second, the nut moves at:
 	\begin{equation}
-		T_L = F \cdot \frac{d_m}{2} \left( \frac{\pi \mu d_m - n p \cos (\alpha)}{\pi d_m \cos (\alpha) + \mu n p} \right)
+		v = l \cdot \omega
 	\end{equation}
-	\\
-	The efficiency of the lead screw $ \eta $ is the ratio between the raise torque that would be required if there were no friction to the raise torque required with friction. This is equal to:
+	
+	\section*{Raise Torque}
+	
+	The threads touch along their depth, so the forces are taken at the middle of it. A thread is about half a pitch deep. The middle is a quarter pitch in from each side, which makes the mean diameter:
 	\begin{equation}
-		\eta = \frac{T_R |_{\mu=0}}{T_R} = \frac{np}{\pi d_m} \cdot \frac{\pi d_m \cos (\alpha) - \mu n p}{\pi \mu d_m + n p \cos (\alpha)}
+		d_m = d - 2 \cdot \frac{p}{4} = d - \frac{p}{2}
 	\end{equation}
-	\\
+	Unroll one turn of the thread at this diameter. It becomes a ramp that is $ \pi d_m $ long and $ l $ high, and the nut is a block pushed up it. The ramp angle $ \lambda $ is:
+	\begin{equation}
+		\tan \lambda = \frac{l}{\pi d_m}
+	\end{equation}
+	The screw presses on the nut with a normal force $ N $. The side of the thread is tilted by half the thread angle, $ \theta = \alpha / 2 $, so only $ N \cos\theta $ acts in the plane of the ramp. The rest points toward the axis and cancels out around the screw. Friction $ \mu N $ acts along the ramp, against the motion. While the load $ F $ is raised, the forces along the axis and around it balance:
+	\begin{align}
+		F &= N \cos\theta \cos\lambda - \mu N \sin\lambda \\
+		F_t &= N \cos\theta \sin\lambda + \mu N \cos\lambda
+	\end{align}
+	Here $ F_t $ is the sideways force that turns the screw. Dividing the second by the first removes $ N $. Then divide the top and bottom by $ \cos\lambda $ and put in $ \tan\lambda $:
+	\begin{equation}
+		\frac{F_t}{F} = \frac{\cos\theta \tan\lambda + \mu}{\cos\theta - \mu\tan\lambda} = \frac{\pi \mu d_m + l \cos\theta}{\pi d_m \cos\theta - \mu l}
+	\end{equation}
+	This force acts at the radius $ d_m / 2 $, so the raise torque is:
+	\begin{equation}
+		T_R = F \cdot \frac{d_m}{2} \left( \frac{\pi \mu d_m + l \cos\theta}{\pi d_m \cos\theta - \mu l} \right)
+	\end{equation}
+	If $ \mu l \geq \pi d_m \cos\theta $, the thread is so steep that no torque can raise the load.
+	
+	\section*{Lower Torque and Backdriving}
+	
+	When the load goes down, friction points the other way, so the sign of $ \mu $ flips in both balances. Counting torque in the lowering direction as positive:
+	\begin{equation}
+		T_L = F \cdot \frac{d_m}{2} \left( \frac{\pi \mu d_m - l \cos\theta}{\pi d_m \cos\theta + \mu l} \right)
+	\end{equation}
+	If $ T_L $ is positive, the screw needs a push to lower the load, so it holds the load when the motor is off. If $ T_L $ is negative, the load turns the screw by itself: the screw is backdrivable, and this torque is what holds it back. The bottom of the fraction is always positive, so the screw is backdrivable when the top is negative:
+	\begin{equation}
+		l \cos\theta > \pi \mu d_m
+	\end{equation}
+	
+	\section*{Efficiency}
+	
+	One turn of the screw takes the work $ 2\pi T_R $ and lifts the load by $ l $, which is the work $ F l $. The efficiency is the work out over the work in:
+	\begin{equation}
+		\eta = \frac{F l}{2 \pi T_R} = \frac{l}{\pi d_m} \cdot \frac{\pi d_m \cos\theta - \mu l}{\pi \mu d_m + l \cos\theta}
+	\end{equation}
+	This covers the threads only. Friction in the bearing that takes the screw's thrust is not included.
 	
 	\section*{Equivalent Radius and Load}
 	
-	In order to use a lead screw as the output in a mechanism for the Mechanism Calculator, we will define an equivalent radius and load so that the rotational output is translated correctly to linear movement. To find the equivalent radius $ r_{eq} $, we equate the rotational to linear velocity transformation for both a wheel and a lead screw:
+	The Mechanism Calculator works with a load at a radius. A wheel of radius $ r $ moves its load by $ 2\pi r $ per turn, and the screw by $ l $. Setting these equal gives the radius that moves the load just as far:
 	\begin{equation}
-		2\pi r \cdot \omega = v = np \cdot \omega
+		2 \pi r_{eq} = l \quad\Rightarrow\quad r_{eq} = \frac{l}{2\pi}
 	\end{equation}
-	\\
-	We can then solve for $ r = r_{eq} $ to find the radius that will provide the same rotational to linear motion transformation as the given lead screw:
+	The raise and lower torques as forces at this radius are:
 	\begin{equation}
-		r_{eq} = \frac{np}{2\pi}
+		L_R = \frac{T_R}{r_{eq}} = \frac{F}{\eta}, \qquad L_L = \frac{T_L}{r_{eq}}
+	\end{equation}
+	There are two ways to use these in the Mechanism Calculator. Use one or the other, since each already counts the friction in the screw:
+	\begin{itemize}
+		\item Enter the real force $ F $ as the load, and multiply the efficiency of the gearbox by $ \eta $. The button on the page sends $ \eta $ alone.
+		\item Enter $ L_R $ as the load, and the efficiency of the gearbox alone.
+	\end{itemize}
+	
+	\section*{Buckling}
+	
+	A long screw that is pushed on can bow sideways and collapse. A screw that is only pulled can't. The weakest part is the bottom of the threads, called the root, one thread depth of $ p/2 $ in from each side:
+	\begin{equation}
+		d_r = d - p, \qquad A = \frac{\pi}{4} d_r^2, \qquad I = \frac{\pi}{64} d_r^4
 	\end{equation}
 	
-	\newpage
-	We calculated the raise and lower torques for the lead screw, but the Mechanism calculator takes a linear force $ L $ at the radius given. Since $ T = F \cdot r $, we can say:
-	\begin{gather}
-	\begin{aligned}
-		L_R &= \frac{T_R}{r_{eq}} = F \cdot \frac{\pi d_m}{np} \left( \frac{\pi \mu d_m + n p \cos (\alpha)}{\pi d_m \cos (\alpha) - \mu n p} \right) \\
-		L_L &= \frac{T_L}{r_{eq}} = F \cdot \frac{\pi d_m}{np} \left( \frac{\pi \mu d_m - n p \cos (\alpha)}{\pi d_m \cos (\alpha) + \mu n p} \right)
-	\end{aligned}
-	\end{gather}
-	\\
-	If using the Mechanism Calculator with a lead screw, make sure to adjust for the large inefficiency it adds to the system by multiplying the existing efficiency by the lead screw efficiency calculated above.
+	\textbf{Long screws.} Say a screw of length $ L $, with a bearing at each end, is bowed sideways by $ y(x) $. The load $ P $ then bends it with the moment $ P y $, and the beam equation is:
+	\begin{equation}
+		E I \, y'' = -P y \quad\Rightarrow\quad y = C \sin\left( x \sqrt{\frac{P}{EI}} \right)
+	\end{equation}
+	The other end must also have $ y = 0 $, so the sine has to complete a half wave: $ L \sqrt{P / EI} = \pi $. This is the smallest load that can keep the screw bowed:
+	\begin{equation}
+		P = \frac{\pi^2 E I}{L^2}
+	\end{equation}
+	Other ends change how much of the length one half wave covers. Replacing $ L $ with $ KL $ accounts for that:
+	\begin{itemize}
+		\item Solid at both ends: the ends stay straight, so the screw bows as a full wave. The half wave between the points with no bending is half the length, $ K = 0.5 $.
+		\item Solid at one end, free at the other: the screw is a quarter wave, half of what a screw twice as long would do, $ K = 2 $.
+		\item Solid at one end, a bearing at the other: the bearing also pushes sideways, which leads to $ \tan u = u $ with $ u = L\sqrt{P/EI} $. The first solution is $ u = 4.493 $, so $ K = \pi / 4.493 = 0.7 $.
+	\end{itemize}
+	Dividing by the area gives the stress at which this happens. With $ k = \sqrt{I/A} = d_r/4 $ and the slenderness $ s = KL/k $:
+	\begin{equation}
+		\frac{P}{A} = \frac{\pi^2 E}{s^2}
+	\end{equation}
 	
+	\textbf{Short screws.} For a small $ s $ this stress is more than the material can take, so the screw yields first. Real screws start to give way before either limit, which the Johnson formula covers with a parabola. It starts at the yield strength $ S_y $ for $ s = 0 $, and joins the curve above where that reaches $ S_y / 2 $:
+	\begin{equation}
+		\frac{\pi^2 E}{s_1^2} = \frac{S_y}{2} \quad\Rightarrow\quad s_1 = \sqrt{\frac{2 \pi^2 E}{S_y}}
+	\end{equation}
+	The parabola $ P/A = S_y - b s^2 $ has to pass through that point, so $ b s_1^2 = S_y / 2 $:
+	\begin{equation}
+		b = \frac{S_y}{2 s_1^2} = \frac{S_y^2}{4 \pi^2 E} \quad\Rightarrow\quad \frac{P}{A} = S_y - \frac{1}{E} \left( \frac{S_y s}{2\pi} \right)^2
+	\end{equation}
+	Both curves have the same slope there, $ -S_y / s_1 $, so they join smoothly. The calculator uses the parabola for $ s \leq s_1 $ and the long screw formula above it.\\
 	
-	\blfootnote{Equations used in this calculator are based on Shigley's Mechanical Engineering Design textbook.}
+	Small bends in the screw and loads that aren't centered lower the real limit, so the page warns when it is less than 2 times the load.
 	
+	\section*{Whipping}
 	
+	A spinning screw that is slightly bent is pulled outward by its own rotation. At one speed the stiffness of the screw can no longer pull it back, and it whips like a jump rope. For a bend $ y(x) $ turning at $ \omega $ (in radians per second), the outward force on each unit of length is $ \rho A \omega^2 y $, with density $ \rho $. The beam equation is:
+	\begin{equation}
+		E I \, y^{(4)} = \rho A \omega^2 y
+	\end{equation}
+	With a bearing at each end, the first bent shape is $ y = C \sin(\pi x / L) $. Its fourth derivative is $ (\pi/L)^4 y $, which gives:
+	\begin{equation}
+		\omega = \frac{\pi^2}{L^2} \sqrt{\frac{EI}{\rho A}} = \frac{\pi^2}{L^2} \cdot \frac{d_r}{4} \sqrt{\frac{E}{\rho}}
+	\end{equation}
+	For other ends, the shape is a mix of $ \sin $, $ \cos $, $ \sinh $ and $ \cosh $ of $ u x / L $. How the ends are held sets which values of $ u $ work, and the first one gives:
+	\begin{equation}
+		\omega = \frac{c}{L^2} \cdot \frac{d_r}{4} \sqrt{\frac{E}{\rho}}, \qquad c = u^2
+	\end{equation}
+	\begin{center}
+		\begin{tabular}{l|c|l|c|c}
+			Ends held & $ K $ & Condition on $ u $ & $ u $ & $ c $ \\ \hline
+			One bearing at each end & 1 & $ \sin u = 0 $ & $ \pi $ & 9.87 \\
+			Solid at one end, bearing at the other & 0.7 & $ \tan u = \tanh u $ & 3.927 & 15.42 \\
+			Solid at both ends & 0.5 & $ \cos u \cosh u = 1 $ & 4.730 & 22.37 \\
+			Solid at one end, other end free & 2 & $ \cos u \cosh u = -1 $ & 1.875 & 3.52
+		\end{tabular}
+	\end{center}
+	The page warns above 80\% of this speed.
 	
+	\section*{Material Values}
 	
-
+	The friction coefficients are for the threads, dry / lubricated:
+	\begin{center}
+		\begin{tabular}{l|c|c}
+			Nut & Steel screw & Bronze screw \\ \hline
+			Steel & 0.20 / 0.14 & 0.10 / 0.10 \\
+			Bronze & 0.19 / 0.13 & 0.05 / 0.05 \\
+			Brass & 0.17 / 0.12 & no value \\
+			Cast iron & 0.20 / 0.14 & 0.07 / 0.07
+		\end{tabular}
+	\end{center}
+	The long screw check uses these values. The yield strengths are low on purpose, since the exact alloy isn't known:
+	\begin{center}
+		\begin{tabular}{l|c|c|c}
+			Screw & $ E $ (GPa) & $ \rho $ (g/cm$^3$) & $ S_y $ (MPa) \\ \hline
+			Steel & 206 & 7.84 & 250 \\
+			Bronze & 110 & 8.8 & 125
+		\end{tabular}
+	\end{center}
+	
+	\blfootnote{The torque equations and friction coefficients follow Shigley's Mechanical Engineering Design.}
 
 \end{document}

@@ -1,33 +1,95 @@
-div.calculation {
-    flex-direction: column;
+/* Layout and look come from mechanism.css; this only places the lead screw cards */
+#intro {
+    flex: 1 1 100%;
 }
 
-div.page-element, div.fields {
+div.page-element#intro p {
+    margin: 2px 0;
+}
+
+/* screw and materials on the left; load, length check and answer beside them */
+div.inputs, div.side {
     flex-direction: column;
+    align-self: flex-start;
+    flex: 1 1 360px;
+    min-width: 0;
+}
+
+main > div.page-element, div.inputs div.page-element, div.side div.page-element {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* keep each input on one line with its unit and ⓘ */
+div.page-element div.field {
+    flex-wrap: nowrap;
+    max-width: 100%;
+}
+
+div.field span.unit, div.field select[id$=-u] {
+    min-width: 4.5em;
+    flex: 0 0 auto;
+}
+
+div.field select#ends {
+    min-width: 0;
+}
+
+div.screw {
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 16px;
 }
 
-input:disabled {
-    background-color: #d0ded0;
-    border: 1px solid gray;
+img.diagram {
+    height: 300px;
 }
 
-input[type=radio] {
-    display: none;
+#speeds {
+    margin-top: 12px;
+}
+
+/* an empty field the answer needs */
+input.need {
+    box-shadow: 0 0 0 2px #d08a00;
+}
+
+/* the value the others are worked out from; they stay editable */
+input.given {
+    background-color: var(--selected);
+    border-color: var(--med-light);
+}
+
+input.result {
+    background-color: #eef3ef;
+    font-weight: 650;
+}
+
+p.answer-text {
+    font-size: 1.15em;
+    text-align: center;
+    margin: 6px 4px;
+}
+
+span.warn {
+    color: rgb(205, 0, 0);
+    font-weight: bold;
+    text-align: center;
 }
 
 button.insert {
-    padding: 5px;
-    margin-bottom: 0;
+    align-self: center;
+    padding: 5px 10px;
 }
 
-img {
-    height: 600px;
+@media only screen and (max-width: 800px) {
+    div.inputs, div.side {
+        flex: 1 1 100%;
+    }
 }
 
-@media only screen and (max-width: 600px) {
-    div#img {
+@media only screen and (max-width: 500px) {
+    img.diagram {
         display: none;
     }
 }
