@@ -42,11 +42,6 @@ $(function(){
     // The one typed last drives: it's kept in the link and re-solved whenever anything else changes.
     const DRIVES = ["rot_f", "lin_f", "st_load", "rot_l", "lin_l", "current", "st_volt"];
     let driver = isLegacyLink ? null : DRIVES.find(k => initialParams.get(k)) || null;
-    function dropLinkParams(keys) {
-        const q = new URLSearchParams(window.location.search);
-        keys.forEach(k => q.delete(k));
-        window.history.replaceState({}, "", "?" + q.toString());
-    }
     // Follow the recommended ratio until the student picks their own
     let followRecommendation = !initialParams.get("rat") && !driver;
     let last = null;  // {ss, radius, load} from the latest recompute, for the MAX buttons

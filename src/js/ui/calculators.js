@@ -10,6 +10,31 @@ const linkVersion = (() => {
 const isLegacyLink = linkVersion < 2;
 // Set while a page fills in its own defaults, so they don't get written into the link as if the student changed them
 let linkWritesPaused = false;
+// True while url_query fills the page in from the link
+let linkLoading = false;
+
+// Browsers ignore address changes past about 200 in 10 s, and picking a mechanism type makes over 50. So the link is
+// kept here and written to the address bar at most every 100 ms.
+let unsavedLink = null, linkTimer = null;
+const currentLink = () => new URLSearchParams(unsavedLink ?? window.location.search);
+function saveLink(params) {
+    unsavedLink = params.toString();
+    linkTimer ??= setTimeout(writeLink, 100);
+}
+function writeLink() {
+    clearTimeout(linkTimer);
+    linkTimer = null;
+    if (unsavedLink !== null) window.history.replaceState({}, "", "?" + unsavedLink);
+    unsavedLink = null;
+}
+// Puts fields the page itself filled in into the link, after the mode or unit now being changed: a link loads in order,
+// so before it they would be recalculated or converted again
+const saveFields = sel => setTimeout(() => $(sel).each(url_query_set));
+function dropLinkParams(keys) {
+    const params = currentLink();
+    keys.forEach(k => params.delete(k));
+    saveLink(params);
+}
 
 // Motors no longer legal in FRC: left out of the list, but links that use them still work
 const RETIRED_MOTORS = ["Dynamo"];
@@ -45,6 +70,7 @@ $(function(){
     $("button.header-button.metric").on("click", () => $("option.metric").each((i,el) => $(el).prop("selected", true).parent().trigger("change")));
 
     $("button.copy-link").on("click", () => {
+        writeLink();
         let link = window.location.href;
         if (!link.includes("ambcalc"))
             link = "https://ambcalc.com/" + link.split("/").pop().replace(".html", "");
@@ -189,7 +215,7 @@ function url_query(){
 
 function url_query_set(){
     if (linkWritesPaused) return;
-    var params = new URLSearchParams(window.location.search);
+    var params = currentLink();
     let type = $(this).prop("type");
     params.delete(this.id);
     if (type === "radio" || type === "checkbox") {
@@ -205,5 +231,5 @@ function url_query_set(){
     // the title goes first, under the current version's key
     const title = $("input.title").val() ?? "";
     const rest = [...params].filter(([k]) => k && !isVersionKey(k));
-    window.history.replaceState({}, "", "?" + new URLSearchParams([[LINK_VERSION, title], ...rest]).toString());
+    saveLink(new URLSearchParams([[LINK_VERSION, title], ...rest]));
 }
