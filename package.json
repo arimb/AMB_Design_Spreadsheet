@@ -22,7 +22,7 @@
     "make": "electron-forge make",
     "premake": "node scripts/stamp_version.js",
     "release": "node scripts/release.js",
-    "test": "node test/mechanism_math.test.js && node test/startup_math.test.js && node test/mechanism_advice.test.js && node test/mechanism_presets.test.js"
+    "test": "node --test \"test/*.test.js\""
   },
   "repository": {
     "type": "git",

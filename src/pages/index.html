@@ -19,7 +19,6 @@
                 let userAgent = navigator.userAgent.toLowerCase();
                 if (userAgent.indexOf(' electron/') > -1) {
                     $("a.header-button.web-only").hide();
-                    $("a.contact").on("click", e => e.preventDefault());
                 }
                 $("[data-tipso]").tipso({
                     width: null,

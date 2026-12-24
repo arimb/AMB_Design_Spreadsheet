@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const prompt = require('electron-prompt');
 const fs = require('fs');
 const path = require('path');
@@ -7,15 +7,23 @@ if (handleSquirrelEvent()) {
   return;
 }
 
+const SITE = "https://ambcalc.com/";
+
 const createWindow = url => {
+  // The link's query and hash go through unchanged, so the page reads it as the website would.
+  // Pages that don't exist (/, /motor_curves) open the home page, like on the website.
+  const { pathname, search, hash } = new URL(url || "", SITE);
+  const page = 'src/pages/' + pathname.replace(/\/+$/, "").split("/").pop().replace(".html", "") + ".html";
+
   const win = new BrowserWindow({
     show: false
   });
 
-  // The link's query and hash go through unchanged, so the page reads it as the website would.
-  // Pages that don't exist (/, /motor_curves) open the home page, like on the website.
-  const { pathname, search, hash } = new URL(url || "", "https://ambcalc.com/");
-  const page = 'src/pages/' + pathname.split("/").pop().replace(".html", "") + ".html";
+  // Links to other sites open in the browser, not in the app
+  const openOutside = target => /^(https?|mailto):/.test(target) && !!shell.openExternal(target);
+  win.webContents.setWindowOpenHandler(({ url }) => ({ action: openOutside(url) ? "deny" : "allow" }));
+  win.webContents.on("will-navigate", (event, target) => { if (openOutside(target)) event.preventDefault(); });
+
   if (fs.existsSync(path.join(__dirname, page))) {
     win.loadFile(page, { search, hash });
   } else {
@@ -44,7 +52,11 @@ const createWindow = url => {
                 type: "url"
               }
             })
-            .then(url => {if (url) createWindow(url);});
+            .then(url => {
+              if (!url) return;
+              if (URL.canParse(url, SITE)) createWindow(url);
+              else dialog.showErrorBox("Open", "That isn't a valid calculator link.");
+            });
           }
         },
         {role: "close"}
