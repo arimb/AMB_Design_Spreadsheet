@@ -1,16 +1,84 @@
-% ALL DOCS button (index.html): every calculator doc merged in one PDF.
-% Rebuild after any docs/<page>.pdf changes: latexmk -pdf all_docs.tex && latexmk -c all_docs.tex
-\documentclass{article}
-\usepackage{pdfpages}
+% ALL DOCS button (index.html): every calculator doc as one document, with a title page and linked contents.
+% Reads the docs/<page>.tex sources directly (docmute skips their preambles), so a package or macro
+% added to one of their preambles must be added here too.
+% Rebuild after any docs/<page>.tex changes: latexmk -pdf all_docs.tex && latexmk -c all_docs.tex
+\documentclass[a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[intlimits]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[export]{adjustbox}
+\usepackage{graphicx}
+\setlength{\parindent}{0pt}
+\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
+\usepackage{float}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{cancel}
+\usepackage{bm}
+\usepackage{docmute}
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	filecolor=blue,
+	urlcolor=blue,
+	pdftitle={AMB Robotics Calculator Documentation},
+}
+
+\newcommand\blfootnote[1]{%
+	\begingroup
+	\renewcommand\thefootnote{}\footnote{#1}%
+	\addtocounter{footnote}{-1}%
+	\endgroup
+}
+
+% \calculator{contents entry}{file}: starts a calculator on a new page. Equations count from 1 in
+% each, as in its own PDF; \theHequation keeps their link targets unique.
+\newcounter{calculator}
+\newcommand\calculator[2]{%
+	\clearpage
+	\stepcounter{calculator}%
+	\setcounter{equation}{0}%
+	\phantomsection
+	\addcontentsline{toc}{section}{#1}%
+	\begingroup\input{#2}\par\endgroup
+}
+\renewcommand\theHequation{\thecalculator.\arabic{equation}}
+
 \begin{document}
-\includepdf[pages=-]{mechanism.pdf}
-\includepdf[pages=-]{drivetrain.pdf}
-\includepdf[pages=-]{chain_belt.pdf}
-\includepdf[pages=-]{gearbox_options.pdf}
-\includepdf[pages=-]{reduction_swap.pdf}
-\includepdf[pages=-]{projectile.pdf}
-\includepdf[pages=-]{pneumatics.pdf}
-\includepdf[pages=-]{beam_bend.pdf}
-\includepdf[pages=-]{lead_screw.pdf}
-\includepdf[pages=-]{planetary.pdf}
+
+\begin{titlepage}
+	\centering
+	\vspace*{0.25\textheight}
+	\includegraphics[width=0.3\linewidth]{../img/logo.png}\par
+	\vspace{1cm}
+	{\Huge\textbf{AMB Robotics Calculator}\par}
+	\vspace{0.5cm}
+	{\LARGE Documentation\par}
+	\vspace{1cm}
+	{\large Updated \today\par}
+\end{titlepage}
+\setcounter{page}{2} % titlepage restarts at 1; match the PDF viewer's page number
+
+% small and tight so the contents fit on one page
+{\hypersetup{linkcolor=black}\small\linespread{0.92}\selectfont\tableofcontents}
+
+% The docs only use \section*, which LaTeX leaves out of the contents: list each one.
+\let\plainsection\section
+\RenewDocumentCommand\section{s m}{\plainsection*{#2}\addcontentsline{toc}{subsection}{#2}}
+
+\calculator{Mechanism Calculator}{mechanism}
+\calculator{Drivetrain Simulator}{drivetrain}
+\calculator{Chain/Belt C-C Distance Calculator}{chain_belt}
+\calculator{Gearbox Options Selector}{gearbox_options}
+\calculator{Reduction Swap Selector}{reduction_swap}
+\calculator{Projectile Trajectory Calculator}{projectile}
+\calculator{Pneumatics System Simulator}{pneumatics}
+\calculator{Beam Bend Calculator}{beam_bend}
+\calculator{Lead Screw Calculator}{lead_screw}
+\calculator{Planetary Gearbox Calculator}{planetary}
+
 \end{document}
