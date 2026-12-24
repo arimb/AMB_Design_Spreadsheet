@@ -313,7 +313,7 @@ $(function(){
         const AXIS_W = 60;  // fixed axis widths so the two stacked plots line up
         const side = (position, text, color, extra) => ({ position, title: { display: true, text, color }, afterFit: a => { a.width = AXIS_W; }, ...extra });
         const options = (scales, xTitle) => ({
-            aspectRatio: 4,  // full-width card, two graphs stacked
+            aspectRatio: innerWidth < 600 ? 1.2 : 4,  // full-width card, two graphs stacked
             animation: { duration: 0 },
             interaction: { mode: "index", intersect: false },
             onHover: syncHover,

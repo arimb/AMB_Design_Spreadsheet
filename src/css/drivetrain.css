@@ -134,3 +134,10 @@ table#ff-table th, table#ff-table td {
     padding-bottom: 0;
     vertical-align: middle;
 }
+
+/* mechanism.css lays out its graphs under the same id; these are plain fields */
+div#ratio-details > div.field {
+    display: flex;
+    flex: none;
+    min-width: 0;
+}

@@ -662,7 +662,7 @@ $(function(){
             type: "line",
             data: { datasets },
             options: {
-                aspectRatio: 3,  // full-width card
+                aspectRatio: innerWidth < 600 ? 1.2 : 3,  // full-width card
                 animation: { duration: 0 },
                 interaction: { mode: "index", intersect: false },
                 scales: {
