@@ -15,6 +15,7 @@ function beltCC(pitch, t1, t2, links) {
     // loop length grows with D, so bisect
     for (let i = 0; i < 100; i++) {
         const mid = (lo + hi) / 2;
+        if (mid === lo || mid === hi) return mid;  // no float left between them
         if (beltLinks(pitch, t1, t2, mid) < links) lo = mid; else hi = mid;
     }
     return (lo + hi) / 2;
@@ -30,7 +31,8 @@ const SWAP_PARTS = [
 
 // Every reduction near `ratio` (± ratioDev %) whose C-C is within ccDev of cc, closest C-C first.
 // ranges: { g: {min, max}, p3: ..., } for the enabled part types. Rows: [type, input, output, ratio, cc, links].
-function findSwaps(cc, ccDev, ratio, ratioDev, ranges) {
+// Wide ranges take seconds, so this yields after each input size to let the page pause it, and returns the rows at the end.
+function* searchSwaps(cc, ccDev, ratio, ratioDev, ranges) {
     const minRatio = ratio * (1 - ratioDev / 100), maxRatio = ratio * (1 + ratioDev / 100);
     const options = [];
     for (const part of SWAP_PARTS) {
@@ -44,17 +46,30 @@ function findSwaps(cc, ccDev, ratio, ratioDev, ranges) {
                 if (part.pitch === null) D = (A + B) / 40;
                 else {
                     links = Math.round(beltLinks(part.pitch, A, B, cc));
+                    const touching = (A + B) * part.pitch / Math.PI / 2;
+                    // loop length grows with D, so most misses show without solving for D (1e-6: leave close calls to the solver)
+                    if (beltLinks(part.pitch, A, B, Math.max(touching, cc - ccDev)) > links + 1e-6 ||
+                        beltLinks(part.pitch, A, B, cc + ccDev) < links - 1e-6) continue;
                     D = beltCC(part.pitch, A, B, links);
-                    if (!(D > (A + B) * part.pitch / Math.PI / 2)) continue;  // pulleys would overlap
+                    if (!(D > touching)) continue;  // pulleys would overlap
                 }
                 if (D >= cc - ccDev && D <= cc + ccDev)
                     options.push([part.name, A, B, B / A, D, links]);
             }
+            yield;
         }
     }
     return options.sort((a, b) => Math.abs(a[4] - cc) - Math.abs(b[4] - cc));
 }
 
+// The same search in one go
+function findSwaps(...args) {
+    const search = searchSwaps(...args);
+    let step;
+    do step = search.next(); while (!step.done);
+    return step.value;
+}
+
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { beltLinks, beltCC, findSwaps, SWAP_PARTS };
+    module.exports = { beltLinks, beltCC, searchSwaps, findSwaps, SWAP_PARTS };
 }

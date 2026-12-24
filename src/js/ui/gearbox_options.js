@@ -2,7 +2,12 @@ var gears;
 var min_ratio, max_ratio;
 
 $(function(){
-    
+
+    const schedule = scheduled(update_gearbox, () => {
+        $("table.gearbox-options, p#gearbox-count, button#more-ratios, div.warnings span").hide();
+        $("#loading").show();
+    });
+
     $("div.sources input").on("change", function(){
         gears = {};
         $("div.gear-list span").remove();
@@ -48,7 +53,7 @@ $(function(){
             request.send();
         });
         
-        update_gearbox();
+        schedule();
     });
     $("input#wcp").trigger("change");
 
@@ -89,7 +94,7 @@ $(function(){
     }
 
     //Calculate Gearbox Options
-    function calc_gearbox(){
+    async function calc_gearbox(paused){
         if (Object.keys(gears).length === 0)
             return [];
         
@@ -131,8 +136,9 @@ $(function(){
         }
         
         var ratio;
-        gear1options.forEach(gear1 => {
-            gear4options.forEach(gear4 => {
+        for (const gear1 of gear1options) {
+            for (const gear4 of gear4options) {
+                if (await paused()) return null;
                 if (two_stage){
                     gear2options.forEach(gear2 => {
                         gear3options.forEach(gear3 => {
@@ -150,12 +156,12 @@ $(function(){
                     });
                 } else {
                     ratio = gear4[0]/gear1[0];
-                    if (ratio < min_ratio || ratio > max_ratio) return;
-                    if (outside((gear1.last()+gear4.last())/40, "14")) return;
+                    if (ratio < min_ratio || ratio > max_ratio) continue;
+                    if (outside((gear1.last()+gear4.last())/40, "14")) continue;
                     gearboxes.push([gear1, gear4, ratio]);
                 } 
-            });
-        });
+            }
+        }
         const target = $("input#ratio").val();  // read once: the sort compares many thousands of times
         gearboxes.sort(function(a,b){return Math.abs(a.last()/target-1) - Math.abs(b.last()/target-1) || (gearboxSize(a) - gearboxSize(b));});
         return gearboxes;
@@ -165,12 +171,13 @@ $(function(){
     const GROUPS_PER_PAGE = 10, OTHERS_SHOWN = 50;
     var groups = [], shown = 0;
 
-    function update_gearbox(){
+    async function update_gearbox(paused){
         const pairs = ["1", "2", "3", "4", "1d", "2d", "3d", "4d", "14", "12", "34"];
         if (!inputsOk("", pairs.map(id => outOfOrder("min" + id, "max" + id, false, (v, unit) => v / unit)).concat([
             !$("#1st").prop("checked") && +$("#rat_dev").val() > 50 && [["rat_dev"], "Max deviation must be at most 50% with two stages."]  // more takes minutes
         ]))) return;
-        var gearboxes = calc_gearbox();
+        var gearboxes = await calc_gearbox(paused);
+        if (!gearboxes) return;
         const by_ratio = new Map();  // gearboxes come sorted (closest ratio, then smallest), so each group's first is its smallest
         gearboxes.forEach(gearbox => {
             const key = gearbox.last().toFixed(6);
@@ -231,10 +238,7 @@ $(function(){
         $(this).text("hide");
     });
     
-    setTimeout(() => {
-        $("input:not([type=checkbox]), select").on("change", update_gearbox);
-        update_gearbox();
-    }, 100);
+    $("input:not([type=checkbox]), select").on("change", schedule);
     
 
 

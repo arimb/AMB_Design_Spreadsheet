@@ -11,7 +11,8 @@ function motorModel(wf, Ts, If, Is) {
 }
 
 // Straight-line sprint at full power, with battery sag, current limit and wheel slip.
-function simulateSprint(p, ratio) {
+// keepSteps false leaves the per-step arrays empty, for callers that only need the totals.
+function simulateSprint(p, ratio, keepSteps = true) {
     const { wf, If, eff, dt, tmax, Vrest, m, r } = p;
     const xmax = p.xmax;
     const Rtot = p.Rtot;
@@ -112,14 +113,22 @@ function simulateSprint(p, ratio) {
         pushCurrent: (Tslip_k / ratio / (km * eff) + If) / p.n };
 
     const s = { x: 0, v: 0, V: Vrest, Vbus: Vrest, I: 0, slip: false };
-    let t = 0, braking = false;
+    let t = 0, braking = false, i = 0;
+    let steady = false, toStop = 0;  // steady: the last step changed only x, so the next ones will too
     while (t < tmax) {
         // start braking once the distance left is no more than the stopping distance
-        if (stopAtEnd && !braking && (stopAfter ? s.x > xmax : s.x + stopDist(s.v) >= xmax)) { braking = true; out.brakeStart = out.t.length; }
-        step(s, braking);
+        if (stopAtEnd && !braking && !stopAfter && !steady) toStop = stopDist(s.v);
+        if (stopAtEnd && !braking && (stopAfter ? s.x > xmax : s.x + toStop >= xmax)) { braking = true; steady = false; out.brakeStart = i; }
+        if (steady) s.x += s.v * dt + 0.5 * s.a * dt ** 2;
+        else {
+            const { v, V, Vbus, I, slip } = s;
+            step(s, braking);
+            steady = s.v === v && s.V === V && s.Vbus === Vbus && s.I === I && s.slip === slip;
+        }
+        i++;
 
         const battery = s.Vbus;
-        out.t.push(t); out.x.push(s.x); out.v.push(s.v); out.a.push(s.a); out.current.push(s.I); out.slip.push(s.slip); out.battery.push(battery);
+        if (keepSteps) { out.t.push(t); out.x.push(s.x); out.v.push(s.v); out.a.push(s.a); out.current.push(s.I); out.slip.push(s.slip); out.battery.push(battery); }
         out.minBattery = Math.min(out.minBattery, battery);
 
         if (stopAtEnd ? braking && stopped(s) : s.x > xmax) { out.time = t; break; }

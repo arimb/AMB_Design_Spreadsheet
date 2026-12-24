@@ -12,6 +12,8 @@ function cylIds() {
 
 $(function(){
 
+    const schedule = scheduled(update);
+
     function insert_cyl(i){
         $("div.cyl-list").append(
             `<div class="cyl" id="${i}">
@@ -83,7 +85,7 @@ $(function(){
             });
             $(this).data("unit-factor", $(this).val());
         }).trigger("change");
-        cyl.find("input, select").on("change", update).on("change", url_query_set);
+        cyl.find("input, select").on("change", schedule).on("change", url_query_set);
         cyl.find("[data-tipso]").tipso({width: null, maxWidth: 300, background: "#1d2621", color: "#fff", speed: 200});
     }
 
@@ -102,7 +104,7 @@ $(function(){
         $(this).val(JSON.stringify(ids));
         for (const i of ids)
             if (i !== 0 && $("div.cyl#" + i).length === 0) insert_cyl(i);
-        update();
+        schedule();
     });
 
     // Links re-append num-cyls after each ADD, so it can come after the fields of earlier cylinders: make the
@@ -118,14 +120,15 @@ $(function(){
     // runs after url_query, so the link gets num-cyls written in and keeps meaning "no cylinders"
     if (legacyNoCyls) setTimeout(() => $("input#num-cyls").trigger("change"));
 
-    $("main input, main select").on("change", update);
+    $("main input, main select").on("change", schedule);
     new ResizeObserver(() => chart?.resize()).observe($("div.chart-box")[0]);
-    update();
+    schedule();
 });
 
 const num = id => +$("#" + id).val();
 
 function update(){
+    $("p#no-cyls").toggle(!$("div.cyl").length);
     const pairs = $("div.cyl").get().flatMap(({id}) => [outOfOrder("rod" + id, "bore" + id, true), outOfOrder("start" + id, "end" + id)]);
     if (!inputsOk("#tanks_total, input.fpush, input.fpull", [...pairs, outOfOrder("ptrig", "pcut")])) return;
 
@@ -146,7 +149,6 @@ function update(){
         cyl.find("input.fpull").val(+(force.pull*toUnit).toFixed(1));
         return c;
     }).get();
-    $("p#no-cyls").toggle(!cyls.length);
 
     const p0 = parseFloat($("input#p0").val()), say = p => `${+p.toFixed(1)} psig`;
     const data = simulate({coeffs: JSON.parse($("select#compressor option:selected").attr("data-consts")), p0,

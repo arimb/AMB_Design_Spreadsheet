@@ -134,7 +134,7 @@ div.input-errors:not(:empty) {
 div.input-errors p {
     margin: 0 0 8px 0;
 }
-main.bad-inputs :is(#recommendation, #checks, #answer, #problem, #assumed, #notes, #show-failing, #gearbox-count, #more-ratios, #ff,
+main.bad-inputs :is(#recommendation, #checks, #answer, #problem, #assumed, #notes, #show-failing, #gearbox-count, #more-ratios, #more, #ff,
     #graph-ratio, #graph-sim, #ratio-details, #ratio-details-title, .ratio-details-notes, .answer-text, .warn, .warnings, .chart-box, table) {
     display: none !important;
 }

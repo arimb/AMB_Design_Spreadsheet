@@ -184,6 +184,37 @@ function outOfOrder(lo, hi, strict = false, inUnits = (v, unit) => v * unit){
     return [[lo, hi], `${name(lo)} ${strict ? "must be less than" : "can't be more than"} ${name(hi)}.`];
 }
 
+// Returns a function that runs `calculate` 30 ms after its last call, so a burst of changes (a link loading) calculates once.
+// For calculations that can take seconds: `if (await paused()) return;` in the loop lets the page respond every 100 ms,
+// calls showLoading after 1 s, and is true once the inputs have changed, when this run must stop.
+function scheduled(calculate, showLoading){
+    let run = 0, timer, busy = false, stoppedByTyping = false;
+    function schedule(){
+        run++;
+        stoppedByTyping = false;
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+            const thisRun = run, start = performance.now();
+            let lastPause = start;
+            busy = true;
+            await calculate(async () => {
+                if (performance.now() - lastPause > 100) {
+                    if (performance.now() - start > 1000) showLoading();
+                    await new Promise(resolve => setTimeout(resolve));
+                    lastPause = performance.now();
+                }
+                return run !== thisRun;
+            });
+            if (run === thisRun) busy = false;
+        }, 30);
+    }
+    // Half-typed values must not get into a calculation that is still going: stop it, and start over once the field
+    // is done (on its change, or here when it ends up unchanged)
+    $("main").on("input", "input", () => { if (busy) { run++; stoppedByTyping = true; } })
+        .on("focusout", "input", () => { if (stoppedByTyping) schedule(); });
+    return schedule;
+}
+
 // 3 decimals, or 3 significant digits below 1, where decimals would round a small value away
 const roundUnit = v => +(Math.abs(v) < 1 ? v.toPrecision(3) : v.toFixed(3));
 // true when the field still shows the rounded form of the unrounded value kept in data("full-val")

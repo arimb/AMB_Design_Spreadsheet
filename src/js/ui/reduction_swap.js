@@ -1,5 +1,6 @@
 // Reduction Swap page; the search is in reduction_swap_math.js. Lengths are inches inside, unit menus give in per unit.
 const num = id => parseFloat($("#" + id).val());
+const ROWS_AT_ONCE = 1000;  // more table rows than this at a time freeze the page
 const mode = () => $("input[name=current]:checked").prop("id");
 
 $(function(){
@@ -9,8 +10,12 @@ $(function(){
         $("div.input." + mode()).show();
     }).trigger("change");
 
-    $("input, select").on("change", calculate);
-    calculate();
+    const schedule = scheduled(calculate, () => {
+        $("table, #more, .warnings .warn").hide();
+        $("#loading").show();
+    });
+    $("input, select").on("change", schedule);
+    schedule();
 
 });
 
@@ -23,7 +28,7 @@ function currentCC() {
     return { gears: gearCC, belt: beltCCval, dist: num("dist_cc") * num("dist_cc-u") }[mode()];
 }
 
-function calculate(){
+async function calculate(paused){
     const parts = ["g", "p3", "p5", "s25", "s35"];
     // a part that isn't tried doesn't use its range
     parts.forEach(key => $(`#${key}_min, #${key}_max`).prop("disabled", !$(`#${key}_enable`).prop("checked")));
@@ -41,9 +46,15 @@ function calculate(){
             ranges[key] = { min: parseInt($(`#${key}_min`).val()), max: parseInt($(`#${key}_max`).val()) };
 
     const ready = cc > 0 && ratio > 0;
-    const options = ready ? findSwaps(cc, (num("dist_dev") || 0) * num("dist_dev-u"), ratio, num("ratio_dev") || 0, ranges) : [];
+    let options = [];
+    if (ready) {
+        const search = searchSwaps(cc, (num("dist_dev") || 0) * num("dist_dev-u"), ratio, num("ratio_dev") || 0, ranges);
+        let step;
+        while (!(step = search.next()).done) if (await paused()) return;
+        options = step.value;
+    }
 
-    $("tbody").html(options.map(el => {
+    const rowHtml = el => {
         const odd = el[0].includes("Chain") && el[5] % 2 === 1;
         return `<tr>
             <td>${el[0]}</td>
@@ -54,7 +65,16 @@ function calculate(){
             <td>${+((el[4] / unit).toFixed(3))}</td>
             <td>${+(((el[4] - cc) / unit).toFixed(3))}</td>
         </tr>`;
-    }).join(""));
+    };
+    let shown = 0;
+    const showMore = () => {
+        $("tbody").append(options.slice(shown, shown += ROWS_AT_ONCE).map(rowHtml).join(""));
+        $("#more").toggle(options.length > shown).text(`Show more (${options.length - shown} left)`);
+    };
+    $("tbody").empty();
+    $("#more").off("click").on("click", showMore);
+    showMore();
+    $("#loading").hide();
     $("table").toggle(options.length > 0);
     $("#no_cc").toggle(!(cc > 0));
     $("#no_ratio").toggle(!(ratio > 0));

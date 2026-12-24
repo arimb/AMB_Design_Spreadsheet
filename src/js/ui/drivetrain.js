@@ -29,11 +29,8 @@ $(function(){
         }
     }
 
-    let ratioChart, simChart, powerChart, pending, graphData = null;
-    function schedule() {
-        clearTimeout(pending);
-        pending = setTimeout(recompute, 30);
-    }
+    let ratioChart, simChart, powerChart, graphData = null;
+    const schedule = scheduled(recompute, () => showMessage("Loading..."));
 
     // ---- Motor ----
     $("#motor").on("change", function(){
@@ -103,9 +100,8 @@ $(function(){
         $("main").addClass("no-results");
     }
 
-    function recompute() {
+    async function recompute(paused) {
         if (!inputsOk("", [outOfOrder("mot_if", "mot_is", true)])) return clearResults();
-        $("main").removeClass("no-results");
         readMotor();
         const tmax = num("#tmax"), dist = num("#dist");
         if (!(wf > 0 && Ts > 0 && Is > If && If >= 0))
@@ -114,19 +110,27 @@ $(function(){
             return showMessage("Fill in a weight, wheel size, distance, voltage and efficiency above zero to see results.");
 
         // Sweep wide, then zoom to the ratios near the fastest one
-        const sweep = (lo, hi, steps) => Array.from({ length: steps + 1 }, (_, i) => {
-            const ratio = lo * Math.pow(hi / lo, i / steps);
-            const sim = simulate(ratio);
-            return { ratio, time: sim.time, freeSpeed: sim.freeSpeed, pushCurrent: sim.pushCurrent };
-        });
-        let lo = 1.5, hi = 40, sw = sweep(lo, hi, 30);
+        const sweep = async (lo, hi, steps) => {
+            const sims = [];
+            for (let i = 0; i <= steps; i++) {
+                const ratio = lo * Math.pow(hi / lo, i / steps);
+                const sim = simulate(ratio, false);
+                sims.push({ ratio, time: sim.time, freeSpeed: sim.freeSpeed, pushCurrent: sim.pushCurrent });
+                if (await paused()) return null;
+            }
+            return sims;
+        };
+        let lo = 1.5, hi = 40, sw = await sweep(lo, hi, 30);
+        if (!sw) return;
         let fastest = Math.min(...sw.map(s => s.time));
         if (Number.isFinite(fastest)) {
             const near = sw.filter(s => s.time <= 2 * fastest).map(s => s.ratio);
             [lo, hi] = [Math.max(1, Math.min(...near) / 1.3), Math.max(...near) * 1.3];
-            sw = sweep(lo, hi, 50);
+            sw = await sweep(lo, hi, 50);
+            if (!sw) return;
             fastest = Math.min(...sw.map(s => s.time));
         }
+        $("main").removeClass("no-results");
         graphData = { sw, lo, hi, fastest, tmax };
 
         let rec = null;
@@ -402,7 +406,7 @@ function readMotor() {
 }
 
 // Sprint simulation (js/math/drivetrain_math.js) with this page's inputs, in SI units
-function simulate(ratio) {
+function simulate(ratio, keepSteps) {
     const opt = id => $(id).val() === "" ? null : +$(id).val();  // blank: no limit
     const sim = simulateSprint({
         wf, Ts, If, Is, eff, n: +$("#mot_num").val(),
@@ -412,7 +416,7 @@ function simulate(ratio) {
         m: $("#weight").val() * $("#weight-u").val(), r: $("#wheel_diam").val() / 2 * $("#wheel_diam-u").val(),
         cofs: +$("#cofs").val(), cofk: +$("#cofk").val(), driven: $("#driven_weight").val() / 100,
         stopType: $("#stop-type").val(), stopMethod: $("#stop-method").val()
-    }, ratio);
+    }, ratio, keepSteps);
     sim.freeSpeed /= $("#free_speed-u").val();
     return sim;
 }

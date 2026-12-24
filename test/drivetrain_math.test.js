@@ -152,7 +152,9 @@ function setup(over) {
 const CASES = [
     {}, { ilim: 40 }, { slim: 30, ilim: 60 }, { vramp: 24 }, { "stop-type": "No Stop" }, { "stop-method": "Coast" },
     { "stop-method": "Reverse", ilim: 80 }, { "stop-type": "Stop After" }, { cofs: 0.3, cofk: 0.25 }, { dist: 50, weight: 125 },
-    { motor: { wf: 6000 * Math.PI / 30, Ts: 7.09 * 2, If: 2 * 2, Is: 366 * 2 }, mot_num: 2 }
+    { motor: { wf: 6000 * Math.PI / 30, Ts: 7.09 * 2, If: 2 * 2, Is: 366 * 2 }, mot_num: 2 },
+    // long enough to cruise at a constant speed, where the module skips the motor math
+    { dist: 1500, tmax: 150 }, { dist: 1500, tmax: 150, "stop-type": "Stop After" }, { dist: 5000, tmax: 60, "stop-type": "No Stop" }
 ];
 
 runTest("module matches the old page loop with the two fixes applied, bit for bit", () => {
@@ -160,6 +162,8 @@ runTest("module matches the old page loop with the two fixes applied, bit for bi
         const p = setup(c), a = simulateSprint(p, ratio), b = oldSimulate(ratio, true);
         b.freeSpeed *= inputs["free_speed-u"];
         assert.deepEqual(a, b, JSON.stringify(c) + " ratio " + ratio);
+        const totals = simulateSprint(p, ratio, false);
+        for (const k of ["time", "minBattery", "freeSpeed", "pushCurrent", "brakeStart"]) assert.equal(totals[k], a[k], k);
     }
 });
 
