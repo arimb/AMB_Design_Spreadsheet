@@ -13,7 +13,7 @@
 ## Related Handoffs
 
 - The parent was written by another session that ran at the same time in the same folder. This session started from bead amb-lov, not from the parent's paste prompt. Its commits sit on top of the parent's, so it is numbered after it.
-- A third session did amb-t8v (GoatCounter analytics) at the same time. It pushed to `master` and `v1`, and it has no handoff of its own.
+- A third session did amb-t8v (GoatCounter analytics) at the same time. It pushed to `master` and `v1`. Its handoff is `HANDOFF_amb-t8v_goatcounter-analytics_2026-12-25.md`, a separate chain.
 - `HANDOFF_amb-mj7.5_motor-curves-removal-gh-releases_2026-12-24.md`: why `refactor` has no Motor Curves page.
 
 ## Since Last Handoff
