@@ -3,6 +3,14 @@
 // page restores the old defaults for those links (see CLAUDE.md before changing any default, id or option value).
 const LINK_VERSION = "2";
 const isVersionKey = key => /^\d+$/.test(key);
+// Tags other sites add when a page is shared: not part of the link (they would make it look like an old one)
+(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tags = [...params.keys()].filter(k => /^(utm_.*|(fb|g|dc|ms|y|tt)clid|gbraid|wbraid|igshid|igsh|mc_cid|mc_eid|_gl)$/.test(k));
+    if (!tags.length) return;
+    tags.forEach(k => params.delete(k));
+    window.history.replaceState({}, "", window.location.pathname + (params.size ? "?" + params : "") + window.location.hash);
+})();
 const linkVersion = (() => {
     const keys = [...new URLSearchParams(window.location.search).keys()];
     return keys.length ? +(keys.find(isVersionKey) || 1) : +LINK_VERSION;
@@ -72,8 +80,9 @@ $(function(){
     $("button.copy-link").on("click", () => {
         writeLink();
         let link = window.location.href;
-        if (!link.includes("ambcalc"))
-            link = "https://ambcalc.com/" + link.split("/").pop().replace(".html", "");
+        const { hostname, pathname, search, hash } = window.location;
+        if (!hostname.includes("ambcalc"))
+            link = "https://ambcalc.com/" + pathname.replace(/\/+$/, "").split("/").pop().replace(".html", "") + search + hash;
         navigator.clipboard.writeText(link);
         
         $("html, button.copy-link").addClass("wait");
@@ -191,23 +200,30 @@ function update_units(){
 function url_query(){
     var params = new URLSearchParams(window.location.search);
     $("input.title").val(params.get([...params.keys()].find(isVersionKey) ?? ""));
-    for ([key, val] of params.entries()) {
+    linkLoading = true;
+    for (const [key, val] of params.entries()) {
         if (!key || isVersionKey(key)) continue;
+        const input = $(document.getElementById(key));
+        if (!input.length) continue;
         // old pages ignored blank values (showing the default), so old links keep doing that; a blank select means nothing
-        if (val === "" && (isLegacyLink || $("#" + key).is("select, [type=radio], [type=checkbox]"))) continue;
+        if (val === "" && (isLegacyLink || input.is("select, [type=radio], [type=checkbox]"))) continue;
         console.log("Setting", key, "to", val);
-        let input = $("#" + key);
         if (val === "^")
             input.prop("checked", true);
         else if (val === "$")
             input.prop("checked", false);
-        else
+        else {
+            const before = input.val();
             input.val(val);
+            if (input.is("select") && input.val() === null) input.val(before);  // a damaged link: no such option
+        }
         
         if (key.endsWith("-u"))
-            input.data("unit-factor", val);
-        input.trigger("change");
+            input.data("unit-factor", input.val());
+        // one damaged value must not stop the rest from loading, or later edits from being saved
+        try { input.trigger("change"); } catch (error) { console.error(key, error); }
     }
+    linkLoading = false;
     // "input" too: change only fires on leaving the field, so a reload right after typing would lose the edit
     $("input, select").on("input change", url_query_set);
     $("input.title").trigger("change");

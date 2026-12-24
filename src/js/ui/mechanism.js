@@ -58,7 +58,7 @@ $(function(){
     $("#presets").on("click", "button.preset-card", function(){ applyPreset($(this).data("preset")); });
     $("#preset").on("change", function(){ relabel(this.value); });
 
-    const presetOf = () => P[$("#preset").val()];
+    const presetOf = () => Object.hasOwn(P, $("#preset").val()) ? P[$("#preset").val()] : undefined;
 
     function relabel(key) {
         const p = P[key] || P.custom, h = P[key] && P[key].helper;
@@ -667,7 +667,7 @@ $(function(){
     // Apply that preset now: url_query runs next, puts the link's values on top, and only then starts writing the link.
     if (!isLegacyLink) {
         const linkPreset = initialParams.get("preset");
-        applyPreset(P[linkPreset] ? linkPreset : "arm");
+        applyPreset(Object.hasOwn(P, linkPreset) ? linkPreset : "arm");
         followRecommendation = !initialParams.get("rat");  // applyPreset turned it on; a link's own ratio wins
     }
 
