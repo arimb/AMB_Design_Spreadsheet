@@ -163,6 +163,12 @@ runTest("module matches the old page loop with the two fixes applied, bit for bi
     }
 });
 
+runTest("raising the supply limit never makes the sprint slower", () => {
+    const time = slim => simulateSprint(setup({ mot_num: 6, ilim: 40, slim, motor: { wf: 594, Ts: 2.6 * 6, If: 1.8 * 6, Is: 105 * 6 } }), 6.5).time;
+    const times = [20, 40, 50, 100, 200, ""].map(time);
+    for (let i = 1; i < times.length; i++) assert.ok(times[i] <= times[i - 1] + 1e-9, times.join());
+});
+
 runTest("motor model gives the spec stall torque and free speed at 12 V", () => {
     for (const [wf, Ts, If, Is] of [[594, 2.6, 1.8, 105], [553, 2.42, 2.7, 131], [628, 7.09, 2, 366]]) {
         const { km, ke, R } = motorModel(wf, Ts, If, Is);

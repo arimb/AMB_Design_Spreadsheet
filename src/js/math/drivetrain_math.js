@@ -17,7 +17,9 @@ function simulateSprint(p, ratio) {
     const Rtot = p.Rtot;
     const Imax = p.ilim !== null ? p.ilim * p.n : Infinity;
     const Isupply = p.slim !== null ? p.slim * p.n : Infinity;
-    const Pmax = Isupply < Infinity ? Math.max(0, Isupply * (Vrest - Rtot * Isupply)) : Infinity;  // motor power the battery gives at the supply limit
+    // motor power the battery gives at the supply limit; past its peak power point, more current would only give less
+    const Ibattery = Math.min(Isupply, Vrest / (2 * Rtot));
+    const Pmax = Isupply < Infinity ? Ibattery * (Vrest - Rtot * Ibattery) : Infinity;
     const dVrate = p.vramp !== null ? p.vramp : 1200;  // V/s
 
     const mu_s = p.cofs * p.driven;

@@ -135,7 +135,7 @@
 		I = \frac{-k_e \omega + \operatorname{sign}(I) \sqrt{\left( k_e \omega \right)^2 + 4 R P_{max}}}{2 R}
 	\end{equation}
 	\\
-	and kept within the stator limit. The supply limit doesn't apply while the motors brake or coast.\\
+	and kept within the stator limit. $ P_{max} $ is highest at $ I_{supply} = V_{rest} / 2 R_{sys} $; a higher limit is treated as this one, since past it the battery would only give less power. The supply limit doesn't apply while the motors brake or coast.\\
 
 	\textbf{Battery voltage.} While nothing limits the current, the battery voltage is $ V_{bus} = V_{rest} - R_{sys} \, d \, I $ and $ I_{batt} = d \cdot I $, as above. While the current is limited, the controllers pass the motors only the voltage they need, $ V_{motor} = I R + k_e \omega $ (at most $ \pm V_{bus} $), so the battery supplies the motors' electrical power $ P = I \cdot V_{motor} $ rather than their current. With $ P = V_{bus} I_{batt} $ and $ V_{bus} = V_{rest} - R_{sys} I_{batt} $, the battery voltage that delivers this power through $ R_{sys} $ solves $ V_{bus}^2 - V_{rest} V_{bus} + R_{sys} P = 0 $:
 	\begin{equation}
