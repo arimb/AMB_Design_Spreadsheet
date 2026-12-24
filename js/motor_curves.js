@@ -17,7 +17,7 @@ $(function(){
     $("button.add").on("click", function(){
         $("div.motor#0").hide();
         $("div.motor-list").css("background-color", "inherit");
-        let motors = JSON.parse($("input#num-motors").val());
+        let motors = list_ids("input#num-motors");
         let i = Math.max.apply(null, motors) + 1;
         insert_motor(i);
         motors.push(i);
@@ -28,7 +28,7 @@ $(function(){
     $("input, select").on("change", graph);
 
     $("input#num-motors").on("change", function(){
-        let motors = JSON.parse($("input#num-motors").val());
+        let motors = list_ids("input#num-motors");
         if (motors.length > 1) {
             $("div.motor#0").hide();
             $("div.motor-list").css("background-color", "inherit");
@@ -138,7 +138,7 @@ function insert_motor(i){
     
     // Set up delete button
     $("div.motor:last button.delete").on("click", function(){
-        let motors = JSON.parse($("input#num-motors").val());
+        let motors = list_ids("input#num-motors");
         motors = motors.filter(el => el !== $(this).parent().attr("id"));
         $("input#num-motors").val(JSON.stringify(motors)).trigger("change");
         $(this).parent().remove();

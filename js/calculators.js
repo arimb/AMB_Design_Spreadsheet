@@ -73,6 +73,14 @@ function update_units(){
     $(this).data("unit-factor", $(this).val());
 }
 
+// Numbers of the cylinders/motors in use. The list comes from the link and goes into the page's HTML: whole numbers only
+function list_ids(sel){
+    let ids = [];
+    try { ids = JSON.parse($(sel).val()); } catch { /* damaged link: empty list */ }
+    ids = Array.isArray(ids) ? ids.filter(n => Number.isSafeInteger(n) && n > 0) : [];
+    return [0, ...new Set(ids)];
+}
+
 function url_query(){
     var params = new URLSearchParams(window.location.search);
     $("input.title").val(params.get(""));

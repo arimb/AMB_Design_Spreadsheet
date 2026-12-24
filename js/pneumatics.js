@@ -67,7 +67,7 @@ $(function(){
         );
 
         $("div.cyl:last button.delete").on("click", function(){
-            let cyls = JSON.parse($("input#num-cyls").val());
+            let cyls = list_ids("input#num-cyls");
             cyls = cyls.filter(el => el !== $(this).parent().attr("id"));
             $("input#num-cyls").val(JSON.stringify(cyls)).trigger("change");
             if($("div.cyl").length === 1) {
@@ -100,7 +100,7 @@ $(function(){
     $("button.add").on("click", function(){
         $("div.cyl#0").hide();
         $("div.cyl-list").css("background-color", "inherit");
-        let cyls = JSON.parse($("input#num-cyls").val());
+        let cyls = list_ids("input#num-cyls");
         let i = Math.max.apply(null, cyls) + 1;
         console.log(cyls);
         console.log(i);
@@ -111,7 +111,7 @@ $(function(){
     $("input, select").on("change", simulate);
 
     $("input#num-cyls").on("change", function(){
-        let cyls = JSON.parse($("input#num-cyls").val());
+        let cyls = list_ids("input#num-cyls");
         if (cyls.length > 1) {
             $("div.cyl#0").hide();
             $("div.cyl-list").css("background-color", "inherit");
