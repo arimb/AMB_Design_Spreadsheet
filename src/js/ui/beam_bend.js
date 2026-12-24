@@ -96,11 +96,16 @@ function updateCase(c) {
     let section = {A: num("A"), I: num("I"), J: num("J")};
     if (dims) {
         section = sectionProps(type, Object.fromEntries(dims.map(id => [id, si(id)])));
-        if (changed("sect", JSON.stringify(section))) for (const id of ["A", "I", "J"]) field(id).val(section ? +section[id].toFixed(0) : "");
+        if (changed("sect", JSON.stringify(section))) for (const id of ["A", "I", "J"]) field(id).val(section ? +(section[id] < 1000 ? section[id].toPrecision(4) : section[id].toFixed(0)) : "");
     }
 
     const bearings = field("hold").val() === "bearings", spaced = bearings && c === "cant";
     $(`div.case[data-case=${c}] [data-hold]`).each(function(){ $(this).toggle(($(this).data("hold") === "bearings") === bearings); });
+
+    const needs = [...(custom ? [twist ? "G" : "E"] : []), ...(dims || [twist ? "J" : "I"]), ...(twist ? ["l", "T"] : ["l", "a", "F"]), ...(spaced ? ["s"] : [])];
+    const missing = needs.filter(id => field(id).val() === "");
+    $(`div.case[data-case=${c}] input`).removeClass("need");
+    missing.forEach(id => field(id).addClass("need"));
 
     if ($(`div.case[data-case=${c}]`).css("display") !== "none" && !inputsOk(`#${c}-del, #${c}-weight`, [
         !twist && outOfOrder(c + "-a", c + "-l"),
@@ -110,10 +115,6 @@ function updateCase(c) {
 
     // a can be past l only by rounding here: inputsOk refuses the rest
     const l = si("l"), a = Math.min(si("a"), l), s = spaced ? si("s") : 0;
-    const needs = [...(custom ? [twist ? "G" : "E"] : []), ...(dims || [twist ? "J" : "I"]), ...(twist ? ["l", "T"] : ["l", "a", "F"]), ...(spaced ? ["s"] : [])];
-    const missing = needs.filter(id => field(id).val() === "");
-    $(`div.case[data-case=${c}] input`).removeClass("need");
-    missing.forEach(id => field(id).addClass("need"));
 
     let problem = "";
     if (missing.length) problem = `Fill in the ${missing.map(id => LABELS[id]).join(", ")}.`;

@@ -95,6 +95,7 @@ $(function(){
     function clearResults() {
         $(OUTPUTS).val("");
         if (followRecommendation) $("#rat").val("");  // a result, not the student's own
+        else $("#use-recommended").css("visibility", "");  // a way out of a bad ratio
     }
     function showMessage(html) {
         $("#recommendation").html(html);

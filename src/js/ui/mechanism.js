@@ -288,8 +288,9 @@ $(function(){
     // ---- Calculation ----
     function clearResults() {
         last = null;
-        $("#eff, input.drives").not(driver && `#${driver}`).val("");
+        $("#eff, input.drives").not(driver && `#${driver}`).not(".bad").val("");  // the student still has to see what to fix
         if (followRecommendation) $("#rat").val("");  // a result, not the student's own
+        else $("#use-recommended").css("visibility", "");  // a way out of a bad ratio
     }
     function showMessage(html) {
         $("#recommendation").html(html);

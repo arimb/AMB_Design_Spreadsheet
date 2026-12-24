@@ -43,7 +43,9 @@ const withUnit = id => `<b>${$("#" + id).val()} ${$(`#${id}-u option:selected`).
 // 3 significant digits below 1, where fixed decimals would round small torques away
 const round = (v, digits) => +(Math.abs(v) < 1 ? v.toPrecision(3) : v.toFixed(digits));
 
-function update() {
+function update(e) {
+    // half-typed numbers ("0" on the way to 0.75) wait until the field is left
+    if (e?.type === "input" && e.target.type === "number" && fieldProblem(e.target)) return;
     const unit = $("#od-u").val(), show = (id, v, digits) => $("#" + id).val(Number.isFinite(v) ? +v.toFixed(digits) : "");
     $("span.pitch").text($("#od-u option:selected").text());
 
@@ -58,10 +60,11 @@ function update() {
     $("input").removeClass("need");
     missing.forEach(id => $("#" + id).addClass("need"));
 
-    if (!inputsOk("#eff, #equiv_radius, #backdrive, input.result", [
-        num("pitch") >= num("od") && [["pitch", "od"], "The pitch must be smaller than the diameter."],
-        num("angle") >= 180 && [["angle"], "The thread angle must be less than 180°."]
-    ])) return $("button.insert").prop("disabled", true);
+    const refuse = problems => !inputsOk("#eff, #equiv_radius, #backdrive, input.result", problems) && $("button.insert").prop("disabled", true);
+    if (refuse([
+        num("pitch") >= num("od") && [["pitch", "od"], "Pitch P must be less than Diameter d."],
+        num("angle") >= 180 && [["angle"], "Thread angle α must be less than 180°."]
+    ])) return;
 
     const d = num("od") * unit, p = num("pitch") * unit;
     const pair = FRICTION[$("#nut-mat").val()][$("#screw-mat").val()];
@@ -87,13 +90,11 @@ function update() {
     });
 
     const givenForce = givenIn(FORCES);
-    let F = s && givenForce ? solveForce(s, givenForce, si(givenForce)) : NaN;
+    const F = s && givenForce ? solveForce(s, givenForce, si(givenForce)) : NaN;
     if (!problem && F < 0) {
-        problem = ["tlower", "llower"].includes(givenForce)
+        return refuse([[[givenForce], ["tlower", "llower"].includes(givenForce)
             ? `This screw ${s.backdrivable ? "is backdrivable, so its lower torque and load are negative" : "isn't backdrivable, so its lower torque and load are positive"}.`
-            : "Loads and torques to raise can't be negative.";
-        $("#" + givenForce).addClass("bad").attr("aria-invalid", "true");
-        F = NaN;
+            : "Loads and torques to raise can't be negative."]]);
     }
     fill(FORCES, givenForce, [F, F * s?.raise, F * s?.lower, F * s?.raise / s?.radius, F * s?.lower / s?.radius], [2, 2, 2, 2, 2]);
 

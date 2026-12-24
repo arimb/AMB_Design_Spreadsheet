@@ -16,7 +16,7 @@ $(function(){
         $("div.cyl-list").append(
             `<div class="cyl" id="${i}">
                 <div class="cyl-head">
-                    <input id="name${i}" class="name" type="text" size="1" placeholder="Cylinder name" aria-label="Cylinder name">
+                    <input id="name${i}" class="name" type="text" size="1" placeholder="Cylinder ${i}" aria-label="Cylinder ${i} name">
                     <select id="units${i}" class="units" aria-label="Length unit">
                         <option value="1" class="imperial">inch</option>
                         <option value="0.03937" class="metric">mm</option>
@@ -25,19 +25,19 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="bore${i}">Bore</label>
-                    <input id="bore${i}" class="bore dist" type="number" step="any" min="0" data-above="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Inside diameter of the cylinder body">ⓘ</span>
+                    <input id="bore${i}" class="bore dist" aria-label="Cylinder ${i} bore" type="number" step="any" min="0" data-above="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Inside diameter of the cylinder body">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="rod${i}">Rod</label>
-                    <input id="rod${i}" class="rod dist" type="number" step="any" min="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Diameter of the piston rod">ⓘ</span>
+                    <input id="rod${i}" class="rod dist" aria-label="Cylinder ${i} rod" type="number" step="any" min="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Diameter of the piston rod">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="stroke${i}">Stroke</label>
-                    <input id="stroke${i}" class="stroke dist" type="number" step="any" min="0" data-above="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the rod travels. For identical cylinders that move together, add up their strokes.">ⓘ</span>
+                    <input id="stroke${i}" class="stroke dist" aria-label="Cylinder ${i} stroke" type="number" step="any" min="0" data-above="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the rod travels. For identical cylinders that move together, add up their strokes.">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="ppush${i}">Push pressure</label>
-                    <input id="ppush${i}" class="ppush" type="number" step="any" min="0" max="60" value="60"><span class="unit">psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Working pressure used to extend the cylinder (60 psig at most in FRC)">ⓘ</span>
+                    <input id="ppush${i}" class="ppush" aria-label="Cylinder ${i} push pressure" type="number" step="any" min="0" max="60" value="60"><span class="unit">psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Working pressure used to extend the cylinder (60 psig at most in FRC)">ⓘ</span>
                 </div>
                 <div class="field">
                     <label>Push force</label>
@@ -45,7 +45,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="ppull${i}">Pull pressure</label>
-                    <input id="ppull${i}" class="ppull" type="number" step="any" min="0" max="60" value="60"><span class="unit">psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Working pressure used to retract the cylinder (60 psig at most in FRC)">ⓘ</span>
+                    <input id="ppull${i}" class="ppull" aria-label="Cylinder ${i} pull pressure" type="number" step="any" min="0" max="60" value="60"><span class="unit">psig</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Working pressure used to retract the cylinder (60 psig at most in FRC)">ⓘ</span>
                 </div>
                 <div class="field">
                     <label>Pull force</label>
@@ -53,7 +53,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="period${i}">Time per cycle</label>
-                    <input id="period${i}" class="period" type="number" step="any" min="0" data-above="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average time from one extension to the next. Leave it blank if the cylinder moves only once, at its start time.">ⓘ</span>
+                    <input id="period${i}" class="period" aria-label="Cylinder ${i} time per cycle" type="number" step="any" min="0" data-above="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average time from one extension to the next. Leave it blank if the cylinder moves only once, at its start time.">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="start${i}">Starts at</label>

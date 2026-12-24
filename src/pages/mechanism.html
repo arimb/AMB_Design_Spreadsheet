@@ -72,7 +72,7 @@
                     </div>
                     <div class="field">
                         <label for="maxI">Current limit per motor</label>
-                        <input id="maxI" type="number" step="any" min="0" value="40" placeholder="unlimited">
+                        <input id="maxI" type="number" step="any" min="0" data-above="0" value="40" placeholder="unlimited">
                         <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The most current your motor controller lets each motor draw. 40 A is a safe starting point. Leave it blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
@@ -89,7 +89,7 @@
                         <summary>Motor specs <span class="tip tipso-nounderline" tabindex="0" data-tipso="Filled in for you. Pick &quot;Custom&quot; motor to type your own.">ⓘ</span></summary>
                         <div class="field">
                             <label for="mot_wf">Free speed</label>
-                            <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" readonly data-above="0">
+                            <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" readonly data-above="0" aria-label="Motor free speed">
                             <span>&nbsp;rpm</span>
                         </div>
                         <div class="field">
@@ -311,12 +311,14 @@
                 </div>
                 <div class="field">
                     <label for="min-ratio">Graph ratios from</label>
-                    <input id="min-ratio" type="number" placeholder="auto" step="any" data-above="0" aria-label="Lowest graph ratio">
+                    <input id="min-ratio" type="number" placeholder="auto" step="any" min="0" aria-label="Lowest graph ratio">
                     <span>&nbsp;:1 to&nbsp;</span>
                     <input id="max-ratio" type="number" placeholder="auto" step="any" data-above="0" aria-label="Highest graph ratio">
                     <span>&nbsp;:1</span>
                 </div>
                 </div>
+                <!-- the same messages as in step 4, which can be off screen from here -->
+                <div class="input-errors"></div>
                 <h4 id="ratio-details-title">At every gear ratio</h4>
                 <p class="ratio-details-notes">The same numbers as above, for each ratio across the graph range. The red dashed line is your ratio; dotted lines are your current limit and battery voltage. Click a graph to use that ratio.</p>
                 <div id="ratio-details">

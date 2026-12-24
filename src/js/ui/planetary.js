@@ -32,7 +32,9 @@ function extraText(desired, ratio) {
     return extra > 1 ? extra.toFixed(2) + ":1" : `1:${(1 / extra).toFixed(2)} (OD)`;
 }
 
-function update() {
+function update(e) {
+    // half-typed numbers ("0" on the way to 0.75) wait until the field is left
+    if (e?.type === "input" && e.target.type === "number" && fieldProblem(e.target)) return;
     const type = planetaries[$("#type").val()], spec = motors[$("#motor").val()];
     const desired = parseFloat($("#desired").val()), ilim = parseFloat($("#ilim").val());
     if (!type) {  // a damaged link

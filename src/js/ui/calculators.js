@@ -92,8 +92,9 @@ $(function(){
     })
 
     // Text that isn't a number leaves the field's value blank, so typing or deleting it may not fire a change
-    $("main").on("focusout", "input[type=number]", function(){
-        if (this.validity.badInput || $(this).hasClass("bad")) $(this).trigger("change");
+    $("main").on("focusout keydown", "input[type=number]", function(e){
+        if (e.type === "keydown" && e.key !== "Enter") return;
+        if (this.validity.badInput || ($(this).hasClass("bad") && this.value === "")) $(this).trigger("change");
     });
 
     $("button.reset").on("click", () => window.location.href = window.location.href.split("?")[0]);

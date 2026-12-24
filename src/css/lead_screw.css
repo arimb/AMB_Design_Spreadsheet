@@ -81,6 +81,10 @@ button.insert {
     align-self: center;
     padding: 5px 10px;
 }
+button.insert:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 
 @media only screen and (max-width: 800px) {
     div.inputs, div.side {

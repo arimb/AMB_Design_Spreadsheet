@@ -66,6 +66,8 @@ let chart = null;
 // One column (CSS, max-width 800px): all cards stay in step order. Cards move only when the best choice
 // beats the current one by a margin, so the layout doesn't flip back and forth or pull the cursor out of a field.
 function balanceColumns() {
+    // an error hides the chart; moving the cards for that would pull the cursor out of the field being fixed
+    if ($("main").hasClass("bad-inputs")) return;
     const left = document.querySelector("div.inputs"), right = document.querySelector("div.side");
     const cards = [document.getElementById("drag"), document.getElementById("obstacle")];
     const current = cards.filter(c => c.parentElement === right).length;

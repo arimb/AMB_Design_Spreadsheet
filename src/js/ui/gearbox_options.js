@@ -167,7 +167,9 @@ $(function(){
 
     function update_gearbox(){
         const pairs = ["1", "2", "3", "4", "1d", "2d", "3d", "4d", "14", "12", "34"];
-        if (!inputsOk("", pairs.map(id => outOfOrder("min" + id, "max" + id, false, (v, unit) => v / unit)))) return;
+        if (!inputsOk("", pairs.map(id => outOfOrder("min" + id, "max" + id, false, (v, unit) => v / unit)).concat([
+            !$("#1st").prop("checked") && +$("#rat_dev").val() > 50 && [["rat_dev"], "Max deviation must be at most 50% with two stages."]  // more takes minutes
+        ]))) return;
         var gearboxes = calc_gearbox();
         const by_ratio = new Map();  // gearboxes come sorted (closest ratio, then smallest), so each group's first is its smallest
         gearboxes.forEach(gearbox => {
