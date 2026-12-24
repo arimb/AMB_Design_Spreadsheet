@@ -10,7 +10,7 @@ function runTest(name, fn) {
 function oldSimulate(h0, v0, theta0, end_fcn, drag, Cd, r, m, w) {
     var x = [0, h0];
     var v = [v0*Math.cos(theta0), v0*Math.sin(theta0)];
-    const dt = 0.001, rho = 1.2754;
+    const dt = 0.001, rho = 1.184;
     const mag = x => Math.sqrt(x[0]**2 + x[1]**2);
     var s, Cl, a, traj = [];
     while (x[1] >= 0 && !eval(end_fcn)) {

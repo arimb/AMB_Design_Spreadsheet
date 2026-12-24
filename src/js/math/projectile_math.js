@@ -1,6 +1,6 @@
 // Projectile flight behind projectile.html. SI units: m, s, rad, kg.
 const G = 9.8;
-const RHO_AIR = 1.2754; // kg/m^3
+const RHO_AIR = 1.184; // kg/m^3, at 25 °C and sea level
 
 // Steps the flight from launch until it hits the ground or stop(x, v) is true.
 // drag: null for no air, else {cd, r (m), m (kg), w (rad/s backspin)}.
