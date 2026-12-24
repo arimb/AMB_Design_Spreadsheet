@@ -1,7 +1,7 @@
 var dist_decimals = 2;
 var units = {
     "imperial": ["in",25.4,"lbs",1,"lbs/ft",1],
-    "metric": ["mm",1,"N",0.2228,"kg/m",0.671969]
+    "metric": ["mm",1,"N",0.224809,"kg/m",0.671969]
 };
 
 var dimensions, pitch, diam1, diam2;

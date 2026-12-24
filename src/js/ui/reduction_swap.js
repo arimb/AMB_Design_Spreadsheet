@@ -17,9 +17,9 @@ $(function(){
 // C-C distance of the current reduction, from whichever way step 1 gives it
 function currentCC() {
     const gearCC = (parseInt($("#g1").val()) + parseInt($("#g2").val())) / (2 * num("g_dp"));
-    if (gearCC > 0) $("#g_cc").val(+((gearCC / num("g_cc-u")).toFixed(3)));
+    $("#g_cc").val(gearCC > 0 ? +((gearCC / num("g_cc-u")).toFixed(3)) : "");
     const beltCCval = beltCC(num("pitch") * num("pitch-u"), num("p1"), num("p2"), parseInt($("#links").val()));
-    if (beltCCval > 0) $("#belt_cc").val(+((beltCCval / num("belt_cc-u")).toFixed(3)));
+    $("#belt_cc").val(beltCCval > 0 ? +((beltCCval / num("belt_cc-u")).toFixed(3)) : "");
     return { gears: gearCC, belt: beltCCval, dist: num("dist_cc") * num("dist_cc-u") }[mode()];
 }
 
