@@ -23,6 +23,11 @@ div.field select {
     min-width: 0;
 }
 
+/* Firefox shrinks it to the width of "None" */
+div.field select#motor {
+    min-width: min(160px, 40vw);
+}
+
 p.answer-text {
     font-size: 1.15em;
     text-align: center;

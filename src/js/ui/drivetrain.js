@@ -88,7 +88,6 @@ $(function(){
     }
     $("details").on("toggle", fitLabels);
     $(window).on("resize", fitLabels);
-    $("span.tip").on("focus", function(){ $(this).tipso("show"); }).on("blur", function(){ $(this).tipso("hide"); });
 
     // ---- Calculation ----
     const OUTPUTS = "#free_speed, #push_current, #sprint_time, #min_volt";

@@ -107,6 +107,9 @@ $(function(){
         speed: 200
     });
 
+    // tooltips open on keyboard focus / tap too, not just hover
+    $(document).on("focusin", "span.tip", function(){ $(this).tipso("show"); }).on("focusout", "span.tip", function(){ $(this).tipso("hide"); });
+
     $(".tipso-onload[data-tipso]").tipso("show").mouseover(function(){ $(this).tipso("hide").tipso("destroy"); });
 
     $("input.title").on("change", function(){

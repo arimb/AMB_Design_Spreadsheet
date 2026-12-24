@@ -69,6 +69,10 @@ div.field.part input[type=number] {
 }
 
 /* result card */
+#results {
+    max-width: 100%;
+    box-sizing: border-box;
+}
 #results div.form {
     align-items: center;
 }
@@ -98,4 +102,10 @@ span.warn {
     color: rgb(205, 0, 0);
     text-align: center;
     font-weight: bold;
+}
+
+/* a wide table scrolls inside its card, not the page */
+div.table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
 }

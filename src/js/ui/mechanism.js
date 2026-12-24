@@ -126,8 +126,6 @@ $(function(){
     }
     $("details").on("toggle", fitLabels);
     $(window).on("resize", fitLabels);
-    // tooltips open on keyboard focus / tap too, not just hover
-    $("span.tip").on("focus", function(){ $(this).tipso("show"); }).on("blur", function(){ $(this).tipso("hide"); });
 
     function setHidden(id, si) {
         const val = si / num(`#${id}-u`);

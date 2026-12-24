@@ -68,6 +68,10 @@ div.field input {
     text-align: right;
 }
 
+/* no up/down arrows: the first rule is for Firefox, the second for Chrome, Edge and Safari */
+input[type=number] {
+    appearance: textfield;
+}
 input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -75,6 +79,11 @@ input[type=number]::-webkit-inner-spin-button {
 }
 div.graph-limits input[type=number] {
   -moz-appearance: textfield;
+}
+
+/* Firefox breaks units like "lbs/ft" at the slash */
+div.field > span {
+    white-space: nowrap;
 }
 
 div.field label {
