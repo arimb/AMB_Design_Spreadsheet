@@ -4,7 +4,7 @@ const MechanismPresets = (() => {
     const presets = {
         arm: {
             name: "Arm", icon: "🦾",
-            blurb: "An arm that swings up around a pivot. Enter how far it has to rotate and how heavy it is. If it's spring- or gas-shock-assisted, enter the weight left over after that help.",
+            blurb: "An arm that swings up around a pivot. Enter how far it has to rotate and how heavy it is. If springs or a gas shock help lift it, enter the full weight and put their upward force in Counterbalance.",
             radiusLabel: "Arm length", radiusHint: "From the pivot to the arm's center of mass (its balance point)",
             massLabel: "Arm weight", massHint: "Arm + what it carries. Spread-out weight counts for more; use the helper below",
             loadLabel: "Weight to lift", loadHint: "Arm + game piece weight, minus any counterbalance (springs, gas shocks)",

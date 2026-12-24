@@ -140,8 +140,8 @@ $(function(){
         } else {
             $("#recommendation").html(`<b>No gear ratio covers the distance within ${tmax} s.</b> Check the robot weight and motors, or raise the max sim. time under <b>Advanced: simulation</b>.`);
         }
-        if (rec && followRecommendation)
-            $("#rat").val(fmtR(rec.best));
+        if (followRecommendation)
+            $("#rat").val(rec ? fmtR(rec.best) : "");
         $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");
 
         const ratio = num("#rat");

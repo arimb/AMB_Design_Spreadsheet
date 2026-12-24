@@ -134,7 +134,9 @@ $(function(){
         $(`#${id}`).data("full-val", val).val(formatValue(val)).trigger("change");
     }
 
+    let excessLift = 0;  // N the counterbalance pulls up beyond the weight
     function applyHelper() {
+        excessLift = 0;
         const h = presetOf() && presetOf().helper;
         if (!h) return;
         const v = helperValues(h);
@@ -152,6 +154,7 @@ $(function(){
         setHidden("radius", out.radius);
         setHidden("mass", out.mass);
         setHidden("load", Math.max(0, out.load));
+        excessLift = Math.max(0, -out.load);
     }
     $("#helper").on("change", "input, select", applyHelper);
 
@@ -263,11 +266,11 @@ $(function(){
     // a unit switch changes the results too; in the link, one of them would set the ratio when it's reopened
     $("#details").on("change", "input.drives", function(){ if (this.id !== driver) dropLinkParams([this.id]); });
 
-    function setRatio(r) {
+    function setRatio(r, shown = fmtR(r)) {
         if (!(r > 0)) return;
         followRecommendation = false;
         stopDriving();
-        $("#rat").val(fmtR(r)).trigger("change");
+        $("#rat").val(shown).trigger("change");
     }
 
     $("#ratio-tester input").on("change", () => {
@@ -277,7 +280,7 @@ $(function(){
         $("input.gearA").each((i, el) => { ratio /= toNumber($(el).val(), 1); });
         $("#total-ratio").val(nice(ratio));
     });
-    $("#use-total").on("click", () => setRatio(num("#total-ratio")));
+    $("#use-total").on("click", () => setRatio(num("#total-ratio"), num("#total-ratio")));
 
     $("#max_power").on("click", () => last && setRatio(2 * last.load * last.radius / last.ss.Ts));
     $("#max_eff").on("click", () => last && setRatio(last.radius * last.load / last.ss.Ts * (1 + Math.sqrt(last.ss.Is / last.ss.If))));
@@ -322,7 +325,9 @@ $(function(){
         // Without a weight or goal there's no motion to simulate: show only the steady-state numbers (in the details)
         const missing = [!(mass > 0) && "weight", !(target.value > 0) && "goal"].filter(Boolean);
         const partial = missing.length > 0;
-        $("#graph-ratio, #graph-sim, #ff").toggle(!partial);
+        const key = $("#preset").val(), steadyOnly = key === "roller";
+        $("#ff").toggle(!partial);
+        $("#graph-ratio, #graph-sim").toggle(!partial && !steadyOnly);
         if (partial && !wasPartial) $("#details").prop("open", true);  // its toggle event redraws
         wasPartial = partial;
 
@@ -346,7 +351,6 @@ $(function(){
         const maxPush = r => MechanismMath.maxMotorTorque(ss) * r / radius;
         const holdOk = r => A.holdCheck(maxPush(r), load).level !== "bad";
 
-        const key = $("#preset").val(), steadyOnly = key === "roller";
         let rec = null;
         if (partial) {
             graphData = null;
@@ -354,8 +358,8 @@ $(function(){
                 "The speeds, current and stall numbers for your ratio are in <b>Show me the details</b> below.");
         } else
             rec = steadyOnly ? steadyRecommendation(ss, radius, load, target) : sweepRecommendation(p, ss, radius, load, target, key, holdOk);
-        if (rec && followRecommendation)
-            $("#rat").val(fmtR(rec.best));
+        if (followRecommendation && !partial)
+            $("#rat").val(rec ? fmtR(rec.best) : "");
         $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");  // hidden, not removed, so the centered row keeps its width
 
         // a typed details field sets the ratio; written to the link directly, as a change event would recompute again
@@ -392,7 +396,7 @@ $(function(){
             // loaded surface speed vs the target
             const v = ss.wf / ratio * (1 - load * radius / (ss.Ts * ratio)), linU = num("#stop-vel-lin-u");
             const show = x => `${nice(x * radius / linU)} ${$("#stop-vel-lin-u option:selected").text()}`;
-            checks.push(v >= 0.95 * target.value
+            if (hold.level !== "bad") checks.push(v >= 0.95 * target.value
                 ? { level: "ok", text: `Runs at about ${show(v)} while pushing the drag (${show(ss.wf / ratio)} with nothing in it)` }
                 : { level: "warn", text: `Only reaches about ${show(Math.max(0, v))} while pushing the drag, short of your ${show(target.value)} goal` });
         } else {
@@ -406,7 +410,8 @@ $(function(){
                 ? { level: "ok", text: `${p.target.type === "vel" ? "Gets up to speed" : "Reaches the goal"} in ${time.toFixed(2)} s` }
                 : { level: "bad", text: `Doesn't reach the goal within ${simP.tmax} s` });
         }
-        checks.push(hold);
+        checks.push(excessLift > 0 ? { level: "warn", text: `The counterbalance pulls up ${nice(excessLift / num("#load-u"))} ${$("#load-u option:selected").text()} more than the weight, ` +
+            "so the motors have to hold it down. The numbers here don't include that" } : hold);
         // "while moving" current makes no sense if it can't move
         if (hold.level !== "bad") {
             if (load > 0) checks.push(A.currentCheck(vals[5], limit));  // with no load it's just the free current
@@ -444,12 +449,16 @@ $(function(){
 
     // Intakes: just the ratio that gives the target speed while pushing the drag, at full voltage
     function steadyRecommendation(ss, radius, load, target) {
-        const n = A.ratioForSpeed(ss.wf, ss.Ts, load * radius, target.value, 1);
+        let n = A.ratioForSpeed(ss.wf, ss.Ts, load * radius, target.value, 1);
         if (!n) {
             $("#recommendation").html("<b>No gear ratio reaches that speed while pushing this much drag.</b> Try more motors, a faster motor, or less squeeze.");
             return null;
         }
-        $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(n)}:1</b>, which runs the roller at your target speed with a game piece in it.`);
+        const holds = load * radius / MechanismMath.maxMotorTorque(ss), limited = fmtR(n) < holds;
+        if (limited) n = holds * 1.05;  // a margin, so rounding the ratio can't stall it
+        $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(n)}:1</b>, ` + (limited
+            ? "the smallest that can push the drag within your current limit. It runs slower than your target speed."
+            : "which runs the roller at your target speed with a game piece in it."));
         return { best: n, min: n, max: n };
     }
 
