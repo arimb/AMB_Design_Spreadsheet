@@ -115,10 +115,6 @@ button.menu-toggle {
     }
 }
 
-button.header-button {
-    margin: 0;
-}
-
 body {
     display: flex;
     flex-direction: column;
@@ -172,7 +168,7 @@ div.break {
     width: 100%;
 }
 
-button {
+button, a.header-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -191,14 +187,15 @@ button:hover {
     background-color: var(--dark);
 }
 
-button.header-button {
+button.header-button, a.header-button {
+    margin: 0;
     background-color: rgba(255, 255, 255, .12);
     border: 1px solid rgba(255, 255, 255, .35);
     font-size: .8em;
     letter-spacing: .4px;
 }
 
-button.header-button:hover {
+button.header-button:hover, a.header-button:hover {
     background-color: rgba(255, 255, 255, .25);
 }
 

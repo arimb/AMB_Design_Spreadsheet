@@ -7,10 +7,6 @@ main {
     padding: 0 16px;
 }
 
-button.header-button.web-only {
-    display: none;
-}
-
 button.sheet {
     display: flex;
     align-items: center;

@@ -14,16 +14,11 @@
         <script src="../js/lib/tipso.min.js"></script>
         <script type="text/javascript">
             $(function(){
-                $("button.header-button.docs").on("click", function(){
-                    window.open("../docs/" + $(this).attr("data-link") + ".pdf", "_blank");
-                });
-                $("button.header-button.excel").on("click", () => { window.open("../archive/index.html"); });
                 // GitHub turns the spaces in the built installer's name into dots
-                $("button.header-button.app").on("click", () => { window.location.href = `https://github.com/arimb/AMB_Design_Spreadsheet/releases/download/${AMB_VERSION}/AMB.Robotics.Calculator-${AMB_VERSION}.Setup.exe`; });
+                $("a.header-button.app").attr("href", `https://github.com/arimb/AMB_Design_Spreadsheet/releases/download/${AMB_VERSION}/AMB.Robotics.Calculator-${AMB_VERSION}.Setup.exe`);
                 let userAgent = navigator.userAgent.toLowerCase();
-                if (userAgent.indexOf(' electron/') === -1) {
-                    $("button.header-button.web-only").show();
-                } else {
+                if (userAgent.indexOf(' electron/') > -1) {
+                    $("a.header-button.web-only").hide();
                     $("a.contact").on("click", e => e.preventDefault());
                 }
                 $("[data-tipso]").tipso({
@@ -44,9 +39,9 @@
             <h1>AMB Robotics Calculator</h1>
             <div style="flex: 1;"></div>
             <div class="header-left">
-                <button class="header-button docs" data-link="all_docs">ALL DOCS</button>
-                <button class="header-button excel web-only">EXCEL ARCHIVE</button>
-                <button class="header-button app web-only">OFFLINE INSTALLER</button>
+                <a class="header-button docs" href="../docs/all_docs.pdf" target="_blank">ALL DOCS</a>
+                <a class="header-button web-only" href="../archive/index.html" target="_blank">EXCEL ARCHIVE</a>
+                <a class="header-button app web-only" href="https://github.com/arimb/AMB_Design_Spreadsheet/releases">OFFLINE INSTALLER</a>
             </div>
         </header>
         <main>
