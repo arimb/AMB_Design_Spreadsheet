@@ -19,6 +19,14 @@ runTest("load too high returns not reached", () => {
     assert.equal(timeToTarget(simulateMechanism(p, 1), p), Infinity);
 });
 
+runTest("a light mechanism at a big ratio gets the same time as with tiny steps", () => {
+    for (const over of [{ mass: 60, radius: 0.0254, load: 600 }, { mass: 2, radius: 0.0254, load: 20 }]) for (const ratio of [75, 100, 150]) {
+        const at = dt => { const p = { ...arm, ...over, target: { type: "pos", value: 30 }, tmax: 30, dt }; return timeToTarget(simulateMechanism(p, ratio), p); };
+        const coarse = at(0.001), fine = at(0.00001);
+        assert.ok(Math.abs(coarse / fine - 1) < 0.005, `${JSON.stringify(over)} ${ratio}:1 ${coarse} vs ${fine}`);
+    }
+});
+
 runTest("arm reaches 90deg", () => {
     const t = timeToTarget(simulateMechanism(arm, 100), arm);
     assert.ok(t > 0.05 && t < 3, `time ${t}`);

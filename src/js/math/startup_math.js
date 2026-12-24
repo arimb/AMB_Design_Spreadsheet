@@ -32,6 +32,16 @@ function simulateMechanism(p, ratio) {
         return [vLocal, (T - load) / MoI, i];
     }
 
+    // How fast the speed settles. RK4 blows up once a step is about 2.8 of these (light mechanism at a big ratio), so
+    // for long steps use the exact solution: an exponential approach to the settled speed, no faster than the current limit allows.
+    const tau = MoI * R / (kT * kB * ratio ** 2);
+    const settled = () => (V - load * R / (kT * ratio)) / (kB * ratio);
+    const mostA = (kT * (ilim - If) * ratio - load) / MoI, leastA = (-kT * (ilim + If) * ratio - load) / MoI;
+    function exactStep(v0) {
+        const vEnd = settled() + (v0 - settled()) * Math.exp(-dt / tau);
+        return Math.min(v0 + mostA * dt, Math.max(v0 + leastA * dt, vEnd));
+    }
+
     let reached = false;
     while (t[t.length - 1] <= tmax) {
         const x0 = x[x.length - 1];
@@ -54,14 +64,15 @@ function simulateMechanism(p, ratio) {
         const k4 = deriv(v0 + dt * k3[1]);
 
         // acceleration and current reported at start of step (k1)
-        const vNext = v0 + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
-        // Faster than the top speed means the step blew up (light mechanism at a big ratio)
+        const exact = dt > 2 * tau;
+        const vNext = exact ? exactStep(v0) : v0 + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        // Faster than the top speed means the step blew up
         if (!(Math.abs(vNext) <= 1.01 * topSpeed))
             break;
         a.push(k1[1]);
         current.push(k1[2]);
         limited.push(Math.abs(k1[2]) === ilim);
-        x.push(x0 + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+        x.push(exact ? x0 + dt * (v0 + vNext) / 2 : x0 + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
         v.push(vNext);
         t.push(t[t.length - 1] + dt);
     }
