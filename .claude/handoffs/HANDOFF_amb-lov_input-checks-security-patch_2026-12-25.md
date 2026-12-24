@@ -40,10 +40,10 @@ This session's part was amb-lov: a calculator must not calculate from a bad valu
 ## Where We Are
 
 ### Repo and sites
-- `refactor` = `0a60797` before this handoff, level with origin. This session's last commit on it is `9d8572e`.
+- `refactor` is pushed and level with origin. This session's last code commit on it is `9d8572e`; after that come only merges, analytics and handoffs.
 - `master` = `v1` = `9887a5e` on origin: the security patch on top of `60ef25c`. ambcalc.com and v1.ambcalc.com both serve the three patched files (compared by hash).
 - Local branch `master` is still `6447f64`. It is checked out in another session's scratch worktree (`C:/Users/Ari/AppData/Local/Temp/claude/s/228409947896/scratchpad/lc/old`), so it was not updated. Pull before using it.
-- `refactor` already contains `60ef25c` through an `-s ours` merge (`0a60797`), but **not** `9887a5e`.
+- `refactor` contains everything on `master`, through `-s ours` merges that changed no files: `60ef25c` in `0a60797`, and `9887a5e` in `0fa8441`. The 2.0 merge into `master` has no conflicts unless `master` changes again first.
 - Tests: `npm test` reports 18 pass, 0 fail on `0a60797` (13 before the analytics tests arrived).
 
 ### Input checks (amb-lov)
@@ -273,13 +273,14 @@ On `master` and `v1`: `9887a5e` (Pneumatics, Motor Curves: check the lists read 
 
 ## Where We're Going
 
-1. **Record the security patch in `refactor`:** `git fetch && git merge -s ours origin/master`. `refactor` already has the fix, and without this the 2.0 merge conflicts in the three patched files, which `refactor` deleted. The analytics session did the same for `60ef25c`. First check that `git log refactor..origin/master` lists only `9887a5e`, because `-s ours` ignores everything it merges.
-2. **Test the packaged desktop app.** `main.js` and all pages changed since the installer was last tried (`9203a8b`). Build with `npm run make`, then check File > Open with a good and a bad link, a web link, and each page.
-3. **amb-b1d: publish 2.0.0** with the Release Recipe in the parent handoff. Get a new go-ahead first.
-4. **Merge `refactor` into `master`** when the user says so. Then check a few version 1 links on ambcalc.com, and that v1.ambcalc.com still shows the old site.
-5. **Ask the user to pick from amb-68v** (student walkthrough suggestions) and amb-ht8 (visual and accessibility). Many are matters of taste.
-6. **amb-vzg:** extreme inputs that freeze a page for 12 to 15 s. Low priority.
-7. **amb-oto:** close it, or keep it for Mac/Linux, depending on the user.
+1. **Test the packaged desktop app.** `main.js` and all pages changed since the installer was last tried (`9203a8b`). Build with `npm run make`, then check File > Open with a good and a bad link, a web link, and each page.
+2. **amb-b1d: publish 2.0.0** with the Release Recipe in the parent handoff. Get a new go-ahead first.
+3. **Merge `refactor` into `master`** when the user says so. Then check a few version 1 links on ambcalc.com, and that v1.ambcalc.com still shows the old site.
+4. **Ask the user to pick from amb-68v** (student walkthrough suggestions) and amb-ht8 (visual and accessibility). Many are matters of taste.
+5. **amb-vzg:** extreme inputs that freeze a page for 12 to 15 s. Low priority.
+6. **amb-oto:** close it, or keep it for Mac/Linux, depending on the user.
+
+If `git log refactor..origin/master` ever lists new commits, port what `refactor` needs, then record them with `git merge -s ours origin/master`. That command ignores the content it merges, so check the list first.
 
 ## Risks & Blockers
 
@@ -320,14 +321,14 @@ scripts/release.js
 # Verify current state
 git fetch; git status -sb; git log --oneline -5
 npm test 2>&1 | grep -E "(pass|fail) [0-9]"
-git log --oneline refactor..origin/master
+git log --oneline refactor..origin/master   # should print nothing
 
 # Next action
-# With the user's OK: git merge -s ours origin/master on refactor (step 1),
-# then build and test the installer (step 2).
+# Build the installer (npm run make) and test the packaged desktop app (step 1),
+# then ask for the go-ahead to release 2.0.0 (step 2, amb-b1d).
 ```
 
 ## Session Closed
 **Closed at:** 2026-12-25
-**Commit:** the `session: input-checks-security-patch` commit that includes this note
+**Commit:** the `session: input-checks-security-patch` commit; updated after the security patch was recorded in `refactor`
 **Session status:** Handed off to next session
