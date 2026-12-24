@@ -12,14 +12,15 @@ function simulate(h0, v0, theta0, stop, drag) {
     const traj = [[...x, ...v]];
     let reached = false;
     // the time cap only stops a runaway loop; real shots land in a few seconds
-    for (let t = 0; x[1] >= 0 && t < 60; t += dt) {
-        if (stop(x, v)) { reached = true; break; }
+    for (let t = 0; t < 60; t += dt) {
+        if (stop(x, v)) { reached = true; break; }  // before the ground check: the target can be on the floor
+        if (!(x[1] >= 0)) break;  // also ends blank inputs (NaN)
         let a;
         if (drag) {
             // backspin lift (Cl from the spin ratio) and drag, each ½ρ·πr²·|v|²·C
             const speed = Math.sqrt(v[0]**2 + v[1]**2);
             const s = drag.r*drag.w/speed;
-            const cl = s < 0.1 ? 1.6*s : 0.6*s + 0.1;
+            const cl = Math.abs(s) < 0.1 ? 1.6*s : 0.6*s + 0.1*Math.sign(s);  // topspin (negative) mirrors backspin
             const k = Math.PI/2*RHO_AIR*drag.r**2*speed/drag.m;
             a = [-k*(cl*v[1] + drag.cd*v[0]), k*(cl*v[0] - drag.cd*v[1]) - G];
         } else {

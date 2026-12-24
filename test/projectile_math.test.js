@@ -90,6 +90,24 @@ runTest("solveLaunch gives null for impossible shots (master took |k| and showed
     assert.equal(solveLaunch(0, NaN, 1, -10*deg), null);
 });
 
+runTest("topspin pushes the ball down exactly as hard as backspin lifts it", () => {
+    // first step of a flat launch: only spin and gravity change the vertical speed
+    const vy = w => simulate(10, 10, 0, () => false, {cd: 0.5, r: 0.1, m: 0.2, w}).traj[1][3];
+    const none = vy(0);
+    for (const w of [2, 50]) {  // below and above the bend in the lift curve
+        assert.ok(vy(w) > none);
+        assert.ok(Math.abs((vy(w) - none) + (vy(-w) - none)) < 1e-12);
+    }
+});
+
+runTest("a target on the floor is reached", () => {
+    const {v0, theta0} = solveLaunch(0, 3, 0, -45*deg);
+    const {traj, reached} = simulate(0, v0, theta0, x => x[0] >= 3, null);
+    assert.ok(reached && endAt(traj, 0, 3));
+    assert.ok(Math.abs(traj[traj.length - 1][1]) < 1e-5);
+    assert.ok(simulate(1, 5, 1, (x, v) => v[1] <= 0 && x[1] <= 0, null).reached);
+});
+
 runTest("heightAt interpolates and gives null past the end", () => {
     const traj = [[0, 1], [1, 3], [2, 2]];
     assert.equal(heightAt(traj, 0.5), 2);

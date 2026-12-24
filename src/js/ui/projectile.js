@@ -128,7 +128,7 @@ function update(){
             output = simulate(si("h0"), si("v0"), toRad(parseFloat($("input#th0").val())), x => x[0] >= d, drag());
 
             // reached = got to the target distance before the ground; then read it exactly at d
-            if (output.reached && endAt(output.traj, 0, d)) {
+            if (output.reached && endAt(output.traj, 0, d) && last()[1] > -1e-6) {
                 hit = true;
                 show("hf", last()[1], 3);
                 show("thf", toDeg(Math.atan2(last()[3], last()[2])), 2);
@@ -156,7 +156,7 @@ function update(){
             } else {
                 $("input#dist, input#thf").val("");
                 $("input#hf").css("background-color", "#bd2d2d");
-                problem = rising && h0 > hf ? `The shot starts above ${say("hf", hf)}, so it never reaches it while rising. Pick Falling.`
+                problem = rising && h0 >= hf ? `The shot starts ${h0 > hf ? "above" : "at"} ${say("hf", hf)}, so it never reaches it while rising. Pick Falling.`
                     : `The shot never gets up to ${say("hf", hf)}: its highest point is ${say("hf", apex())}.`;
             }
             break;

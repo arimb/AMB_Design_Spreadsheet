@@ -222,7 +222,7 @@
 	
 	\section*{Experimentally Determining Drag and Lift Coefficients}
 	
-	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. The \textbf{Avg. backspin} is assumed constant throughout the flight, and the simulation calculates the lift coefficient from the spin factor at each time step.\\
+	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. Topspin (a negative backspin) pushes the ball down by the same amount. These are for baseballs; a smooth ball can get much less lift. The \textbf{Avg. backspin} is assumed constant throughout the flight, and the simulation calculates the lift coefficient from the spin factor at each time step.\\
 	
 	Determining the drag coefficient is more complicated. Calculating it from the Reynolds number of the ball is not very accurate, as typical values often fall in the transition range between laminar and turbulent flow. Instead, the recommended method is experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.\\
 	
