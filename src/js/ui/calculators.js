@@ -22,16 +22,16 @@ let linkWritesPaused = false;
 let linkLoading = false;
 
 // Browsers ignore address changes past about 200 in 10 s, and picking a mechanism type makes over 50. So the link is
-// kept here and written to the address bar at most every 100 ms.
+// kept here and written to the address bar right away, then at most every 150 ms.
 let unsavedLink = null, linkTimer = null;
 const currentLink = () => new URLSearchParams(unsavedLink ?? window.location.search);
 function saveLink(params) {
     unsavedLink = params.toString();
-    linkTimer ??= setTimeout(writeLink, 100);
+    if (linkTimer) return;
+    writeLink();
+    linkTimer = setTimeout(() => { linkTimer = null; writeLink(); }, 150);
 }
 function writeLink() {
-    clearTimeout(linkTimer);
-    linkTimer = null;
     if (unsavedLink !== null) window.history.replaceState({}, "", "?" + unsavedLink);
     unsavedLink = null;
 }
