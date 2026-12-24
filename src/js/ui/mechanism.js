@@ -22,6 +22,10 @@ $(function(){
             legacyDefaults.push($("#radius").val(1));
         if (!initialParams.get("maxI"))
             legacyDefaults.push($("#maxI").val(fromStartup ? 60 : ""));
+        // saved again as version 2, a link without a type would open as the arm
+        if (!initialParams.has("preset")) legacyDefaults.push($("#preset").val("custom"));
+        // after the type, whose defaults would overwrite them
+        for (const id of ["stop-pos-lin", "stop-vel-lin"]) if (initialParams.get(id)) legacyDefaults.push($("#" + id));
     }
 
     // Old Ratio-page links may set the ratio through a speed, current, etc.: replay them once the link is read and motors are known
@@ -31,9 +35,9 @@ $(function(){
         legacyPending = false;
         applyLegacyMotorSpecs(initialParams);
         if (fromStartup) return;
-        dropLinkParams(DRIVES);  // replayed into the ratio below; left in, they'd drive it again when the link is reopened
         const r = legacyRatio(initialParams, motors);
         if (!(r > 0)) return;
+        dropLinkParams(DRIVES);  // replayed into the ratio below; left in, they'd drive it again when the link is reopened
         followRecommendation = false;
         $("#rat").val(+r.toPrecision(6)).trigger("change");
     }
@@ -256,6 +260,8 @@ $(function(){
         driver = this.value === "" ? null : this.id;
         if (driver) followRecommendation = false;
     });
+    // a unit switch changes the results too; in the link, one of them would set the ratio when it's reopened
+    $("#details").on("change", "input.drives", function(){ if (this.id !== driver) dropLinkParams([this.id]); });
 
     function setRatio(r) {
         if (!(r > 0)) return;

@@ -64,7 +64,7 @@ $(function(){
         $("#rat").val(fmtR(r)).trigger("change");
     }
     $("#rat").on("input", () => { followRecommendation = false; });
-    $("#use-recommended").on("click", () => { followRecommendation = true; schedule(); });
+    $("#use-recommended").on("click", () => { followRecommendation = true; $("#rat").val("").trigger("change"); });
 
     $("main").on("change", "input, select", schedule);
     $("#stop-type").on("change", function(){ $("#stop-method-field").toggle(this.value !== "No Stop"); fitLabels(); });

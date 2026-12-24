@@ -15,8 +15,10 @@ $(function(){
     const params = [...new URLSearchParams(window.location.search)];
     for (const ids of [FORCES, SPEEDS]) {
         const listed = params.filter(([k, v]) => v && ids.includes(k)).pop();
-        if (listed && !params.some(([k, v]) => v === "^" && ids.some(id => k === id + "-c")))
-            $(`#${listed[0]}-c`).prop("checked", true);
+        if (listed && !params.some(([k, v]) => v === "^" && ids.some(id => k === id + "-c"))) {
+            const radio = $(`#${listed[0]}-c`).prop("checked", true);
+            setTimeout(() => saveFields(radio));  // into the link, once it is read
+        }
         // "input" only comes from typing, not from a unit switch or a link being loaded
         $(ids.map(id => "#" + id).join()).on("input", function(){
             const radio = $(`#${this.id}-c`);

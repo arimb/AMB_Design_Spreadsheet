@@ -23,6 +23,8 @@ $(function(){
     $("button.preset-card").on("click", function(){
         $("select#mode").val($(this).data("mode")).trigger("change");
     });
+    // results of the last mode can be inputs of this one: put them in the link
+    $("select#mode").on("change", function(){ if (!linkLoading) saveFields(NEEDS[this.value].map(id => "#" + id).join()); });
     $("button.dir").on("click", function(){
         $("input#hf-dir").prop("checked", $(this).data("rising") === 1).trigger("change");
     });

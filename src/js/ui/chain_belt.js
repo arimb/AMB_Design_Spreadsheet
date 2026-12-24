@@ -69,11 +69,16 @@ $(function(){
         $("span.weight_unit").html(tmp[4])
         // Custom pitch: the shared update_units blanked it (options are "in"/"mm", not factors).
         // A link load sets unit-factor to the new unit first (url_query), so its stored pitch is not converted again.
-        if ($(this).data("unit-factor") !== this.value && $("select#type").val() === "Custom" && $("input#p").val() !== "")
+        const changed = $(this).data("unit-factor") !== this.value;
+        if (changed && $("select#type").val() === "Custom" && $("input#p").val() !== "")
             $("input#p").val(+((pitch * 25.4**(tmp[0]==="in"?-1:1)).toFixed(dist_decimals))).trigger("change");
         $(this).data("unit-factor", this.value);
         $("select#type").trigger("change");
-        if ($("input#approx").val()!=="")   $("input#approx").val(+(($("input#approx").val() * 25.4**(tmp[0]==="in"?-1:1)).toFixed(dist_decimals)));
+        // Links saved before 2.0 hold the C-C typed before the unit switch, listed before the unit: convert those on loading.
+        if ((changed || linkLoading) && $("input#approx").val()!=="") {
+            $("input#approx").val(+(($("input#approx").val() * 25.4**(tmp[0]==="in"?-1:1)).toFixed(dist_decimals)));
+            saveFields("#approx");
+        }
     });
     $("select#p-u").trigger("change");
     
@@ -86,6 +91,7 @@ $(function(){
                 $("div.bylinks-in, div.bylinks-out").show();
                 $("div.bylinks-in input").prop("readOnly", false);
                 $("div.bylinks-out input").prop("readOnly", true);
+                if (!linkLoading) saveFields("#links");  // was a result until now
                 break;
             case "by_d":
                 $("#links-field").prependTo("#results");  // the number of links is a result here
@@ -93,6 +99,7 @@ $(function(){
                 $("div.bydist-in input").prop("readOnly", false);
                 $("div.bydist-out input").prop("readOnly", true);
                 $("input#approx").val($("input#dist").val());
+                if (!linkLoading) saveFields("#approx");
                 break;
         }
     });
