@@ -2,6 +2,14 @@
 // the n in use as JSON, starting with the unused 0 ("[0,1,2]"). Links store those ids, so keep them.
 let chart;
 
+// The list comes from the link and goes into the page's HTML: whole numbers only
+function cylIds() {
+    let ids = [];
+    try { ids = JSON.parse($("input#num-cyls").val()); } catch { /* damaged link: no cylinders */ }
+    ids = Array.isArray(ids) ? ids.filter(n => Number.isSafeInteger(n) && n > 0) : [];
+    return [0, ...new Set(ids)];
+}
+
 $(function(){
 
     function insert_cyl(i){
@@ -60,7 +68,8 @@ $(function(){
         const cyl = $("div.cyl:last");
 
         cyl.find("button.delete").on("click", function(){
-            const cyls = JSON.parse($("input#num-cyls").val()).filter(n => n !== +cyl.attr("id"));
+            const cyls = cylIds().filter(n => n !== +cyl.attr("id"));
+            dropLinkParams(cyl.find("[id]").get().map(el => el.id));  // ADD can reuse the number
             cyl.remove();
             $("input#num-cyls").val(JSON.stringify(cyls)).trigger("change");
         });
@@ -79,7 +88,7 @@ $(function(){
     }
 
     $("button.add").on("click", function(){
-        const cyls = JSON.parse($("input#num-cyls").val());
+        const cyls = cylIds();
         const i = Math.max(...cyls) + 1;
         insert_cyl(i);
         cyls.push(i);
@@ -89,7 +98,9 @@ $(function(){
 
     // a link lists the cylinders before their fields, so create them here
     $("input#num-cyls").on("change", function(){
-        for (const i of JSON.parse($(this).val()))
+        const ids = cylIds();
+        $(this).val(JSON.stringify(ids));
+        for (const i of ids)
             if (i !== 0 && $("div.cyl#" + i).length === 0) insert_cyl(i);
         update();
     });
