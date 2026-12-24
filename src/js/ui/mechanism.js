@@ -308,7 +308,7 @@ $(function(){
         const n = Math.max(1, Math.round(num("#mot_num")));
         const volt = num("#volt"), eff = num("#gbx_eff") / 100;
         const wf0 = num("#mot_wf") * Math.PI / 30, Ts0 = num("#mot_ts") * num("#mot_ts-u"), If0 = num("#mot_if"), Is0 = num("#mot_is");
-        const limit = num("#maxI") || Infinity;  // per motor; blank (or 0) means no limit
+        const limit = num("#maxI") || Infinity;  // per motor; blank means no limit
         const radius = fullVal("#radius") * num("#radius-u");
         const mass = fullVal("#mass") * num("#mass-u");
         const load = fullVal("#load") * num("#load-u");
@@ -453,6 +453,10 @@ $(function(){
             return null;
         }
         const holds = load * radius / MechanismMath.maxMotorTorque(ss), limited = fmtR(n) < holds;
+        if (holds === Infinity) {
+            $("#recommendation").html("<b>No gear ratio can push this drag.</b> The current limit is below what the motors draw just to spin.");
+            return null;
+        }
         if (limited) n = holds * 1.05;  // a margin, so rounding the ratio can't stall it
         $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(n)}:1</b>, ` + (limited
             ? "the smallest that can push the drag within your current limit. It runs slower than your target speed."

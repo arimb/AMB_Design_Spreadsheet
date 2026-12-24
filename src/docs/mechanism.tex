@@ -284,7 +284,7 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 
 	\begin{itemize}
 		\item \textbf{Flywheel / Shooter}: if the fastest spin-up takes under 0.5 s, the time hardly matters, so the recommendation is the ratio that reaches the target speed at 80\% voltage, leaving headroom for battery sag and recovery after a shot.
-		\item \textbf{Intake / Roller}: no simulation; the recommendation is the ratio whose loaded speed equals the target speed. We substitute (\ref{wfree}) into (\ref{wload}) and solve for $ G $ (multiplying by $ G^2 $ gives the quadratic $ \omega_{load} G^2 - \widetilde{\omega}_f G + \widetilde{\omega}_f F r / \widetilde{T}_s = 0 $; we take the larger root, the one where the motors run on the fast side of their curve):
+		\item \textbf{Intake / Roller}: no simulation; the recommendation is the ratio whose loaded speed equals the target speed. We substitute (\ref{wfree}) into (\ref{wload}) and solve for $ G $ (multiplying by $ G^2 $ gives the quadratic $ \omega_{load} G^2 - \widetilde{\omega}_f G + \widetilde{\omega}_f F r / \widetilde{T}_s = 0 $; we take the larger root, the one where the motors run on the fast side of their curve). If the motors can't push the drag at that ratio within the current limit, the page recommends the smallest ratio that can, plus 5\%, and the roller runs slower than the target:
 	\end{itemize}
 	\begin{equation} \label{G_wload}
 		\omega_{load} = \frac{\widetilde{\omega}_f}{G} \left( 1 - \frac{F r}{\widetilde{T}_s G} \right) \implies
