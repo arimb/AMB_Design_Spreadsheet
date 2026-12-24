@@ -123,8 +123,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    max-width: 1200px;
-    margin: 0 auto;
+    margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
 }
@@ -138,7 +137,6 @@ header {
     display: flex;
     background-color: var(--med-dark);
     color: #fff;
-    width: 100vw;
     padding: 0.6em 2em;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
     margin-bottom: 16px;
@@ -146,7 +144,6 @@ header {
     flex-wrap: wrap;  /* the buttons drop to a second row when the title needs the room */
     align-items: center;
     gap: 1em;
-    align-self: center;
     box-sizing: border-box;
 }
 
@@ -165,10 +162,14 @@ main {
     align-content: flex-start;
     justify-content: center;
     gap: 0 1em;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    box-sizing: border-box;
 }
 
 div.break {
-    width: 100vw;
+    width: 100%;
 }
 
 button {
@@ -230,10 +231,8 @@ body .tipso_bubble .tipso_content {
 }
 
 footer {
-    align-self: center;
     display: flex;
     justify-content: center;
-    width: 100vw;
     margin-top: 16px;
     padding: 12px 1em;
     box-sizing: border-box;
