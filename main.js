@@ -1,5 +1,7 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const prompt = require('electron-prompt');
+const fs = require('fs');
+const path = require('path');
 
 if (handleSquirrelEvent()) {
   return;
@@ -10,23 +12,16 @@ const createWindow = url => {
     show: false
   });
 
-  if (url) {
-    console.log(url);
-    if (url) {
-      let link = url.split("/").pop().split("?");
-      let queries = {};
-      for (let query of link[1].split("&")) {
-        let tmp = query.split("=");
-        queries[tmp[0]] = tmp[1];
-      }
-      win.loadFile('src/pages/' + link[0].replace(".html", "") + ".html", {
-        query: queries
-      });
-    }
+  // The link's query and hash go through unchanged, so the page reads it as the website would.
+  // Pages that don't exist (/, /motor_curves) open the home page, like on the website.
+  const { pathname, search, hash } = new URL(url || "", "https://ambcalc.com/");
+  const page = 'src/pages/' + pathname.split("/").pop().replace(".html", "") + ".html";
+  if (fs.existsSync(path.join(__dirname, page))) {
+    win.loadFile(page, { search, hash });
   } else {
     win.loadFile('src/pages/index.html');
   }
-  
+
   win.maximize();
 
   const menu = [
