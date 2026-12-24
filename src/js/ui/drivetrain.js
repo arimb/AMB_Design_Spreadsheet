@@ -154,7 +154,7 @@ $(function(){
         }
 
         const sim = simulate(ratio);
-        const brownout = num("#brownout") || 6.75;  // roboRIO 2 default
+        const brownout = num("#brownout") || 6.75;  // Systemcore and roboRIO 2 default
         const distU = $("#dist-u option:selected").text();
         const limit = num("#ilim");
         const checks = [];
@@ -174,7 +174,7 @@ $(function(){
             checks.push({ level: "ok", text: (slipTime > 0 ? "The wheels keep their grip, apart from a brief slip at the start" : "The wheels keep their grip the whole way") +
                 (limit > 0 && limit < sim.pushCurrent ? `, thanks to your ${limit} A stator current limit` : "") });
         checks.push(sim.minBattery < brownout
-            ? { level: "bad", text: `The battery dips to ${sim.minBattery.toFixed(1)} V. Below ${brownout} V the roboRIO browns out and cuts power to the motors. Set or lower the supply current limit.` }
+            ? { level: "bad", text: `The battery dips to ${sim.minBattery.toFixed(1)} V. Below ${brownout} V the robot controller browns out and cuts power to the motors. Set or lower the supply current limit.` }
             : { level: "ok", text: `The battery stays above ${sim.minBattery.toFixed(1)} V, so no brownouts` });
         const marks = { ok: "✓", warn: "⚠", bad: "✗", info: "ℹ" };
         $("#checks").html(checks.map(c => `<li class="${c.level}"><span class="mark">${marks[c.level]}</span>${c.text}</li>`).join(""));
@@ -369,7 +369,7 @@ $(function(){
         $("#sim-legend").html(entries.map(d => `<span class="item${hiddenLines.has(d.group) ? " off" : ""}" data-group="${d.group}"><i style="background:${d.borderColor}"></i>${d.label}</span>`).join(""));
 
         $("#slip-note").html("<b style=\"color:#333\">Thick black</b> on the speed line: the wheels are spinning on the carpet. " +
-            `<b style="color:${RED}">Thick red</b> on the battery line: below the ${brownout} V brownout voltage, where the roboRIO cuts power to the motors. ` +
+            `<b style="color:${RED}">Thick red</b> on the battery line: below the ${brownout} V brownout voltage, where the robot controller cuts power to the motors. ` +
             "Dashed lines: the goal distance and the brownout voltage" + (limit > 0 ? ". Dotted line: your current limit." : ".") +
             (tStop !== null ? ` Grey dashed line: braking starts at ${tStop.toFixed(2)} s.` : ""));
     }
