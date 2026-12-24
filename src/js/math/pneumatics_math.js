@@ -15,10 +15,11 @@ function cylinderForces({bore, rod, ppush, ppull}) {
     return {push: area(bore)*ppush, pull: (area(bore) - area(rod))*ppull};
 }
 
-// Air one extend + retract takes from the tanks, in psi·in³: each side fills from atmospheric to its working
-// pressure, or only to the tank pressure P when the tanks are lower than that.
+// Air one extend + retract takes from the tanks, in psi·in³: each side fills to its working pressure, or only to the
+// tank pressure P when the tanks are lower than that. It starts with almost no volume (the last stroke pushed its air
+// out), so the tanks also supply the atmospheric pressure's worth that a gauge doesn't show.
 function airPerCycle({bore, rod, stroke, ppush, ppull}, P) {
-    return area(bore)*stroke*Math.min(ppush, P) + (area(bore) - area(rod))*stroke*Math.min(ppull, P);
+    return area(bore)*stroke*(Math.min(ppush, P) + P_ATM) + (area(bore) - area(rod))*stroke*(Math.min(ppull, P) + P_ATM);
 }
 
 // Compressor flow (CFM of free air) at pressure P from its curve coefficients [c0, c1, c2, c3]

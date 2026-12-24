@@ -56,10 +56,10 @@ runTest("fix only lowers the curve (master under-counted air below 120 psig)", (
     }
 });
 
-runTest("one cylinder, no compressor: drops area·stroke·60/V per cycle", () => {
+runTest("one cylinder, no compressor: drops area·stroke·(60 + 14.7)/V per stroke", () => {
     const c = cyl({rod: 0, period: 10});
     const data = simulate({coeffs: [0, 0, 0, 0], p0: 120, trigger: 0, cutoff: 200, tanks: [{vol: 100, qty: 1, press: 120}], cyls: [c]});
-    const step = Math.PI*0.75**2*6*120/100;  // push + pull, both 60 psig
+    const step = Math.PI*0.75**2*6*2*(60 + 14.7)/100;  // push + pull, both 60 psig
     assert.ok(Math.abs(data[1][1] - (120 - step)) < 1e-9);
     assert.ok(Math.abs(data[11][1] - (120 - 2*step)) < 1e-9);
     assert.equal(data[10][1], data[1][1]);
@@ -67,8 +67,15 @@ runTest("one cylinder, no compressor: drops area·stroke·60/V per cycle", () =>
 
 runTest("below working pressure a cycle only fills to tank pressure", () => {
     const c = cyl({rod: 0});
-    assert.equal(airPerCycle(c, 30), Math.PI*0.75**2*6*60);
-    assert.equal(airPerCycle(c, 90), Math.PI*0.75**2*6*120);
+    assert.equal(airPerCycle(c, 30), 2*Math.PI*0.75**2*6*(30 + 14.7));
+    assert.equal(airPerCycle(c, 90), 2*Math.PI*0.75**2*6*(60 + 14.7));
+});
+
+runTest("a small cylinder every 12 s empties two tanks below 60 psig (ideal-gas mass balance: 374 psi·in³ a cycle)", () => {
+    const c = cyl({bore: 0.75, rod: 0.25, stroke: 6, period: 12});
+    assert.ok(Math.abs(airPerCycle(c, 60) - 374) < 0.5);
+    const data = simulate({coeffs: [0, 0, 0, 0], p0: 120, trigger: 0, cutoff: 200, tanks: [{vol: 35, qty: 2, press: 120}], cyls: [c]});
+    assert.ok(summarize(data, 60).belowAt > 120);
 });
 
 runTest("a 60 psig tank stays full until the system drops to 60, then drains too", () => {
