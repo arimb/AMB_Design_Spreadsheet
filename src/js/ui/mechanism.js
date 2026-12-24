@@ -6,7 +6,7 @@ $(function(){
     // Value at full precision: update_units keeps the unrounded value in data("full-val")
     function fullVal(sel) {
         const el = $(sel), shown = parseFloat(el.val()), fv = el.data("full-val");
-        return (fv && +(+fv).toFixed(3) === shown) ? fv : toNumber(el.val());
+        return (fv && showsFullVal(fv, shown)) ? fv : toNumber(el.val());
     }
 
     // Read before calculators.js rewrites the URL (it adds "?=" for the title)

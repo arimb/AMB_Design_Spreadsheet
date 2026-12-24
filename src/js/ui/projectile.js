@@ -3,7 +3,7 @@
 function setOutput(els, on) {
     const computed = els.filter("input[type=number]");
     computed.prop("readOnly", on);
-    els.find("*").addBack().not(computed).attr("disabled", on);
+    els.find("*").addBack().not(computed).not("option").attr("disabled", on);
 }
 
 // Fields that got a starting value in the refactor. Master's pages (version 1 links) left them blank.

@@ -185,14 +185,22 @@ function outOfOrder(lo, hi, strict = false, inUnits = (v, unit) => v * unit){
     return [[lo, hi], `${name(lo)} ${strict ? "must be less than" : "can't be more than"} ${name(hi)}.`];
 }
 
+// 3 decimals, or 3 significant digits below 1, where decimals would round a small value away
+const roundUnit = v => +(Math.abs(v) < 1 ? v.toPrecision(3) : v.toFixed(3));
+// true when the field still shows the rounded form of the unrounded value kept in data("full-val")
+const showsFullVal = (full, shown) => [roundUnit(+full), +(+full).toFixed(3)].includes(shown);
+
 function update_units(){
     let input = $(this).siblings("input#" + $(this).prop("id").split("-").slice(0, -1).join("-"));
     if (input.val() !== "") {
         let old_val = parseFloat(input.val());
-        if (input.data("full-val") && +(+(input.data("full-val") || 0).toFixed(3)) === old_val)
+        if (input.data("full-val") && showsFullVal(input.data("full-val"), old_val))
             old_val = input.data("full-val");
-        let new_val = old_val * $(this).data("unit-factor") / $(this).val();
-        input.val(+(new_val.toFixed(3))).data("full-val", new_val).trigger("change");
+        // Unit options hold the size of the unit, except on the gearbox page: there they hold how many fit in an inch,
+        // and saved links store those values
+        const factor = $(this).data("unit-factor") / $(this).val();
+        let new_val = $(this).closest("[data-units-per-inch]").length ? old_val / factor : old_val * factor;
+        input.val(roundUnit(new_val)).data("full-val", new_val).trigger("change");
     }
     $(this).data("unit-factor", $(this).val());
 }
