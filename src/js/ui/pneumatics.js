@@ -110,10 +110,10 @@ $(function(){
 const num = id => +$("#" + id).val();
 
 function update(){
-    const volume = equivalentVolume($("div.tank-grid input.tank_vol").map((i, el) => {
+    const tanks = $("div.tank-grid input.tank_vol").map((i, el) => {
         const n = el.id.slice(4);
         return {vol: num("tvol" + n) * num(`tvol${n}-u`), qty: num("tqty" + n), press: num("tpres" + n)};
-    }).get());
+    }).get(), volume = equivalentVolume(tanks);
     $("input#tanks_total").val(+((volume / num("tanks_total-u")).toFixed(2)));
 
     let working = 0;
@@ -131,7 +131,7 @@ function update(){
 
     const p0 = parseFloat($("input#p0").val()), say = p => `${+p.toFixed(1)} psig`;
     const data = simulate({coeffs: JSON.parse($("select#compressor option:selected").attr("data-consts")), p0,
-        trigger: num("ptrig"), cutoff: num("pcut"), volume, cyls});
+        trigger: num("ptrig"), cutoff: num("pcut"), tanks, cyls});
     let text;
     if (!(volume > 0)) text = "Add an air tank in step 2.";
     else if (!isFinite(p0)) text = "Fill in the starting pressure in step 3.";

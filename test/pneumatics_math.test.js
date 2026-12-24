@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { equivalentVolume, cylinderForces, airPerCycle, simulate, summarize } = require("../src/js/math/pneumatics_math.js");
+const { equivalentVolume, cylinderForces, airPerCycle, addAir, simulate, summarize } = require("../src/js/math/pneumatics_math.js");
 
 function runTest(name, fn) {
     try { fn(); console.log(`ok - ${name}`); }
@@ -39,26 +39,26 @@ function oldSimulate(coeffs, p0, trigger, cutoff, total_vol, cylinders, fixed) {
 
 const cyl = (o) => ({bore: 1.5, rod: 0.625, stroke: 6, ppush: 60, ppull: 60, period: 3, start: 0, end: 150, ...o});
 const cases = [
-    {coeffs: VIAIR, p0: 120, trigger: 95, cutoff: 120, volume: 70, cyls: [cyl({}), cyl({bore: 0.75, rod: 0.25, period: 0.5, start: 20, end: 100})]},
-    {coeffs: [0, 0, 0, 0], p0: 120, trigger: 95, cutoff: 120, volume: 35, cyls: [cyl({period: 2.5})]},
-    {coeffs: [0.692, -0.003809, -3.916e-5, 3.865e-7], p0: 100, trigger: 95, cutoff: 120, volume: 105, cyls: [cyl({period: Infinity, start: 15}), cyl({ppull: 30, period: 4})]},
+    {coeffs: VIAIR, p0: 120, trigger: 95, cutoff: 120, tanks: [{vol: 70, qty: 1, press: 120}], cyls: [cyl({}), cyl({bore: 0.75, rod: 0.25, period: 0.5, start: 20, end: 100})]},
+    {coeffs: [0, 0, 0, 0], p0: 120, trigger: 95, cutoff: 120, tanks: [{vol: 35, qty: 1, press: 120}], cyls: [cyl({period: 2.5})]},
+    {coeffs: [0.692, -0.003809, -3.916e-5, 3.865e-7], p0: 100, trigger: 95, cutoff: 120, tanks: [{vol: 105, qty: 1, press: 120}], cyls: [cyl({period: Infinity, start: 15}), cyl({ppull: 30, period: 4})]},
 ];
 
 runTest("loop matches master's apart from the air-use fix", () => {
     for (const c of cases)
-        assert.deepEqual(simulate(c), oldSimulate(c.coeffs, c.p0, c.trigger, c.cutoff, c.volume, c.cyls, true));
+        assert.deepEqual(simulate(c), oldSimulate(c.coeffs, c.p0, c.trigger, c.cutoff, equivalentVolume(c.tanks), c.cyls, true));
 });
 
 runTest("fix only lowers the curve (master under-counted air below 120 psig)", () => {
     for (const c of cases) {
-        const now = simulate(c), old = oldSimulate(c.coeffs, c.p0, c.trigger, c.cutoff, c.volume, c.cyls, false);
+        const now = simulate(c), old = oldSimulate(c.coeffs, c.p0, c.trigger, c.cutoff, equivalentVolume(c.tanks), c.cyls, false);
         now.forEach(([, P], i) => assert.ok(P <= old[i][1] + 1e-9, `t=${i}: ${P} > ${old[i][1]}`));
     }
 });
 
 runTest("one cylinder, no compressor: drops area·stroke·60/V per cycle", () => {
     const c = cyl({rod: 0, period: 10});
-    const data = simulate({coeffs: [0, 0, 0, 0], p0: 120, trigger: 0, cutoff: 200, volume: 100, cyls: [c]});
+    const data = simulate({coeffs: [0, 0, 0, 0], p0: 120, trigger: 0, cutoff: 200, tanks: [{vol: 100, qty: 1, press: 120}], cyls: [c]});
     const step = Math.PI*0.75**2*6*120/100;  // push + pull, both 60 psig
     assert.ok(Math.abs(data[1][1] - (120 - step)) < 1e-9);
     assert.ok(Math.abs(data[11][1] - (120 - 2*step)) < 1e-9);
@@ -69,6 +69,26 @@ runTest("below working pressure a cycle only fills to tank pressure", () => {
     const c = cyl({rod: 0});
     assert.equal(airPerCycle(c, 30), Math.PI*0.75**2*6*60);
     assert.equal(airPerCycle(c, 90), Math.PI*0.75**2*6*120);
+});
+
+runTest("a 60 psig tank stays full until the system drops to 60, then drains too", () => {
+    const tanks = [{vol: 35, qty: 1, press: 120}, {vol: 35, qty: 1, press: 60}];
+    const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+    near(addAir(tanks, 120, -35*30), 90);                 // only the 120 psig tank supplies
+    near(addAir(tanks, 120, -35*60 - 70*20), 40);         // crosses 60: then both do
+    near(addAir(tanks, 40, 70*20 + 35*30), 90);           // and back up
+    near(addAir(tanks, 120, -35*120 - 35*60), 0);         // total air is Σ volume·pressure
+    assert.equal(addAir(tanks, 50, -1e6), 0);
+    assert.equal(addAir(tanks, 90, 0), 90);
+});
+
+runTest("tanks all rated below the starting pressure start at their rating; no tanks or no start pressure don't hang", () => {
+    const run = (tanks, p0) => simulate({coeffs: VIAIR, p0, trigger: 95, cutoff: 120, tanks, cyls: [cyl({})]});
+    const low = run([{vol: 35, qty: 1, press: 60}, {vol: 0, qty: 1, press: 120}], 120);
+    assert.equal(low[0][1], 60);
+    assert.ok(low.every(([, P]) => P <= 60));
+    assert.equal(run([], 120).length, 151);
+    assert.equal(run([{vol: 35, qty: 1, press: 120}], NaN).length, 151);
 });
 
 runTest("forces, volume, summary", () => {

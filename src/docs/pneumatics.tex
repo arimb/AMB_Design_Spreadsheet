@@ -68,7 +68,7 @@
 		\left( P V \right)_{n+1} = \left( P V \right)_n + W_{comp} - \sum W_{cyl}
 	\end{equation}
 	\\
-	Since the volume of the system remains constant, we can divide by $V$ to get:
+	While the volume $V$ that supplies air stays the same, we can divide by it to get:
 	\begin{equation}
 		P_{n+1} = P_n + \frac{W_{comp} - \sum W_{cyl}}{V}
 	\end{equation}
@@ -80,9 +80,18 @@
 
 	\subsection*{Storage volume}
 
-	The page treats all the tanks as one tank. The volume $V$ it divides by is the \textbf{Total storage}: each tank's volume scaled by its rated pressure to the volume of a tank at 120 psig that would hold the same air,
+	A tank on the low pressure side sits behind a regulator, so it stays full at its own pressure $P_{tank}$ until the system pressure drops to that. Only then does it supply air (and take it back when the pressure rises again). So the volume $V$ in a step is the volume of the tanks whose pressure setting is at least the system pressure:
 	\begin{equation}
-		V = \frac{1}{120} \sum_{\text{tanks}} V_{tank} \cdot \text{qty} \cdot P_{tank}
+		V(P) = \sum_{\text{tanks with } P_{tank} \ge P} V_{tank} \cdot \text{qty}
+	\end{equation}
+
+	When a step crosses a tank's pressure, the air down (or up) to that pressure is counted with the volume on one side of it and the rest with the volume on the other side. Tanks set to 120 psig or more always supply air. If every tank is set lower than that, the system pressure can't go above the highest one.\\
+
+	For example, with one 35\,in$^3$ tank at 120 psig and one at 60 psig, $V = 35$\,in$^3$ from 120 down to 60 psig and $V = 70$\,in$^3$ below 60 psig.\\
+
+	The \textbf{Total storage} shown on the page is only for comparing setups: each tank's volume is scaled by its pressure to the volume of a tank at 120 psig that would hold the same air,
+	\begin{equation}
+		V_{total} = \frac{1}{120} \sum_{\text{tanks}} V_{tank} \cdot \text{qty} \cdot P_{tank}
 	\end{equation}
 
 	With only 120 psig tanks this is just the total tank volume.

@@ -5,6 +5,15 @@ const LABELS = {E: "Young's modulus", G: "shear modulus", hex: "hex size", od: "
 const DIMENSIONS = {"Hex": ["hex"], "Round": ["od"], "Round Tube": ["od", "thick"], "Rectangle": ["width", "height"],
     "Rectangular Tube": ["width", "height", "thick"]};
 
+// Corrected materials: links store the values, so put the new ones in the link before the page reads it
+const CORRECTED_MATERIALS = {"[206,70,7.84]": "[206,80,7.84]"};
+(() => {
+    const params = new URLSearchParams(window.location.search), old = CASES.filter(c => CORRECTED_MATERIALS[params.get(c + "-mat")]);
+    if (!old.length) return;
+    old.forEach(c => params.set(c + "-mat", CORRECTED_MATERIALS[params.get(c + "-mat")]));
+    window.history.replaceState({}, "", "?" + params.toString() + window.location.hash);
+})();
+
 // Runs before calculators.js's ready handler (script order in the page), which needs the fields to exist
 $(function(){
 
