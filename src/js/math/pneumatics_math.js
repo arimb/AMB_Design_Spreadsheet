@@ -1,6 +1,6 @@
 // Pneumatics: the robot's stored air as one pressure over a match. Pressures in psig, lengths in inches,
 // volumes in in³, forces in lbf, times in seconds.
-const MATCH_TIME = 150;
+const MATCH_TIME = 160;       // 2026: 20 s auto + 2:20 teleop
 const P_REF = 120;          // tank sizes are compared as if all tanks were at this pressure
 const P_ATM = 14.7;         // compressor flow is free air (CFM at atmospheric pressure)
 
@@ -47,7 +47,7 @@ function addAir(tanks, P, air) {
 
 // Pressure every second of the match. tanks: [{vol, qty, press}]; cyls: [{bore, rod, stroke, ppush, ppull, period, start, end}];
 // period Infinity fires once at start. The compressor runs below trigger until it reaches cutoff.
-// Returns [[t, P], ...] for t = 0..150.
+// Returns [[t, P], ...] for t = 0..MATCH_TIME.
 function simulate({coeffs, p0, trigger, cutoff, tanks, cyls}) {
     const dt = 1, data = [];
     // tanks rated 120 or more never limit the system; lower ones do if there is nothing above them

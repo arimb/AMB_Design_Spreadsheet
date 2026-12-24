@@ -57,11 +57,11 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="start${i}">Starts at</label>
-                    <input id="start${i}" class="start" type="number" step="any" min="0" max="150" value="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Time into the match when the cylinder starts cycling">ⓘ</span>
+                    <input id="start${i}" class="start" aria-label="Cylinder ${i} start time" type="number" step="any" min="0" max="${MATCH_TIME}" value="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Time into the match when the cylinder starts cycling">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="end${i}">Stops at</label>
-                    <input id="end${i}" class="end" type="number" step="any" min="0" max="150" value="150"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Time into the match when the cylinder stops cycling">ⓘ</span>
+                    <input id="end${i}" class="end" aria-label="Cylinder ${i} stop time" type="number" step="any" min="0" value="${MATCH_TIME}"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Time into the match when the cylinder stops cycling">ⓘ</span>
                 </div>
             </div>`
         );
@@ -110,6 +110,11 @@ $(function(){
     const params = new URLSearchParams(window.location.search), legacyNoCyls = isLegacyLink && !params.get("num-cyls");
     if (legacyNoCyls) $("input#num-cyls").val("[0]");  // master started with no cylinders
     $("input#num-cyls").val(params.get("num-cyls") || $("input#num-cyls").val()).trigger("change");
+    // matches were 150 s on master; written into the link once it is read
+    if (isLegacyLink) {
+        const ends = $("div.cyl input.end").filter((i, el) => !params.get(el.id)).val(150);
+        setTimeout(() => ends.trigger("change"));
+    }
     // runs after url_query, so the link gets num-cyls written in and keeps meaning "no cylinders"
     if (legacyNoCyls) setTimeout(() => $("input#num-cyls").trigger("change"));
 
@@ -162,7 +167,7 @@ function update(){
 }
 
 function drawGraph(data, trigger, working){
-    const line = (y, label, color) => ({label, data: [{x: 0, y}, {x: 150, y}], borderColor: color, borderDash: [5, 5], borderWidth: 2, pointRadius: 0});
+    const line = (y, label, color) => ({label, data: [{x: 0, y}, {x: MATCH_TIME, y}], borderColor: color, borderDash: [5, 5], borderWidth: 2, pointRadius: 0});
     const datasets = [
         {label: "Stored pressure", data: data.map(([x, y]) => ({x, y})), borderColor: "black", borderWidth: 2, pointRadius: 0},
         line(trigger, "Compressor turns on", "magenta"),
@@ -181,7 +186,7 @@ function drawGraph(data, trigger, working){
             maintainAspectRatio: false,
             animation: false,
             scales: {
-                x: {type: "linear", min: 0, max: 150, title: {display: true, text: "Time (sec)"}},
+                x: {type: "linear", min: 0, max: MATCH_TIME, title: {display: true, text: "Time (sec)"}},
                 y: {beginAtZero: true, title: {display: true, text: "Pressure (psig)"}}
             },
             plugins: {legend: {display: true, labels: {boxHeight: 2}}}

@@ -18,7 +18,7 @@ function oldSimulate(coeffs, p0, trigger, cutoff, total_vol, cylinders, fixed) {
     }));
     const dt = 1;
     var P = p0, comp_state = true, data = [];
-    for (var t=0; t<=150; t+=dt) {
+    for (var t=0; t<=160; t+=dt) {
         data.push([t,P]);
         var VP_add = 0;
         if (P <= trigger) comp_state = true;
@@ -87,8 +87,8 @@ runTest("tanks all rated below the starting pressure start at their rating; no t
     const low = run([{vol: 35, qty: 1, press: 60}, {vol: 0, qty: 1, press: 120}], 120);
     assert.equal(low[0][1], 60);
     assert.ok(low.every(([, P]) => P <= 60));
-    assert.equal(run([], 120).length, 151);
-    assert.equal(run([{vol: 35, qty: 1, press: 120}], NaN).length, 151);
+    assert.equal(run([], 120).length, 161);
+    assert.equal(run([{vol: 35, qty: 1, press: 120}], NaN).length, 161);
 });
 
 runTest("forces, volume, summary", () => {
