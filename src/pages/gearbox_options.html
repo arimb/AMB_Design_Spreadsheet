@@ -14,6 +14,7 @@
         <script src="../js/ui/header_menu.js"></script>
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/gearbox_options.js"></script>
     </head>
@@ -52,12 +53,12 @@
                     </div>
                     <div class="field">
                         <label for="ratio">Total ratio</label>
-                        <input id="ratio" type="number" step="any" min="0">
+                        <input id="ratio" type="number" step="any" min="0" data-above="0">
                         <span>&nbsp;</span><span class="unit">: 1</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The gearbox ratio you want">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="rat_dev">Max deviation</label>
-                        <input id="rat_dev" type="number" step="any" min="0">
+                        <input id="rat_dev" type="number" step="any" min="0" max="50">
                         <span>&nbsp;</span><span class="unit">%</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the ratio may be from the one you want">ⓘ</span>
                     </div>
                     <div class="field stages">
@@ -77,17 +78,17 @@
                     </div>
                     <div class="field">
                         <label for="min1">Min teeth</label>
-                        <input id="min1" type="number" step="any" min="0">
+                        <input id="min1" type="number" min="0" step="1" aria-label="Min teeth of gear 1">
                         <span>&nbsp;</span><span class="unit">teeth</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Only use gears with at least / at most this many teeth. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="max1">Max teeth</label>
-                        <input id="max1" type="number" step="any" min="0">
+                        <input id="max1" type="number" min="0" step="1" aria-label="Max teeth of gear 1">
                         <span>&nbsp;</span><span class="unit">teeth</span>
                     </div>
                     <div class="field">
                         <label for="min1d">Min diameter</label>
-                        <input id="min1d" type="number" step="any" min="0">
+                        <input id="min1d" type="number" step="any" min="0" aria-label="Min diameter of gear 1">
                         <select id="min1d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -95,7 +96,7 @@
                     </div>
                     <div class="field">
                         <label for="max1d">Max diameter</label>
-                        <input id="max1d" type="number" step="any" min="0">
+                        <input id="max1d" type="number" step="any" min="0" aria-label="Max diameter of gear 1">
                         <select id="max1d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -118,17 +119,17 @@
                     <h3>Large cluster gear<span class="tip tipso-nounderline" tabindex="0" data-tipso="First gear on the cluster shaft, mates with the input gear">ⓘ</span></h3>
                     <div class="field">
                         <label for="min2">Min teeth</label>
-                        <input id="min2" type="number" step="any" min="0">
+                        <input id="min2" type="number" min="0" step="1" aria-label="Min teeth of gear 2">
                         <span>&nbsp;</span><span class="unit">teeth</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Only use gears with at least / at most this many teeth. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="max2">Max teeth</label>
-                        <input id="max2" type="number" step="any" min="0">
+                        <input id="max2" type="number" min="0" step="1" aria-label="Max teeth of gear 2">
                         <span>&nbsp;</span><span class="unit">teeth</span>
                     </div>
                     <div class="field">
                         <label for="min2d">Min diameter</label>
-                        <input id="min2d" type="number" step="any" min="0">
+                        <input id="min2d" type="number" step="any" min="0" aria-label="Min diameter of gear 2">
                         <select id="min2d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -136,7 +137,7 @@
                     </div>
                     <div class="field">
                         <label for="max2d">Max diameter</label>
-                        <input id="max2d" type="number" step="any" min="0">
+                        <input id="max2d" type="number" step="any" min="0" aria-label="Max diameter of gear 2">
                         <select id="max2d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -145,17 +146,17 @@
                     <h3>Small cluster gear<span class="tip tipso-nounderline" tabindex="0" data-tipso="Second gear on the cluster shaft, mates with the output gear">ⓘ</span></h3>
                     <div class="field">
                         <label for="min3">Min teeth</label>
-                        <input id="min3" type="number" step="any" min="0">
+                        <input id="min3" type="number" min="0" step="1" aria-label="Min teeth of gear 3">
                         <span>&nbsp;</span><span class="unit">teeth</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Only use gears with at least / at most this many teeth. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="max3">Max teeth</label>
-                        <input id="max3" type="number" step="any" min="0">
+                        <input id="max3" type="number" min="0" step="1" aria-label="Max teeth of gear 3">
                         <span>&nbsp;</span><span class="unit">teeth</span>
                     </div>
                     <div class="field">
                         <label for="min3d">Min diameter</label>
-                        <input id="min3d" type="number" step="any" min="0">
+                        <input id="min3d" type="number" step="any" min="0" aria-label="Min diameter of gear 3">
                         <select id="min3d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -163,7 +164,7 @@
                     </div>
                     <div class="field">
                         <label for="max3d">Max diameter</label>
-                        <input id="max3d" type="number" step="any" min="0">
+                        <input id="max3d" type="number" step="any" min="0" aria-label="Max diameter of gear 3">
                         <select id="max3d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -181,17 +182,17 @@
                     </div>
                     <div class="field">
                         <label for="min4">Min teeth</label>
-                        <input id="min4" type="number" step="any" min="0">
+                        <input id="min4" type="number" min="0" step="1" aria-label="Min teeth of gear 4">
                         <span>&nbsp;</span><span class="unit">teeth</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Only use gears with at least / at most this many teeth. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="max4">Max teeth</label>
-                        <input id="max4" type="number" step="any" min="0">
+                        <input id="max4" type="number" min="0" step="1" aria-label="Max teeth of gear 4">
                         <span>&nbsp;</span><span class="unit">teeth</span>
                     </div>
                     <div class="field">
                         <label for="min4d">Min diameter</label>
-                        <input id="min4d" type="number" step="any" min="0">
+                        <input id="min4d" type="number" step="any" min="0" aria-label="Min diameter of gear 4">
                         <select id="min4d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -199,7 +200,7 @@
                     </div>
                     <div class="field">
                         <label for="max4d">Max diameter</label>
-                        <input id="max4d" type="number" step="any" min="0">
+                        <input id="max4d" type="number" step="any" min="0" aria-label="Max diameter of gear 4">
                         <select id="max4d-u">
                         <option value="1" class="imperial">in</option>
                         <option value="25.4" class="metric">mm</option>
@@ -266,7 +267,7 @@
                         </div>
                         <div class="field 2stage custom-clr">
                             <label for="clr1cstm">Axle 1 diam.</label>
-                            <input id="clr1cstm" type="number" step="any" min="0">
+                            <input id="clr1cstm" type="number" step="any" min="0" data-above="0">
                             <select id="clr1cstm-u">
                             <option value="1" class="imperial">in</option>
                             <option value="25.4" class="metric">mm</option>
@@ -278,7 +279,7 @@
                         </div>
                         <div class="field 2stage custom-clr">
                             <label for="clr4cstm">Axle 4 diam.</label>
-                            <input id="clr4cstm" type="number" step="any" min="0">
+                            <input id="clr4cstm" type="number" step="any" min="0" data-above="0">
                             <select id="clr4cstm-u">
                             <option value="1" class="imperial">in</option>
                             <option value="25.4" class="metric">mm</option>
@@ -294,6 +295,7 @@
 
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num"><span class="1stage">5</span><span class="2stage">6</span></span> Gearboxes<span class="tip tipso-nounderline" tabindex="0" data-tipso="Every combination that fits, closest ratio first, then smallest gears">ⓘ</span></h2>
+                <div class="input-errors" role="alert"></div>
                 <div class="form">
                     <p id="gearbox-count"></p>
                     <table class="gearbox-options">

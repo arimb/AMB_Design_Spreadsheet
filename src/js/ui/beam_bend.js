@@ -102,7 +102,14 @@ function updateCase(c) {
     const bearings = field("hold").val() === "bearings", spaced = bearings && c === "cant";
     $(`div.case[data-case=${c}] [data-hold]`).each(function(){ $(this).toggle(($(this).data("hold") === "bearings") === bearings); });
 
-    const l = si("l"), a = si("a"), s = spaced ? si("s") : 0;
+    if ($(`div.case[data-case=${c}]`).css("display") !== "none" && !inputsOk(`#${c}-del, #${c}-weight`, [
+        !twist && outOfOrder(c + "-a", c + "-l"),
+        !section && dims?.includes("thick") && dims.every(id => num(id) > 0)
+            && [[c + "-thick"], "The wall is too thick for this tube: the two sides would overlap."]
+    ])) return;
+
+    // a can be past l only by rounding here: inputsOk refuses the rest
+    const l = si("l"), a = Math.min(si("a"), l), s = spaced ? si("s") : 0;
     const needs = [...(custom ? [twist ? "G" : "E"] : []), ...(dims || [twist ? "J" : "I"]), ...(twist ? ["l", "T"] : ["l", "a", "F"]), ...(spaced ? ["s"] : [])];
     const missing = needs.filter(id => field(id).val() === "");
     $(`div.case[data-case=${c}] input`).removeClass("need");
@@ -114,7 +121,6 @@ function updateCase(c) {
         ? "The wall is too thick for this tube: the two sides would overlap." : "The cross-section size must be more than 0.";
     else if (needs.some(id => num(id) < 0) || !(l > 0) || (spaced && !(s > 0)) || !((twist ? G * section.J : E * section.I) > 0))
         problem = "Lengths, material and cross-section values must be more than 0, and loads can't be negative.";
-    else if (!twist && a > l * (1 + 1e-9)) problem = "The load position is past the end of the beam.";
 
     const I = section && section.I * 1e-12, J = section && section.J * 1e-12;
     show("del", problem ? NaN : twist ? twistAngle(si("T"), l, G * 1e9, J)

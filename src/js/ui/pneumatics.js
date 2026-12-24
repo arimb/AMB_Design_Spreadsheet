@@ -17,7 +17,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="bore${i}">Bore</label>
-                    <input id="bore${i}" class="bore dist" type="number" step="any" min="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Inside diameter of the cylinder body">ⓘ</span>
+                    <input id="bore${i}" class="bore dist" type="number" step="any" min="0" data-above="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Inside diameter of the cylinder body">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="rod${i}">Rod</label>
@@ -25,7 +25,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="stroke${i}">Stroke</label>
-                    <input id="stroke${i}" class="stroke dist" type="number" step="any" min="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the rod travels. For identical cylinders that move together, add up their strokes.">ⓘ</span>
+                    <input id="stroke${i}" class="stroke dist" type="number" step="any" min="0" data-above="0"><span class="unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the rod travels. For identical cylinders that move together, add up their strokes.">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="ppush${i}">Push pressure</label>
@@ -45,7 +45,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="period${i}">Time per cycle</label>
-                    <input id="period${i}" class="period" type="number" step="any" min="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average time from one extension to the next. Leave it blank if the cylinder moves only once, at its start time.">ⓘ</span>
+                    <input id="period${i}" class="period" type="number" step="any" min="0" data-above="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average time from one extension to the next. Leave it blank if the cylinder moves only once, at its start time.">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="start${i}">Starts at</label>
@@ -110,6 +110,9 @@ $(function(){
 const num = id => +$("#" + id).val();
 
 function update(){
+    const pairs = $("div.cyl").get().flatMap(({id}) => [outOfOrder("rod" + id, "bore" + id, true), outOfOrder("start" + id, "end" + id)]);
+    if (!inputsOk("#tanks_total, input.fpush, input.fpull", [...pairs, outOfOrder("ptrig", "pcut")])) return;
+
     const tanks = $("div.tank-grid input.tank_vol").map((i, el) => {
         const n = el.id.slice(4);
         return {vol: num("tvol" + n) * num(`tvol${n}-u`), qty: num("tqty" + n), press: num("tpres" + n)};

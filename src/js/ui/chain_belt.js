@@ -52,14 +52,13 @@ $(function(){
     $("input#p").on("change", () => { pitch = +$("input#p").val(); $("input#t1, input#t2").trigger("change"); });
 
     // Update pitch diameters
-    $("input#t1").on("change", function(){
+    function updateDiameters(){
         diam1 = $("input#t1").val() * pitch / Math.PI;
         $("input#diam1").val(+(diam1.toFixed(dist_decimals)));
-    });
-    $("input#t2").on("change", function(){
         diam2 = $("input#t2").val() * pitch / Math.PI;
         $("input#diam2").val(+(diam2.toFixed(dist_decimals)));
-    });
+    }
+    $("input#t1, input#t2").on("change", updateDiameters);
 
     // Switch units
     $("select#p-u").off("change", update_units).on("change", function(){
@@ -100,6 +99,8 @@ $(function(){
 
     // Run calculation
     $("input, select").on("change", function(){
+        if (!inputsOk("#diam1, #diam2, #links[readonly], #dist, #chain_length, #clearance")) return;
+        updateDiameters();  // blank after a bad value
         // beltLinks/beltCC from reduction_swap_math.js; master's secant loop froze on equal sprockets with too few links
         // and showed a C-C for loops too short to reach around both
         const t1 = +$("input#t1").val(), t2 = +$("input#t2").val();

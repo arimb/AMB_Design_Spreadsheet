@@ -20,6 +20,7 @@
         <script src="../js/math/mechanism_advice.js"></script>
         <script src="../js/math/mechanism_presets.js"></script>
         <script src="../js/math/mechanism_legacy.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/mechanism.js"></script>
     </head>
@@ -76,24 +77,24 @@
                     </div>
                     <div class="field">
                         <label for="volt">Battery voltage</label>
-                        <input id="volt" class="motor-update" type="number" step="any" min="0" value="12">
+                        <input id="volt" class="motor-update" type="number" step="any" min="0" value="12" data-above="0">
                         <span>&nbsp;V</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Voltage at the motor. Use ~10 V for things that run late in a match.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="gbx_eff">Gearbox efficiency</label>
-                        <input id="gbx_eff" type="number" step="any" min="0" max="100" value="90">
+                        <input id="gbx_eff" type="number" step="any" min="0" max="100" value="90" data-above="0">
                         <span>&nbsp;%</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How much power survives the gears, chains and belts. ~90% for a simple gearbox, ~80% for arms and elevators with long chains or ropes.">ⓘ</span>
                     </div>
                     <details id="motor-specs">
                         <summary>Motor specs <span class="tip tipso-nounderline" tabindex="0" data-tipso="Filled in for you. Pick &quot;Custom&quot; motor to type your own.">ⓘ</span></summary>
                         <div class="field">
                             <label for="mot_wf">Free speed</label>
-                            <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" readonly>
+                            <input id="mot_wf" class="motor-update motor-prop" type="number" step="any" min="0" readonly data-above="0">
                             <span>&nbsp;rpm</span>
                         </div>
                         <div class="field">
                             <label for="mot_ts">Stall torque</label>
-                            <input id="mot_ts" class="motor-update motor-prop" type="number" step="any" min="0" readonly>
+                            <input id="mot_ts" class="motor-update motor-prop" type="number" step="any" min="0" readonly data-above="0">
                             <select id="mot_ts-u" class="motor-update motor-prop">
                                 <option value="1">Nm</option>
                                 <option value="0.00706">oz-in</option>
@@ -107,7 +108,7 @@
                         </div>
                         <div class="field">
                             <label for="mot_is">Stall current</label>
-                            <input id="mot_is" class="motor-update motor-prop" type="number" step="any" min="0" readonly>
+                            <input id="mot_is" class="motor-update motor-prop" type="number" step="any" min="0" readonly data-above="0">
                             <span>&nbsp;A</span>
                         </div>
                     </details>
@@ -118,10 +119,10 @@
                 <h2><span class="step-num">3</span> Tell us about it <span class="tip tipso-nounderline" tabindex="0" id="helper-how" data-tipso="">ⓘ</span></h2>
                 <div class="form">
                     <div id="helper">
-                    <div class="field h-field"><label for="h-r"></label><input id="h-r" type="number" step="any" min="0"><select id="h-r-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
-                    <div class="field h-field"><label for="h-len"></label><input id="h-len" type="number" step="any" min="0"><select id="h-len-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
+                    <div class="field h-field"><label for="h-r"></label><input id="h-r" type="number" step="any" min="0" data-above="0"><select id="h-r-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
+                    <div class="field h-field"><label for="h-len"></label><input id="h-len" type="number" step="any" min="0" data-above="0"><select id="h-len-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="1">meter</option></select></div>
                     <div class="field h-field"><label for="h-massA"></label><input id="h-massA" type="number" step="any" min="0" placeholder="unknown"><select id="h-massA-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select></div>
-                    <div class="field h-field"><label for="h-stages"></label><input id="h-stages" type="number" step="1" min="1"></div>
+                    <div class="field h-field"><label for="h-stages"></label><input id="h-stages" type="number" step="1" min="1" max="10"></div>
                     <div class="field h-field"><label for="h-rig"></label><select id="h-rig"><option value="0">continuous</option><option value="1">cascade</option></select></div>
                     <div class="field h-field"><label for="h-massB"></label><input id="h-massB" type="number" step="any" min="0" placeholder="unknown"><select id="h-massB-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select></div>
                     <div class="field h-field"><label for="h-wheelShape"></label><select id="h-wheelShape"><option value="1">thin tube</option><option value="0.5">solid roller</option></select></div>
@@ -137,7 +138,7 @@
                     <div id="direct">
                     <div class="field">
                         <label for="radius" id="radius-label">Radius</label>
-                        <input id="radius" type="number" step="any" min="0" value="24">
+                        <input id="radius" type="number" step="any" min="0" value="24" data-above="0">
                         <select id="radius-u"><option value="0.0254" class="imperial">inch</option><option value="0.001" class="metric">mm</option><option value="0.3048">foot</option><option value="1">meter</option></select><span class="tip tipso-nounderline" tabindex="0" id="radius-hint" data-tipso="">ⓘ</span>
                     </div>
                     <div class="field">
@@ -205,26 +206,27 @@
 
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">4</span> Your gear ratio</h2>
+                <div class="input-errors" role="alert"></div>
                 <div class="answer">
                     <div class="answer-main">
                         <p id="recommendation"></p>
                         <div class="field ratio-field">
                             <label for="rat">Gear ratio</label>
-                            <input id="rat" type="number" step="any" min="0">
+                            <input id="rat" type="number" step="any" min="0" data-above="0">
                             <span>&nbsp;: 1</span>
                             <span class="tip tipso-nounderline" tabindex="0" data-tipso="Motor turns per output turn. Type your own, or click the graph below.">ⓘ</span>
                             <button id="use-recommended" type="button">use recommended</button>
                         </div>
                         <ul id="checks"></ul>
                     </div>
-                    <div id="ratio-tester">
-                        <h3>Build it from gears <span class="tip tipso-nounderline" tabindex="0" data-tipso="One stage per row: driving (smaller) teeth : driven (bigger) teeth. Works for sprockets and pulleys too. Press "use" to make the total your gear ratio.">ⓘ</span></h3>
+                    <div id="ratio-tester" data-own-check>
+                        <h3>Build it from gears <span class="tip tipso-nounderline" tabindex="0" data-tipso="One stage per row: driving (smaller) teeth : driven (bigger) teeth. Works for sprockets and pulleys too. Press "use" to make the total your gear ratio.">ⓘ</span></h3><div class="input-errors" role="alert"></div>
                         <div class="tester-grid">
                         <span></span><small>driving</small><span></span><small>driven</small>
-                        <span>Stage 1</span><input class="gearA" id="gA1" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB1" type="number" step="any" min="0" placeholder="1">
-                        <span>Stage 2</span><input class="gearA" id="gA2" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB2" type="number" step="any" min="0" placeholder="1">
-                        <span>Stage 3</span><input class="gearA" id="gA3" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB3" type="number" step="any" min="0" placeholder="1">
-                        <span>Stage 4</span><input class="gearA" id="gA4" type="number" step="any" min="0" placeholder="1"><span>:</span><input class="gearB" id="gB4" type="number" step="any" min="0" placeholder="1">
+                        <span>Stage 1</span><input class="gearA" id="gA1" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 1 driving gear"><span>:</span><input class="gearB" id="gB1" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 1 driven gear">
+                        <span>Stage 2</span><input class="gearA" id="gA2" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 2 driving gear"><span>:</span><input class="gearB" id="gB2" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 2 driven gear">
+                        <span>Stage 3</span><input class="gearA" id="gA3" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 3 driving gear"><span>:</span><input class="gearB" id="gB3" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 3 driven gear">
+                        <span>Stage 4</span><input class="gearA" id="gA4" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 4 driving gear"><span>:</span><input class="gearB" id="gB4" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 4 driven gear">
                         <span>Total</span><input id="total-ratio" type="number" step="any" min="0" readonly><span>: 1</span><button id="use-total" type="button">use</button>
                         </div>
                     </div>
@@ -309,9 +311,9 @@
                 </div>
                 <div class="field">
                     <label for="min-ratio">Graph ratios from</label>
-                    <input id="min-ratio" type="number" placeholder="auto">
+                    <input id="min-ratio" type="number" placeholder="auto" step="any" data-above="0" aria-label="Lowest graph ratio">
                     <span>&nbsp;:1 to&nbsp;</span>
-                    <input id="max-ratio" type="number" placeholder="auto">
+                    <input id="max-ratio" type="number" placeholder="auto" step="any" data-above="0" aria-label="Highest graph ratio">
                     <span>&nbsp;:1</span>
                 </div>
                 </div>

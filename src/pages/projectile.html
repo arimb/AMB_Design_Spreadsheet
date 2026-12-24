@@ -16,6 +16,7 @@
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
         <script src="../js/math/projectile_math.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/projectile.js"></script>
     </head>
@@ -67,7 +68,7 @@
                     <div class="form">
                         <div class="field">
                             <label for="h0">Height</label>
-                            <input id="h0" type="number" step="any" min="0" value="0">
+                            <input id="h0" type="number" step="any" min="0" value="0" aria-label="Launch height">
                             <select id="h0-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
@@ -75,7 +76,7 @@
                         </div>
                         <div class="field">
                             <label for="v0">Speed</label>
-                            <input id="v0" class="initial-driven" type="number" step="any" min="0" value="30">
+                            <input id="v0" class="initial-driven" type="number" step="any" min="0" value="30" data-above="0">
                             <select id="v0-u">
                                 <option value="0.3048" class="imperial">ft/s</option>
                                 <option value="1" class="metric">m/s</option>
@@ -83,7 +84,7 @@
                         </div>
                         <div class="field">
                             <label for="th0">Angle up</label>
-                            <input id="th0" class="initial-driven" type="number" step="any" min="0" value="55">
+                            <input id="th0" class="initial-driven" type="number" step="any" value="55" min="-90" max="90" aria-label="Launch angle">
                             <span>&nbsp;</span><span class="unit">&deg;</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Direction of travel at launch, up from horizontal">ⓘ</span>
                         </div>
                         <small class="hint">Heights are from the floor. Angles are up from horizontal.</small>
@@ -95,7 +96,7 @@
                     <div class="form">
                         <div class="field">
                             <label for="dist">Distance</label>
-                            <input id="dist" class="target-distance-driven" type="number" step="any" min="0" value="15">
+                            <input id="dist" class="target-distance-driven" type="number" step="any" min="0" value="15" aria-label="Target distance">
                             <select id="dist-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
@@ -103,7 +104,7 @@
                         </div>
                         <div class="field">
                             <label for="hf">Height</label>
-                            <input id="hf" class="target-height-driven" type="number" step="any" min="0">
+                            <input id="hf" class="target-height-driven" type="number" step="any" min="0" aria-label="Target height">
                             <select id="hf-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
@@ -117,7 +118,7 @@
                         </div>
                         <div class="field">
                             <label for="thf">Angle up</label>
-                            <input id="thf" class="target-height-driven target-distance-driven" type="number" step="any">
+                            <input id="thf" class="target-height-driven target-distance-driven" type="number" step="any" min="-90" max="90" aria-label="Target angle">
                             <span>&nbsp;</span><span class="unit">&deg;</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Direction of travel at the target, up from horizontal (negative when falling)">ⓘ</span>
                         </div>
                         <small class="hint">Distance is along the floor. Negative angle: coming down.</small>
@@ -139,7 +140,7 @@
                         </div>
                         <div class="field">
                             <label for="diam">Ball diameter</label>
-                            <input id="diam" type="number" step="any" min="0" value="7">
+                            <input id="diam" type="number" step="any" min="0" value="7" data-above="0">
                             <select id="diam-u">
                                 <option value="0.0254" class="imperial">in</option>
                                 <option value="0.001" class="metric">mm</option>
@@ -147,7 +148,7 @@
                         </div>
                         <div class="field">
                             <label for="mass">Ball mass</label>
-                            <input id="mass" type="number" step="any" min="0" value="0.31">
+                            <input id="mass" type="number" step="any" min="0" value="0.31" data-above="0">
                             <select id="mass-u">
                                 <option value="0.453592" class="imperial">lbs</option>
                                 <option value="1" class="metric">kg</option>
@@ -155,7 +156,7 @@
                         </div>
                         <div class="field">
                             <label for="rotation">Avg. backspin</label>
-                            <input id="rotation" type="number" step="any" min="0" value="10">
+                            <input id="rotation" type="number" step="any" value="10">
                             <select id="rotation-u">
                                 <option value="6.2832">rev/s</option>
                                 <option value="0.10472">rpm</option>
@@ -174,7 +175,7 @@
                         </div>
                         <div class="field">
                             <label for="obs_dist">Distance</label>
-                            <input id="obs_dist" type="number" step="any" min="0" value="6">
+                            <input id="obs_dist" type="number" step="any" min="0" value="6" aria-label="Obstacle distance">
                             <select id="obs_dist-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
@@ -182,7 +183,7 @@
                         </div>
                         <div class="field">
                             <label for="obs_h">Height</label>
-                            <input id="obs_h" type="number" step="any" min="0" value="4">
+                            <input id="obs_h" type="number" step="any" min="0" value="4" aria-label="Obstacle height">
                             <select id="obs_h-u">
                                 <option value="0.3048" class="imperial">ft</option>
                                 <option value="1" class="metric">m</option>
@@ -204,6 +205,7 @@
             <div class="side">
                 <div class="page-element step graph" id="trajectory">
                     <h2>Answer</h2>
+                <div class="input-errors" role="alert"></div>
                     <p id="recommendation"></p>
                     <span class="warn" id="problem"></span>
                     <!-- Chart.js sizes the canvas from this box, which must be able to shrink -->

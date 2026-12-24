@@ -41,6 +41,8 @@ function update() {
         return $("#problem").text("Pick a gearbox type.").show();
     }
 
+    if (!inputsOk("")) return;
+
     const all = allStacks(type), stacks = findStacks(type, desired);
     $("#options").text(type.fixed ? "Sold as complete gearboxes: " + [...new Set(all.map(s => ratioText(s.ratio)))].join(", ")
         : `Stages: ${type.stages.map(s => stageText({...s, ratio: stageRatio(s)})).join(", ")}. Up to ${type.max} stages.`);

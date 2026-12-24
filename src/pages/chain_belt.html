@@ -15,6 +15,7 @@
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
         <script src="../js/math/reduction_swap_math.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/chain_belt.js"></script>
     </head>
@@ -55,7 +56,7 @@
                     </div>
                     <div class="field">
                         <label for="p">Pitch</label>
-                        <input id="p" type="number" step="any" min="0" readonly>
+                        <input id="p" type="number" step="any" min="0" readonly data-above="0">
                         <select id="p-u">
                             <option class="imperial">in</option>
                             <option class="metric">mm</option>
@@ -97,11 +98,11 @@
                 <div class="form">
                     <div class="field">
                         <label for="t1"><span class="chain">Sprocket</span><span class="belt">Pulley</span> 1 teeth</label>
-                        <input id="t1" type="number" min="0" step="1">
+                        <input id="t1" type="number" min="1" step="1">
                     </div>
                     <div class="field">
                         <label for="t2"><span class="chain">Sprocket</span><span class="belt">Pulley</span> 2 teeth</label>
-                        <input id="t2" type="number" min="0" step="1">
+                        <input id="t2" type="number" min="1" step="1">
                     </div>
                     <div class="field">
                         <label for="diam1">Pitch diameter 1</label>
@@ -129,7 +130,7 @@
                     </div>
                     <div class="field bydist-in">
                         <label for="approx">Approx. C-C</label>
-                        <input id="approx" type="number" step="any">
+                        <input id="approx" type="number" step="any" data-above="0">
                         <span>&nbsp;</span><span class="dist_unit"></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The center-to-center distance you would like">ⓘ</span>
                     </div>
                     <div class="field bydist-in">
@@ -142,7 +143,7 @@
                     </div>
                     <div class="field bydist-in">
                         <label for="mod">Multiple of</label>
-                        <input id="mod" type="number" step="any" min="0" placeholder="1">
+                        <input id="mod" type="number" placeholder="1" min="1" step="1">
                         <span>&nbsp;</span><span class="unit"><span class="chain">links</span><span class="belt">teeth</span></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Round the chain/belt to a multiple of this number of links/teeth. Chain is usually 2, so it needs no half link.">ⓘ</span>
                     </div>
                 </div>
@@ -150,10 +151,11 @@
 
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">4</span> Result</h2>
+                <div class="input-errors" role="alert"></div>
                 <div class="form geometry" id="results">
                     <div class="field bylinks-in bydist-out" id="links-field">
                         <label for="links"><span class="chain">Chain</span><span class="belt">Belt</span> size</label>
-                        <input id="links" type="number" step="any" readonly>
+                        <input id="links" type="number" readonly min="1" step="1">
                         <span>&nbsp;</span><span class="unit"><span class="chain">links</span><span class="belt">teeth</span></span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Links in the chain loop, or teeth on the belt (its size)">ⓘ</span>
                     </div>
                     <div class="field bylinks-out bydist-out">

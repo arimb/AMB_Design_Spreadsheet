@@ -45,9 +45,21 @@ function update() {
     const unit = $("#od-u").val(), show = (id, v, digits) => $("#" + id).val(Number.isFinite(v) ? +v.toFixed(digits) : "");
     $("span.pitch").text($("#od-u option:selected").text());
 
+    // Each group: the value typed last is given, the others are results
+    const givenIn = ids => ids.find(id => $(`#${id}-c`).prop("checked"));
+    for (const ids of [FORCES, SPEEDS]) {
+        const given = givenIn(ids);
+        ids.forEach(id => $("#" + id).toggleClass("given", id === given).toggleClass("result", !!given && id !== given));
+    }
+
     const missing = Object.keys(LABELS).filter(id => $("#" + id).val() === "");
     $("input").removeClass("need");
     missing.forEach(id => $("#" + id).addClass("need"));
+
+    if (!inputsOk("#eff, #equiv_radius, #backdrive, input.result", [
+        num("pitch") >= num("od") && [["pitch", "od"], "The pitch must be smaller than the diameter."],
+        num("angle") >= 180 && [["angle"], "The thread angle must be less than 180°."]
+    ])) return $("button.insert").prop("disabled", true);
 
     const d = num("od") * unit, p = num("pitch") * unit;
     const pair = FRICTION[$("#nut-mat").val()][$("#screw-mat").val()];
@@ -68,10 +80,9 @@ function update() {
 
     // Each group: the given value stays as typed, the others are worked out from it
     const fill = (ids, given, values, digits) => ids.forEach((id, i) => {
-        const el = $("#" + id).toggleClass("given", id === given).toggleClass("result", !!given && id !== given);
+        const el = $("#" + id);
         if (given && id !== given) el.val(Number.isFinite(values[i]) ? round(values[i] / $(`#${id}-u`).val(), digits[i]) : "");
     });
-    const givenIn = ids => ids.find(id => $(`#${id}-c`).prop("checked"));
 
     const givenForce = givenIn(FORCES);
     let F = s && givenForce ? solveForce(s, givenForce, si(givenForce)) : NaN;
@@ -79,6 +90,7 @@ function update() {
         problem = ["tlower", "llower"].includes(givenForce)
             ? `This screw ${s.backdrivable ? "is backdrivable, so its lower torque and load are negative" : "isn't backdrivable, so its lower torque and load are positive"}.`
             : "Loads and torques to raise can't be negative.";
+        $("#" + givenForce).addClass("bad").attr("aria-invalid", "true");
         F = NaN;
     }
     fill(FORCES, givenForce, [F, F * s?.raise, F * s?.lower, F * s?.raise / s?.radius, F * s?.lower / s?.radius], [2, 2, 2, 2, 2]);

@@ -17,6 +17,7 @@
         <script src="../js/math/beam_bend_math.js"></script>
         <!-- before calculators.js: it builds the fields calculators.js then looks for -->
         <script src="../js/ui/beam_bend.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
     </head>
     <body>
@@ -94,12 +95,12 @@
                         </div>
                         <div class="field" data-hide="twist">
                             <label for="P-E">Young's modulus</label>
-                            <input id="P-E" type="number" step="any" min="0">
+                            <input id="P-E" type="number" step="any" min="0" data-above="0">
                             <span>&nbsp;</span><span class="unit">GPa</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How hard the material is to stretch or bend. Higher bends less.">ⓘ</span>
                         </div>
                         <div class="field" data-hide="btwn cant">
                             <label for="P-G">Shear modulus</label>
-                            <input id="P-G" type="number" step="any" min="0">
+                            <input id="P-G" type="number" step="any" min="0" data-above="0">
                             <span>&nbsp;</span><span class="unit">GPa</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How hard the material is to twist. Higher twists less.">ⓘ</span>
                         </div>
                         <div class="field">
@@ -128,7 +129,7 @@
                         </div>
                         <div class="field" data-sect="Hex">
                             <label for="P-hex">Hex size</label>
-                            <input id="P-hex" type="number" step="any" min="0" value="0.5">
+                            <input id="P-hex" type="number" step="any" min="0" value="0.5" data-above="0">
                             <select id="P-hex-u">
                                 <option value="25.4" class="imperial">in</option>
                                 <option value="1" class="metric">mm</option>
@@ -136,7 +137,7 @@
                         </div>
                         <div class="field" data-sect="Round,Round Tube">
                             <label for="P-od">Outer diameter</label>
-                            <input id="P-od" type="number" step="any" min="0">
+                            <input id="P-od" type="number" step="any" min="0" data-above="0">
                             <select id="P-od-u">
                                 <option value="25.4" class="imperial">in</option>
                                 <option value="1" class="metric">mm</option>
@@ -144,7 +145,7 @@
                         </div>
                         <div class="field" data-sect="Rectangle,Rectangular Tube">
                             <label for="P-width">Width</label>
-                            <input id="P-width" type="number" step="any" min="0">
+                            <input id="P-width" type="number" step="any" min="0" data-above="0">
                             <select id="P-width-u">
                                 <option value="25.4" class="imperial">in</option>
                                 <option value="1" class="metric">mm</option>
@@ -152,7 +153,7 @@
                         </div>
                         <div class="field" data-sect="Rectangle,Rectangular Tube">
                             <label for="P-height">Height</label>
-                            <input id="P-height" type="number" step="any" min="0">
+                            <input id="P-height" type="number" step="any" min="0" data-above="0">
                             <select id="P-height-u">
                                 <option value="25.4" class="imperial">in</option>
                                 <option value="1" class="metric">mm</option>
@@ -160,7 +161,7 @@
                         </div>
                         <div class="field" data-sect="Round Tube,Rectangular Tube">
                             <label for="P-thick">Wall thickness</label>
-                            <input id="P-thick" type="number" step="any" min="0">
+                            <input id="P-thick" type="number" step="any" min="0" data-above="0">
                             <select id="P-thick-u">
                                 <option value="25.4" class="imperial">in</option>
                                 <option value="1" class="metric">mm</option>
@@ -168,17 +169,17 @@
                         </div>
                         <div class="field" data-sect="Custom">
                             <label for="P-A">Area</label>
-                            <input id="P-A" type="number" step="any" min="0">
+                            <input id="P-A" type="number" step="any" min="0" data-above="0">
                             <span>&nbsp;</span><span class="unit">mm&sup2;</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Cross-sectional area. Only used for the beam weight.">ⓘ</span>
                         </div>
                         <div class="field" data-sect="Custom" data-hide="twist">
                             <label for="P-I">Area MoI</label>
-                            <input id="P-I" type="number" step="any" min="0">
+                            <input id="P-I" type="number" step="any" min="0" data-above="0">
                             <span>&nbsp;</span><span class="unit">mm⁴</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Area moment of inertia (2nd moment of area)">ⓘ</span>
                         </div>
                         <div class="field" data-sect="Custom" data-hide="btwn cant">
                             <label for="P-J">Torsional const.</label>
-                            <input id="P-J" type="number" step="any" min="0">
+                            <input id="P-J" type="number" step="any" min="0" data-above="0">
                             <span>&nbsp;</span><span class="unit">mm⁴</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Resistance of the shape to twisting">ⓘ</span>
                         </div>
                         </div>
@@ -198,7 +199,7 @@
                         <div class="form">
                         <div class="field">
                             <label for="P-l">Length &ell;</label>
-                            <input id="P-l" type="number" step="any" min="0">
+                            <input id="P-l" type="number" step="any" min="0" data-above="0">
                             <select id="P-l-u">
                                 <option value="0.0254" class="imperial">in</option>
                                 <option value="0.001" class="metric">mm</option>
@@ -208,7 +209,7 @@
                         </div>
                         <div class="field" data-for="cant" data-hold="bearings">
                             <label for="P-s">Bearing spacing s</label>
-                            <input id="P-s" type="number" step="any" min="0">
+                            <input id="P-s" type="number" step="any" min="0" data-above="0">
                             <select id="P-s-u">
                                 <option value="0.0254" class="imperial">in</option>
                                 <option value="0.001" class="metric">mm</option>
@@ -247,6 +248,7 @@
                     </div>
                     <div class="page-element step">
                         <h2><span class="step-num">5</span> Answer</h2>
+                <div class="input-errors" role="alert"></div>
                         <p class="answer-text" id="P-answer"></p>
                         <span class="warn" id="P-problem"></span>
                         <div class="form">

@@ -16,6 +16,7 @@
         <link rel="stylesheet" href="../css/tipso.min.css">
         <script src="../js/lib/tipso.min.js"></script>
         <script src="../js/math/pneumatics_math.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/pneumatics.js"></script>
     </head>
@@ -62,7 +63,7 @@
                             <option value="1" class="imperial">in³</option>
                             <option value="0.0610237" class="metric">ml</option>
                         </select></div>
-                    <input id="tqty1" class="tank_qty" type="number" step="any" min="0" value="1" aria-label="Tank 1 quantity">
+                    <input id="tqty1" class="tank_qty" type="number" min="0" value="1" aria-label="Tank 1 quantity" step="1">
                     <input id="tpres1" class="tank_press" type="number" step="any" min="0" value="120" aria-label="Tank 1 pressure">
                     <input id="tank_name2" class="name" type="text" size="1" placeholder="Tank 2" aria-label="Tank 2 name">
                     <div class="cell"><input id="tvol2" class="tank_vol" type="number" step="any" min="0" aria-label="Tank 2 volume">
@@ -70,7 +71,7 @@
                             <option value="1" class="imperial">in³</option>
                             <option value="0.0610237" class="metric">ml</option>
                         </select></div>
-                    <input id="tqty2" class="tank_qty" type="number" step="any" min="0" aria-label="Tank 2 quantity">
+                    <input id="tqty2" class="tank_qty" type="number" min="0" aria-label="Tank 2 quantity" step="1">
                     <input id="tpres2" class="tank_press" type="number" step="any" min="0" value="120" aria-label="Tank 2 pressure">
                     <input id="tank_name3" class="name" type="text" size="1" placeholder="Tank 3" aria-label="Tank 3 name">
                     <div class="cell"><input id="tvol3" class="tank_vol" type="number" step="any" min="0" aria-label="Tank 3 volume">
@@ -78,7 +79,7 @@
                             <option value="1" class="imperial">in³</option>
                             <option value="0.0610237" class="metric">ml</option>
                         </select></div>
-                    <input id="tqty3" class="tank_qty" type="number" step="any" min="0" aria-label="Tank 3 quantity">
+                    <input id="tqty3" class="tank_qty" type="number" min="0" aria-label="Tank 3 quantity" step="1">
                     <input id="tpres3" class="tank_press" type="number" step="any" min="0" value="120" aria-label="Tank 3 pressure">
                 </div>
                 <div class="field">
@@ -119,6 +120,7 @@
 
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">4</span> Pressure over the match</h2>
+                <div class="input-errors" role="alert"></div>
                 <p id="recommendation"></p>
                 <div class="chart-box"><canvas id="graph"></canvas></div>
             </div>

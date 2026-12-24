@@ -146,6 +146,8 @@ $(function(){
         // a blank weight counts as 0 unless every weight is blank; then the weight is unknown
         const weights = $("#h-massA, #h-massB").filter((i, el) => el.id.slice(2) in h.fields);
         weights.attr("placeholder", weights.toArray().every(el => el.value === "") ? "unknown" : "0");
+        // recompute explains a bad value; a huge stage count would hang here first
+        if ($(".h-field").get().some(row => row.style.display !== "none" && $(row).find("input").get().some(fieldProblem))) return;
         const out = h.compute(v);
         if (!(out.radius > 0)) return;
         setHidden("radius", out.radius);
@@ -268,6 +270,7 @@ $(function(){
     }
 
     $("#ratio-tester input").on("change", () => {
+        if (!inputsOk("#total-ratio", [], "#ratio-tester")) return;
         let ratio = 1;
         $("input.gearB").each((i, el) => { ratio *= toNumber($(el).val(), 1); });
         $("input.gearA").each((i, el) => { ratio /= toNumber($(el).val(), 1); });
@@ -282,13 +285,23 @@ $(function(){
     $("main").on("change", "input, select", schedule);
 
     // ---- Calculation ----
+    function clearResults() {
+        last = null;
+        $("#eff, input.drives").not(driver && `#${driver}`).val("");
+        if (followRecommendation) $("#rat").val("");  // a result, not the student's own
+    }
     function showMessage(html) {
         $("#recommendation").html(html);
         $("#checks").empty();
+        clearResults();
+        $("main").addClass("no-results");
     }
 
     function recompute() {
         if (!motors) return;
+        if (!inputsOk("", [outOfOrder("mot_if", "mot_is", true), outOfOrder("min-ratio", "max-ratio", true),
+            driver && !(fullVal(`#${driver}`) > 0) && [[driver], `${fieldName($(`#${driver}`)[0])} must be more than 0.`]])) return clearResults();
+        $("main").removeClass("no-results");
         const n = Math.max(1, Math.round(num("#mot_num")));
         const volt = num("#volt"), eff = num("#gbx_eff") / 100;
         const wf0 = num("#mot_wf") * Math.PI / 30, Ts0 = num("#mot_ts") * num("#mot_ts-u"), If0 = num("#mot_if"), Is0 = num("#mot_is");
@@ -357,7 +370,9 @@ $(function(){
         }
 
         const ratio = num("#rat");
+        $("main").toggleClass("no-ratio", !(ratio > 0));
         if (!(ratio > 0)) {
+            $("#eff, input.drives").val("");
             if (!steadyOnly && !partial) drawRatioGraph(rec, p.tmax, ratio, Infinity);
             $("#checks").html('<li class="info"><span class="mark">ℹ</span>Enter a gear ratio to check it.</li>');
             return;

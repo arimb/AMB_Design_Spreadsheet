@@ -156,7 +156,8 @@ $(function(){
                 } 
             });
         });
-        gearboxes.sort(function(a,b){return Math.abs(a.last()/$("input#ratio").val()-1) - Math.abs(b.last()/$("input#ratio").val()-1) || (gearboxSize(a) - gearboxSize(b));});
+        const target = $("input#ratio").val();  // read once: the sort compares many thousands of times
+        gearboxes.sort(function(a,b){return Math.abs(a.last()/target-1) - Math.abs(b.last()/target-1) || (gearboxSize(a) - gearboxSize(b));});
         return gearboxes;
     }
 
@@ -165,6 +166,8 @@ $(function(){
     var groups = [], shown = 0;
 
     function update_gearbox(){
+        const pairs = ["1", "2", "3", "4", "1d", "2d", "3d", "4d", "14", "12", "34"];
+        if (!inputsOk("", pairs.map(id => outOfOrder("min" + id, "max" + id, false, (v, unit) => v / unit)))) return;
         var gearboxes = calc_gearbox();
         const by_ratio = new Map();  // gearboxes come sorted (closest ratio, then smallest), so each group's first is its smallest
         gearboxes.forEach(gearbox => {

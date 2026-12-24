@@ -91,12 +91,21 @@ $(function(){
     $("span.tip").on("focus", function(){ $(this).tipso("show"); }).on("blur", function(){ $(this).tipso("hide"); });
 
     // ---- Calculation ----
+    const OUTPUTS = "#free_speed, #push_current, #sprint_time, #min_volt";
+    function clearResults() {
+        $(OUTPUTS).val("");
+        if (followRecommendation) $("#rat").val("");  // a result, not the student's own
+    }
     function showMessage(html) {
         $("#recommendation").html(html);
         $("#checks").empty();
+        clearResults();
+        $("main").addClass("no-results");
     }
 
     function recompute() {
+        if (!inputsOk("", [outOfOrder("mot_if", "mot_is", true)])) return clearResults();
+        $("main").removeClass("no-results");
         readMotor();
         const tmax = num("#tmax"), dist = num("#dist");
         if (!(wf > 0 && Ts > 0 && Is > If && If >= 0))
@@ -135,7 +144,9 @@ $(function(){
         $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");
 
         const ratio = num("#rat");
+        $("main").toggleClass("no-ratio", !(ratio > 0));
         if (!(ratio > 0)) {
+            $(OUTPUTS).val("");
             drawRatioGraph(rec, ratio, Infinity);
             $("#checks").html('<li class="info"><span class="mark">ℹ</span>Enter a gear ratio to check it.</li>');
             return;

@@ -56,6 +56,11 @@ $(function(){
         }, 1000);
     })
 
+    // Text that isn't a number leaves the field's value blank, so typing or deleting it may not fire a change
+    $("main").on("focusout", "input[type=number]", function(){
+        if (this.validity.badInput || $(this).hasClass("bad")) $(this).trigger("change");
+    });
+
     $("button.reset").on("click", () => window.location.href = window.location.href.split("?")[0]);
 
     $("[data-tipso]").tipso({
@@ -95,6 +100,55 @@ $(function(){
     setTimeout(url_query);
     
 });
+
+// The name a message uses for a field
+function fieldName(el){
+    const label = $(`label[for="${el.id}"]`)[0] || $(el).closest(".field").find("label")[0];
+    // innerText skips the hidden half of "Sprocket/Pulley" labels, but is empty inside a closed dropdown
+    const name = $(el).attr("aria-label") || label?.innerText || label?.textContent || "This value";
+    return name.trim();
+}
+
+const fieldProblem = el => inputProblem({value: el.value, badInput: el.validity.badInput, min: el.min, max: el.max, step: el.step, above: el.dataset.above});
+
+// Checks the limits of every field in use (not a result, not switched off or hidden by the page; a closed dropdown
+// still counts). Bad ones are outlined and explained in the answer card, never changed. When this returns false the
+// page must not calculate: the results are hidden (calculators.css) and the fields in `clear` are blanked.
+// extra: problems between fields, each [ids, message] or something falsy. scope: "main", or a [data-own-check] part of
+// the page that is checked by itself.
+function inputsOk(clear, extra = [], scope = "main"){
+    const root = $(scope), own = el => $(el).closest("[data-own-check], main").is(root);
+    const inUse = el => own(el) && !el.readOnly && !el.disabled && !$(el).hasClass("result")
+        && ![el, ...$(el).parents()].some(p => getComputedStyle(p).display === "none");
+    const bad = new Map();
+    root.find("input[type=number]").each((i, el) => {
+        const problem = fieldProblem(el);
+        if (problem && inUse(el)) bad.set(el, `${fieldName(el)} ${problem}`);
+    });
+    for (const [ids, text] of extra.filter(Boolean)) {
+        const els = ids.map(id => document.getElementById(id));
+        if (els.every(el => inUse(el) && !bad.has(el))) els.forEach(el => bad.set(el, text));
+    }
+    root.find("input[type=number]").filter((i, el) => own(el)).each((i, el) => {
+        if (bad.has(el) && !$(el).hasClass("bad")) $(el).parents("details").prop("open", true);
+        $(el).toggleClass("bad", bad.has(el)).attr("aria-invalid", bad.has(el) ? "true" : null);
+    });
+    const box = root.find(".input-errors").filter((i, el) => own(el)), texts = [...new Set(bad.values())];
+    if (box.data("shown") !== texts.join()) box.data("shown", texts.join()).html(texts.map(t => $("<p>").text(t)));
+    root.toggleClass("bad-inputs", bad.size > 0);
+    if (bad.size) $(clear).val("");
+    return !bad.size;
+}
+
+// An `extra` problem for inputsOk when field `lo` is more than field `hi` (strict: or equal). Blank fields have no order.
+function outOfOrder(lo, hi, strict = false, inUnits = (v, unit) => v * unit){
+    const [a, b] = [lo, hi].map(id => $("#" + id).val() === "" ? NaN : inUnits($("#" + id).val(), $(`#${id}-u`).val() ?? 1));
+    // switching units rounds to 3 decimals, which can push equal values apart by half a step each
+    const rounding = 0.00051 * (inUnits(1, $(`#${lo}-u`).val() ?? 1) + inUnits(1, $(`#${hi}-u`).val() ?? 1));
+    if (!(strict ? a >= b : a > b + rounding)) return null;
+    const name = id => fieldName(document.getElementById(id));
+    return [[lo, hi], `${name(lo)} ${strict ? "must be less than" : "can't be more than"} ${name(hi)}.`];
+}
 
 function update_units(){
     let input = $(this).siblings("input#" + $(this).prop("id").split("-").slice(0, -1).join("-"));

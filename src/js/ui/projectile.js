@@ -82,6 +82,9 @@ function balanceColumns() {
     cards.forEach((c, i) => (i >= 2 - k ? right : left).appendChild(c));
 }
 
+// what each mode works out
+const OUTPUTS = {1: ".target-height-driven", 2: ".target-distance-driven", 3: ".initial-driven"};
+
 function update(){
     const mode = $("select#mode").val();
     let h0, output = {traj: [], reached: false}, answer = "", problem = "", hit = false;
@@ -93,11 +96,30 @@ function update(){
     const apex = () => Math.max(...output.traj.map(p => p[1]));
     $("input#dist, input#hf").css("background-color", "");
 
+    const inputs = $(".initial-driven, .target-height-driven, .target-distance-driven").not(OUTPUTS[mode]);
+    setOutput(inputs, false);
+    setOutput($(OUTPUTS[mode]), true);
+
+    // which card is chosen, what to fill in, and which of those are still empty
+    $("button.preset-card").each(function(){ $(this).toggleClass("selected", String($(this).data("mode")) === mode); });
+    $("#fill-hint").text(FILL_HINTS[mode]);
+    $("button.dir").each(function(){ $(this).toggleClass("selected", ($(this).data("rising") === 1) === $("input#hf-dir").prop("checked")); });
+    const needs = NEEDS[mode].concat(dragOn ? ["cd", "diam", "mass", "rotation"] : []);
+    const missing = needs.filter(id => $("#" + id).val() === "");
+    $("input[type=number]").removeClass("need");
+    missing.forEach(id => $("#" + id).addClass("need"));
+    $("#drag-off").toggle(mode === "3");
+
+    // switched-off cards grey out their fields (mode 3 already disables the whole drag card)
+    if (mode !== "3")
+        $("#drag .field:not(.enable)").find("input, select").attr("disabled", !$("input#drag-e").prop("checked"));
+    const obstacle = $("input#obs-e").prop("checked");
+    $("#obstacle .field:not(.enable)").find("input, select").attr("disabled", !obstacle);
+
+    if (!inputsOk("input[type=number][readonly]")) return;
+
     switch (mode) {
         case "1": { // Find Target Values by Target Distance
-            setOutput($(".initial-driven, .target-distance-driven"), false);
-            setOutput($(".target-height-driven"), true);
-
             const d = si("dist");
             output = simulate(si("h0"), si("v0"), toRad(parseFloat($("input#th0").val())), x => x[0] >= d, drag());
 
@@ -115,9 +137,6 @@ function update(){
             break;
         }
         case "2": { // Find Target Values by Target Height
-            setOutput($(".target-height-driven, .initial-driven"), false);
-            setOutput($(".target-distance-driven"), true);
-
             const hf = si("hf");
             const rising = $("input#hf-dir").prop("checked");
             h0 = si("h0");
@@ -139,9 +158,6 @@ function update(){
             break;
         }
         case "3": { // Find Initial Values
-            setOutput($(".target-height-driven, .target-distance-driven"), false);
-            setOutput($(".initial-driven"), true);
-
             const d = si("dist"), hf = si("hf"), thetaf = toRad(parseFloat($("input#thf").val()));
             h0 = si("h0");
             const launch = solveLaunch(h0, d, hf, thetaf);
@@ -166,23 +182,8 @@ function update(){
         }
     }
 
-    // which card is chosen, what to fill in, and which of those are still empty
-    $("button.preset-card").each(function(){ $(this).toggleClass("selected", String($(this).data("mode")) === mode); });
-    $("#fill-hint").text(FILL_HINTS[mode]);
-    $("button.dir").each(function(){ $(this).toggleClass("selected", ($(this).data("rising") === 1) === $("input#hf-dir").prop("checked")); });
-    const needs = NEEDS[mode].concat(dragOn ? ["cd", "diam", "mass", "rotation"] : []);
-    const missing = needs.filter(id => $("#" + id).val() === "");
-    $("input[type=number]").removeClass("need");
-    missing.forEach(id => $("#" + id).addClass("need"));
     if (missing.length) $("input#dist, input#hf").css("background-color", "");  // nothing to judge yet
     if (missing.length) problem = `Fill in the ${missing.map(id => LABELS[id]).join(", ")}.`;
-    $("#drag-off").toggle(mode === "3");
-
-    // switched-off cards grey out their fields (mode 3 already disables the whole drag card)
-    if (mode !== "3")
-        $("#drag .field:not(.enable)").find("input, select").attr("disabled", !$("input#drag-e").prop("checked"));
-    const obstacle = $("input#obs-e").prop("checked");
-    $("#obstacle .field:not(.enable)").find("input, select").attr("disabled", !obstacle);
 
     // Obstacle clearance
     const obsX = si("obs_dist"), obsH = si("obs_h");

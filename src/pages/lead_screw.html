@@ -18,6 +18,7 @@
         <script src="../js/math/lead_screw_math.js"></script>
         <!-- before calculators.js: the pitch converts before the diameter's unit is marked as changed -->
         <script src="../js/ui/lead_screw.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
     </head>
     <body>
@@ -54,12 +55,12 @@
                     <div class="form">
                         <div class="field">
                             <label for="od">Diameter d</label>
-                            <input id="od" type="number" step="any" min="0">
+                            <input id="od" type="number" step="any" min="0" data-above="0">
                             <select id="od-u"><option value="0.0254" class="imperial">in</option><option value="0.001" class="metric">mm</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Outer diameter of the screw">ⓘ</span>
                         </div>
                         <div class="field">
                             <label for="pitch">Pitch P</label>
-                            <input id="pitch" type="number" step="any" min="0">
+                            <input id="pitch" type="number" step="any" min="0" data-above="0">
                             <span>&nbsp;</span><span class="unit pitch">in</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Distance from one thread to the next. For a screw sold by threads per inch, it is 1 divided by that number.">ⓘ</span>
                         </div>
                         <div class="field">
@@ -134,13 +135,13 @@
                     <div class="form" id="speeds">
                         <div class="field">
                             <label for="lin">Linear speed</label>
-                            <input id="lin" type="number" step="any" min="0">
+                            <input id="lin" type="number" step="any">
                             <select id="lin-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Speed of the nut along the screw">ⓘ</span>
                             <input id="lin-c" type="radio" name="speed" hidden>
                         </div>
                         <div class="field">
                             <label for="rot">Rotational speed</label>
-                            <input id="rot" type="number" step="any" min="0">
+                            <input id="rot" type="number" step="any">
                             <select id="rot-u"><option value="0.01667">rpm</option><option value="1">rev/s</option><option value="6.283">rad/s</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Speed of the screw">ⓘ</span>
                             <input id="rot-c" type="radio" name="speed" hidden>
                         </div>
@@ -152,7 +153,7 @@
                     <div class="form">
                         <div class="field">
                             <label for="len">Length</label>
-                            <input id="len" type="number" step="any" min="0">
+                            <input id="len" type="number" step="any" min="0" data-above="0">
                             <select id="len-u"><option value="0.0254" class="imperial">in</option><option value="0.001" class="metric">mm</option><option value="0.3048">ft</option><option value="1">m</option></select><span class="tip tipso-nounderline" tabindex="0" data-tipso="Unsupported length: the longest stretch of screw between two supports, or from the support to the free end">ⓘ</span>
                         </div>
                         <div class="field">
@@ -163,6 +164,7 @@
                 </div>
                 <div class="page-element step" id="equiv">
                     <h2><span class="step-num">5</span> Answer</h2>
+                <div class="input-errors" role="alert"></div>
                     <p class="answer-text" id="answer"></p>
                     <span class="warn" id="problem"></span>
                     <ul id="checks"></ul>

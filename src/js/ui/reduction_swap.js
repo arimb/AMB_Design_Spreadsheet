@@ -24,6 +24,11 @@ function currentCC() {
 }
 
 function calculate(){
+    const parts = ["g", "p3", "p5", "s25", "s35"];
+    // a part that isn't tried doesn't use its range
+    parts.forEach(key => $(`#${key}_min, #${key}_max`).prop("disabled", !$(`#${key}_enable`).prop("checked")));
+    if (!inputsOk("#g_cc, #belt_cc", parts.map(key => outOfOrder(key + "_min", key + "_max")))) return;
+
     const cc = currentCC(), ratio = num("ratio");
     const unitMenu = $(`#${mode() === "gears" ? "g" : mode()}_cc-u`), unit = +unitMenu.val();
     const unitText = unitMenu.children("option:selected").text();
@@ -31,7 +36,7 @@ function calculate(){
     $(".dev-unit").text(`C-C deviation (${unitText})`);
 
     const ranges = {};
-    for (const key of ["g", "p3", "p5", "s25", "s35"])
+    for (const key of parts)
         if ($(`#${key}_enable`).prop("checked"))
             ranges[key] = { min: parseInt($(`#${key}_min`).val()), max: parseInt($(`#${key}_max`).val()) };
 

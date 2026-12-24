@@ -108,3 +108,28 @@ input[readonly], textarea[readonly] {
 input[readonly]:focus, textarea[readonly]:focus {
     outline: none;
 }
+
+
+/* A value outside its limits: the field is outlined, the answer card says what's wrong, and no results show */
+input.bad, input[type=number].bad:focus {
+    outline: 2px solid #c62828;
+    border-color: #c62828;
+}
+div.input-errors:not(:empty) {
+    display: flex;
+    flex-direction: column;
+    color: rgb(205, 0, 0);
+    font-weight: bold;
+    text-align: center;
+}
+div.input-errors p {
+    margin: 0 0 8px 0;
+}
+main.bad-inputs :is(#recommendation, #checks, #answer, #problem, #assumed, #notes, #show-failing, #gearbox-count, #more-ratios, #ff,
+    #graph-ratio, #graph-sim, #ratio-details, #ratio-details-title, .answer-text, .warn, .warnings, .chart-box, table) {
+    display: none !important;
+}
+/* Nothing to calculate from yet (a needed field is blank), or no ratio to check: don't leave the old results up */
+main.no-results #graph-ratio, main:is(.no-results, .no-ratio) :is(#graph-sim, #ff, #ratio-details, #ratio-details-title) {
+    display: none !important;
+}

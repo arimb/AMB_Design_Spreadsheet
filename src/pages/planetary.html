@@ -16,6 +16,7 @@
         <script src="../js/lib/tipso.min.js"></script>
         <script src="../js/math/shared.js"></script>
         <script src="../js/math/planetary_math.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/planetary.js"></script>
     </head>
@@ -50,7 +51,7 @@
                     </div>
                     <div class="field">
                         <label for="desired">Desired ratio</label>
-                        <input id="desired" type="number" step="any" min="0">
+                        <input id="desired" type="number" step="any" min="0" data-above="0">
                         <span>&nbsp;</span><span class="unit">: 1</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Motor turns for one turn of the gearbox output">ⓘ</span>
                     </div>
                 </div>
@@ -75,6 +76,7 @@
 
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">3</span> Answer</h2>
+                <div class="input-errors" role="alert"></div>
                 <p class="answer-text" id="answer"></p>
                 <span class="warn" id="problem"></span>
                 <div class="table-scroll">

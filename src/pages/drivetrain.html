@@ -17,6 +17,7 @@
         <script src="../js/lib/tipso.min.js"></script>
         <script src="../js/math/shared.js"></script>
         <script src="../js/math/drivetrain_math.js"></script>
+        <script src="../js/math/input_check.js"></script>
         <script src="../js/ui/calculators.js"></script>
         <script src="../js/ui/drivetrain.js"></script>
     </head>
@@ -62,29 +63,29 @@
                     </div>
                     <div class="field">
                         <label for="ilim">Stator current limit</label>
-                        <input id="ilim" type="number" step="any" min="0" value="100" placeholder="none">
+                        <input id="ilim" type="number" step="any" min="0" data-above="0" value="100" placeholder="none">
                         <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Stator current limit for each motor, set in your motor controller code (the current through the motor, not the battery). Sets how hard the robot can accelerate; 80–120 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="slim">Supply current limit</label>
-                        <input id="slim" type="number" step="any" min="0" value="50" placeholder="none">
+                        <input id="slim" type="number" step="any" min="0" data-above="0" value="50" placeholder="none">
                         <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Supply current limit for each motor, set in your motor controller code (the current drawn from the battery). Keeps the battery from sagging into a brownout; 40–70 A is common for swerve drive motors. Leave blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
                         <label for="eff">Gearbox efficiency</label>
-                        <input id="eff" type="number" step="any" min="0" max="100" value="80">
+                        <input id="eff" type="number" step="any" min="0" max="100" value="80" data-above="0">
                         <span>&nbsp;%</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="How much motor power reaches the wheels. About 80% for a typical drive gearbox or swerve module.">ⓘ</span>
                     </div>
                     <details id="motor-specs">
                         <summary>Motor specs <span class="tip tipso-nounderline" tabindex="0" data-tipso="Filled in for you. Pick &quot;Custom&quot; motor to type your own.">ⓘ</span></summary>
                         <div class="field">
                             <label for="mot_wf">Free speed</label>
-                            <input id="mot_wf" class="motor-prop" type="number" step="any" min="0" readonly>
+                            <input id="mot_wf" class="motor-prop" type="number" step="any" min="0" readonly data-above="0">
                             <span>&nbsp;rpm</span>
                         </div>
                         <div class="field">
                             <label for="mot_ts">Stall torque</label>
-                            <input id="mot_ts" class="motor-prop" type="number" step="any" min="0" readonly>
+                            <input id="mot_ts" class="motor-prop" type="number" step="any" min="0" readonly data-above="0">
                             <select id="mot_ts-u" class="motor-prop">
                                 <option value="1">Nm</option>
                                 <option value="0.00706">oz-in</option>
@@ -98,7 +99,7 @@
                         </div>
                         <div class="field">
                             <label for="mot_is">Stall current</label>
-                            <input id="mot_is" class="motor-prop" type="number" step="any" min="0" readonly>
+                            <input id="mot_is" class="motor-prop" type="number" step="any" min="0" readonly data-above="0">
                             <span>&nbsp;A</span>
                         </div>
                     </details>
@@ -110,7 +111,7 @@
                 <div class="form">
                     <div class="field">
                         <label for="weight">Robot weight</label>
-                        <input id="weight" type="number" step="any" min="0" value="154">
+                        <input id="weight" type="number" step="any" min="0" value="154" data-above="0">
                         <select id="weight-u">
                             <option value="0.453592" class="imperial">lbs</option>
                             <option value="1" class="metric">kg</option>
@@ -118,7 +119,7 @@
                     </div>
                     <div class="field">
                         <label for="wheel_diam">Wheel diameter</label>
-                        <input id="wheel_diam" type="number" step="any" min="0" value="4">
+                        <input id="wheel_diam" type="number" step="any" min="0" value="4" data-above="0">
                         <select id="wheel_diam-u">
                             <option value="0.0254" class="imperial">in</option>
                             <option value="0.001" class="metric">mm</option>
@@ -126,7 +127,7 @@
                     </div>
                     <div class="field">
                         <label for="driven_weight">Driven weight</label>
-                        <input id="driven_weight" type="number" step="any" min="0" value="100">
+                        <input id="driven_weight" type="number" step="any" min="0" value="100" data-above="0" max="100">
                         <span>&nbsp;%</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Share of the robot's weight resting on powered wheels. Usually 100%. Lower only if some wheels aren't powered.">ⓘ</span>
                     </div>
                     <details id="robot-adv">
@@ -146,7 +147,7 @@
                         <summary>Advanced: battery &amp; wiring</summary>
                         <div class="field">
                             <label for="vrest">Resting voltage</label>
-                            <input id="vrest" type="number" step="any" min="0" value="12.7">
+                            <input id="vrest" type="number" step="any" min="0" value="12.7" data-above="0">
                             <span>&nbsp;V</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Battery voltage when nothing is drawing current. 12.7 V is a fresh, charged battery.">ⓘ</span>
                         </div>
                         <div class="field">
@@ -156,7 +157,7 @@
                         </div>
                         <div class="field">
                             <label for="vramp">Voltage ramp</label>
-                            <input id="vramp" type="number" step="any" min="0" placeholder="none">
+                            <input id="vramp" type="number" step="any" min="0" data-above="0" placeholder="none">
                             <span>&nbsp;V/s</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Limits how fast the applied voltage can change, if your code sets a ramp rate. Leave blank for none.">ⓘ</span>
                         </div>
                         <div class="field">
@@ -173,7 +174,7 @@
                 <div class="form">
                     <div class="field">
                         <label for="dist">Distance</label>
-                        <input id="dist" type="number" step="any" min="0" value="20">
+                        <input id="dist" type="number" step="any" min="0" value="20" data-above="0">
                         <select id="dist-u">
                             <option value="0.3048" class="imperial">feet</option>
                             <option value="1" class="metric">meters</option>
@@ -199,12 +200,12 @@
                         <summary>Advanced: simulation</summary>
                         <div class="field">
                             <label for="tmax">Max sim. time</label>
-                            <input id="tmax" type="number" step="any" min="0" value="10">
+                            <input id="tmax" type="number" step="any" min="0" value="10" data-above="0" max="150">
                             <span>&nbsp;s</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="A sprint that takes longer than this counts as not reaching the goal">ⓘ</span>
                         </div>
                         <div class="field">
                             <label for="dt">Sim. timestep</label>
-                            <input id="dt" type="number" step="any" min="0" value="1">
+                            <input id="dt" type="number" step="any" value="1" min="0.1" max="100">
                             <span>&nbsp;ms</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Smaller is more accurate but slower to calculate">ⓘ</span>
                         </div>
                     </details>
@@ -215,10 +216,11 @@
 
             <div class="page-element step" id="step-answer">
                 <h2><span class="step-num">4</span> Your gear ratio</h2>
+                <div class="input-errors" role="alert"></div>
                 <p id="recommendation"></p>
                 <div class="field ratio-field">
                     <label for="rat">Gear ratio</label>
-                    <input id="rat" type="number" step="any" min="0">
+                    <input id="rat" type="number" step="any" min="0" data-above="0">
                     <span>&nbsp;: 1</span>
                     <span class="tip tipso-nounderline" tabindex="0" data-tipso="Motor turns per wheel turn, e.g. 6.75 for a 6.75:1 swerve module. Type your own, or click the graph below.">ⓘ</span>
                     <button id="use-recommended" type="button">use recommended</button>
