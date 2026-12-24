@@ -1,5 +1,10 @@
-div.body {
-    align-content: center;
+/* equal cards in two columns, one on phones */
+main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 16px;
+    max-width: 860px;
+    padding: 0 16px;
 }
 
 button.header-button.web-only {
@@ -10,7 +15,10 @@ button.sheet {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    min-width: 340px;
+    text-align: left;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     padding: 15px;
     background-color: #dff0e1;
     color: var(--text);
@@ -25,8 +33,8 @@ button.sheet:hover {
 }
 
 button.sheet img {
-    max-width: 10em;
-    width: auto;
-    height: auto;
+    width: 7.5em;  /* same box for every icon, so the names line up */
+    height: 7.5em;
+    object-fit: contain;
     margin-right: 1em;
 }
