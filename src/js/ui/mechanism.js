@@ -208,7 +208,7 @@ $(function(){
         motors = data;
         const names = Object.keys(motors);
         for (let i = names.length - 1; i >= 0; i--)
-            $("#motor").prepend("<option>" + names[i] + "</option>");
+            $("#motor").prepend(motorOption(names[i]));
         // url_query may have run before the motor list existed
         const fromUrl = initialParams.get("motor");
         linkWritesPaused = !fromUrl && !isLegacyLink;  // the first motor is a default, not the student's pick

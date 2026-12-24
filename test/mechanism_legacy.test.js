@@ -3,7 +3,9 @@
 const assert = require("assert");
 const path = require("path");
 const { legacyRatio } = require("../src/js/math/mechanism_legacy.js");
-const motors = require("../src/ref/motors.json");
+// The fixture was recorded with the specs of its day. The site replays old links with the current specs (corrected 12/2026),
+// so links to these motors now land on a slightly different ratio.
+const motors = { ...require("../src/ref/motors.json"), "Kraken X60": [6065, 7.16, 2, 374.4], "NEO 1.1": [5676, 2.6, 1.8, 105] };
 const fixture = require("./fixtures/legacy_mechanism_links.json");
 
 let failures = 0;

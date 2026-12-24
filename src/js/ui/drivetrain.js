@@ -54,7 +54,7 @@ $(function(){
     request.send();
     motors = JSON.parse(request.responseText);
     for (const name of Object.keys(motors).reverse())
-        $("#motor").prepend(`<option>${name}</option>`);
+        $("#motor").prepend(motorOption(name));
     $("#motor").val(Object.keys(motors)[0]).trigger("change");
 
     // ---- Ratio ----

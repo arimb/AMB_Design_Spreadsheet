@@ -11,6 +11,19 @@ const isLegacyLink = linkVersion < 2;
 // Set while a page fills in its own defaults, so they don't get written into the link as if the student changed them
 let linkWritesPaused = false;
 
+// Motors no longer legal in FRC: left out of the list, but links that use them still work
+const RETIRED_MOTORS = ["Dynamo"];
+const motorOption = name => $("<option>").text(name).prop("hidden", RETIRED_MOTORS.includes(name));
+
+// Renamed motors: put the new name in the link before the page reads it
+const RENAMED_MOTORS = { "Minion FOC": "Minion Adv Hall" };
+(() => {
+    const params = new URLSearchParams(window.location.search), name = RENAMED_MOTORS[params.get("motor")];
+    if (!name) return;
+    params.set("motor", name);
+    window.history.replaceState({}, "", "?" + params.toString() + window.location.hash);
+})();
+
 // Old pages restored motor specs listed after the motor even for a stock motor (left over from an earlier
 // Custom pick), and computed with them. Returns those [id, value] pairs; the page shows them as Custom.
 function legacyMotorSpecs(params) {

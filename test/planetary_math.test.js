@@ -16,7 +16,7 @@ const margin = (type, text, motor, ilim) => loadMargin(type, stack(type, text), 
 runTest("motor torque: linear in current, never above stall, 100 A when no limit is given", () => {
     near(motorTorque(MOTORS["Kraken X60"], 374.4), 7.16);
     near(motorTorque(MOTORS["Kraken X60"], 1000), 7.16);
-    assert.equal(motorTorque(MOTORS["Kraken X60"], 2), 0);
+    assert.equal(motorTorque(MOTORS["Kraken X60"], MOTORS["Kraken X60"][2]), 0);
     assert.equal(motorTorque(MOTORS["Kraken X60"], NaN), motorTorque(MOTORS["Kraken X60"], 100));
     near(motorTorque(MOTORS["NEO 550"], NaN), 0.97);
 });
@@ -32,7 +32,8 @@ runTest("MAXPlanetary at 80 A agrees with REV's chart: 144:1 holds, 180:1 doesn'
 
 runTest("PlanetaryX at 120 A, 125:1: just under 1.1, like WCP says", () => {
     const r = margin(PX, "5:1 5:1 5:1", "Kraken X60", 120);
-    near(r, 1.09);
+    near(r, 1.098);
+    assert.ok(r < PX.pass);
 });
 
 runTest("UltraPlanetary with a NEO 550: 30.4:1 holds, 37.9:1 doesn't, as in REV's chart", () => {

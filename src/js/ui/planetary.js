@@ -18,7 +18,7 @@ $(function(){
     planetaries = load("planetaries.json");
     motors = load("motors.json");
     for (const name in planetaries) $("#type").append($("<option>").text(name));
-    for (const name in motors) $("#motor").append($("<option>").text(name));
+    for (const name in motors) $("#motor").append(motorOption(name));
 
     $("#show-failing").on("click", () => { showFailing = !showFailing; update(); });
     $(document).on("input change", "input, select", update);
