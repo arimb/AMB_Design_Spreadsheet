@@ -258,10 +258,16 @@ function formatGear(gear){
         return gear[0] + "(" + gear[1] + ")";
 }
 
+// 20 DP gears: center-to-center in inches is the sum of the teeth (as cut) over 40
+function pairCell(a, b, unitId){
+    const unit = $("select#" + unitId);
+    return `<td>${formatGear(a)} : ${formatGear(b)} <small>C-C ${+((a.last() + b.last())/40*unit.val()).toFixed(3)} ${unit.find("option:selected").text()}</small></td>`;
+}
+
 function gearboxCells(gearbox){
     if (gearbox.length === 5)
-        return `<td>${formatGear(gearbox[0])} : ${formatGear(gearbox[1])}</td><td>${formatGear(gearbox[2])} : ${formatGear(gearbox[3])}</td>`;
-    return `<td>${formatGear(gearbox[0])} : ${formatGear(gearbox[1])}</td>`;
+        return pairCell(gearbox[0], gearbox[1], "min12-u") + pairCell(gearbox[2], gearbox[3], "min34-u");
+    return pairCell(gearbox[0], gearbox[1], "min14-u");
 }
 
 function gearboxSize(gearbox){

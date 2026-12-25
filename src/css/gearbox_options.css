@@ -93,6 +93,12 @@ td, th {
     text-align: center;
 }
 
+table.gearbox-options td small {
+    display: block;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
 div.warnings {
     flex-direction: column;
     gap: 10px;
