@@ -486,13 +486,17 @@ $(function(){
         let rec = A.recommendRange(sweep, r => holdLevel(r) === "ok") ?? moves;
         graphData = { sweep, lo, hi, fastest };
 
-        // Fast flywheels: spin-up time doesn't matter, top speed with headroom does
-        if (key === "flywheel" && fastest < 0.5) {
-            const n80 = A.ratioForSpeed(ss.wf, ss.Ts, load * radius, target.value, 0.8);
-            if (n80) {
-                $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(n80)}:1</b>. It spins up quickly at any nearby ratio, so this one is picked to hit your speed at 80% power.`);
+        // Flywheels need spare speed: never a bigger ratio than the one that reaches the goal at 80% power.
+        // Fast ones get exactly that, as their spin-up time doesn't matter.
+        const n80 = key === "flywheel" && rec && A.ratioForSpeed(ss.wf, ss.Ts, load * radius, target.value, 0.8);
+        if (n80 && holdLevel(n80) !== "bad") {
+            if (fastest < 0.5 || fmtR(rec.best) > fmtR(n80)) {
+                $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(n80)}:1</b>. ` + (fastest < 0.5
+                    ? "It spins up quickly at any nearby ratio, so this one is picked to hit your speed at 80% power."
+                    : `About ${fmtR(rec.best)}:1 would spin up fastest, but it has too little spare speed, so this is the biggest ratio that still hits your speed at 80% power.`));
                 return { best: n80, min: n80, max: n80, at80: true };
             }
+            rec.max = Math.min(rec.max, n80);
         }
         if (!rec) {
             $("#recommendation").html(`<b>No gear ratio between ${fmtR(lo)}:1 and ${fmtR(hi)}:1 works.</b> The motors can't move this load, or can't reach the goal within ${nice(p.tmax)} s. Try more motors, a stronger motor, a higher current limit, or a lighter load.`);
