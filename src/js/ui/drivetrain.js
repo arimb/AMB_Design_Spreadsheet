@@ -179,8 +179,7 @@ $(function(){
         checks.push(sim.minBattery < brownout
             ? { level: "bad", text: `The battery dips to ${sim.minBattery.toFixed(1)} V. Below ${brownout} V the robot controller browns out and cuts power to the motors. Set or lower the supply current limit.` }
             : { level: "ok", text: `The battery stays above ${sim.minBattery.toFixed(1)} V, so no brownouts` });
-        const marks = { ok: "✓", warn: "⚠", bad: "✗", info: "ℹ" };
-        $("#checks").html(checks.map(c => `<li class="${c.level}"><span class="mark">${marks[c.level]}</span>${c.text}</li>`).join(""));
+        showChecks(checks);
 
         $("#free_speed").removeData("full-val").val(nice(sim.freeSpeed));
         $("#push_current").val(nice(sim.pushCurrent));

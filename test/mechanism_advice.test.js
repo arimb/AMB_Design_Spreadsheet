@@ -21,6 +21,11 @@ runTest("holdCheck levels", () => {
     assert.equal(holdCheck(150, 0).level, "ok");
 });
 
+runTest("pushCheck: under 1 lb fails, under 5 lb warns", () => {
+    const { pushCheck } = require("../src/js/math/mechanism_advice.js");
+    assert.deepEqual([0, 4, 5, 22, 23, 100].map(n => pushCheck(n, "x").level), ["bad", "bad", "warn", "warn", "ok", "ok"]);
+});
+
 runTest("currentCheck levels", () => {
     assert.equal(currentCheck(30, 40).level, "ok");
     assert.equal(currentCheck(300, Infinity).level, "ok");  // blank limit = unlimited

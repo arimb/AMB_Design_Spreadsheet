@@ -76,8 +76,11 @@ runTest("flywheel helper: solid disc plus geared inertia wheel", () => {
 runTest("winch and roller helpers", () => {
     const w = presets.winch.helper.compute({ r: 0.01, massA: 60, assist: 0 });
     near(w.load, 9.81 * 60); near(w.mass, 60); near(w.radius, 0.01);
-    const ro = presets.roller.helper.compute({ r: 0.03, massA: 0.4, wheelShape: 1, squeeze: 30, mu: 0.8 });
-    near(ro.mass, 0.4); near(ro.load, 24);
+    const ro = presets.roller.helper.compute({ r: 0.03, squeeze: 30, mu: 0.8 });
+    assert.equal(ro.mass, 0); near(ro.load, 24);
+    // free speed only until a squeeze is entered
+    assert.equal(presets.roller.helper.fields.squeeze[1], "");
+    assert.equal(presets.roller.helper.compute({ r: 0.03, squeeze: 0, mu: 0.8 }).load, 0);
 });
 
 runTest("custom has no helper; others list their fields", () => {

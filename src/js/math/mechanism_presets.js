@@ -22,7 +22,7 @@ const MechanismPresets = (() => {
         },
         flywheel: {
             name: "Flywheel / Shooter", icon: "🌀",
-            blurb: "A wheel that needs to spin up to shooting speed. Enter the speed you want and how heavy the flywheel is. There's nothing to lift, so the load is just friction.",
+            blurb: "A wheel that needs to spin up to shooting speed. Enter the speed you want and how heavy the flywheel is. Air drag and bearing friction aren't counted, so a real one spins up a bit slower and needs some spare speed, more so for big, fast or spoked wheels.",
             radiusLabel: "Flywheel radius", radiusHint: "Half the flywheel's diameter",
             massLabel: "Flywheel weight", massHint: "Counted as if all at the rim. A solid wheel counts as half its weight; use the helper below",
             loadLabel: "Friction drag", loadHint: "Leave at 0, or a small value for friction",
@@ -40,12 +40,12 @@ const MechanismPresets = (() => {
         },
         roller: {
             name: "Intake / Roller", icon: "🔄",
-            blurb: "A roller that grabs game pieces. Enter the surface speed you want, usually faster than the robot drives.",
+            blurb: "A roller that grabs game pieces. Enter its size and the surface speed you want, usually faster than the robot drives.",
             radiusLabel: "Roller radius", radiusHint: "Half the roller's diameter, including any compliant wheels",
             massLabel: "Roller weight", massHint: "Everything that spins, counted as if at the surface; use the helper below",
             loadLabel: "Drag on the roller", loadHint: "Force the game piece pushes back with (small)",
             target: { type: "vel", unitKind: "lin", value: 15, unit: FTS },
-            defaults: { radius: 1, radiusUnit: INCH, mass: 0.5, massUnit: LB_MASS, load: 1, loadUnit: LBS, eff: 90 }
+            defaults: { radius: 1, radiusUnit: INCH, mass: 0, massUnit: LB_MASS, load: 0, loadUnit: LBS, eff: 90 }
         },
         custom: {
             name: "Custom", icon: "⚙️",
@@ -109,12 +109,12 @@ const MechanismPresets = (() => {
         compute: v => ({ radius: v.r, load: G * v.massA - v.assist, mass: v.massA })
     };
     presets.roller.helper = {
-        how: "Drag ≈ grip × squeeze: the roller has to drag the game piece against the force it's squeezed with (grip about 1 for compliant wheels, 0.5 for hard rollers).",
+        how: "The ratio puts your target speed at 80% of the roller's free speed. To check it with a game piece in it, enter the squeeze under Advanced: drag ≈ grip × squeeze, as the roller has to drag the game piece against the force it's squeezed with (grip about 1 for compliant wheels, 0.5 for hard rollers).",
         fields: {
-            r: ["Roller radius", 1, INCH], massA: ["Roller weight", 0.5, LB_MASS], wheelShape: ["Shape", 1],
-            squeeze: ["Squeeze on the game piece", 1.25, LBS], mu: ["Grip (friction μ)", 0.8]
+            r: ["Roller radius", 1, INCH],
+            squeeze: ["Squeeze on the game piece", "", LBS], mu: ["Grip (friction μ)", 0.8]
         },
-        compute: v => ({ radius: v.r, load: v.mu * v.squeeze, mass: v.wheelShape * v.massA })
+        compute: v => ({ radius: v.r, load: v.mu * v.squeeze, mass: 0 })  // spin-up isn't calculated
     };
     return presets;
 })();

@@ -77,7 +77,7 @@
                         <span>&nbsp;A</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="The most current your motor controller lets each motor draw. 40 A is a safe starting point. Leave it blank for no limit.">ⓘ</span>
                     </div>
                     <div class="field">
-                        <label for="volt">Battery voltage</label>
+                        <label for="volt">Applied voltage</label>
                         <input id="volt" class="motor-update" type="number" step="any" min="0" value="12" data-above="0">
                         <span>&nbsp;V</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Voltage at the motor. Use ~10 V for things that run late in a match.">ⓘ</span>
                     </div>
@@ -126,15 +126,7 @@
                     <div class="field h-field"><label for="h-stages"></label><input id="h-stages" type="number" step="1" min="1" max="10"></div>
                     <div class="field h-field"><label for="h-rig"></label><select id="h-rig"><option value="0">continuous</option><option value="1">cascade</option></select></div>
                     <div class="field h-field"><label for="h-massB"></label><input id="h-massB" type="number" step="any" min="0" placeholder="unknown"><select id="h-massB-u"><option value="0.4535" class="imperial">lbs</option><option value="1" class="metric">kg</option></select></div>
-                    <div class="field h-field"><label for="h-wheelShape"></label><select id="h-wheelShape"><option value="1">thin tube</option><option value="0.5">solid roller</option></select></div>
-                    <div class="field h-field"><label for="h-squeeze"></label><input id="h-squeeze" type="number" step="any" min="0"><select id="h-squeeze-u"><option value="4.448" class="imperial">lbs</option><option value="1" class="metric">N</option></select></div>
-                    <div class="field h-field"><label for="h-mu"></label><input id="h-mu" type="number" step="any" min="0"></div>
                     <div class="field h-field"><label for="h-assist"></label><input id="h-assist" type="number" step="any" min="0" placeholder="0"><select id="h-assist-u"><option value="4.448" class="imperial">lbs</option><option value="1" class="metric">N</option></select></div>
-                    <details id="h-adv">
-                        <summary>Advanced: inertia wheel</summary>
-                    <div class="field h-field"><label for="h-iMoi"></label><input id="h-iMoi" type="number" step="any" min="0" placeholder="0"><select id="h-iMoi-u"><option value="0.0002926" class="imperial">lb·in²</option><option value="1" class="metric">kg·m²</option></select></div>
-                    <div class="field h-field"><label for="h-iRatio"></label><input id="h-iRatio" type="number" step="any" min="0"></div>
-                    </details>
                     </div>
                     <div id="direct">
                     <div class="field">
@@ -200,6 +192,13 @@
                             <option value="0.001">mm/s</option>
                         </select>
                     </div>
+                    <details id="h-adv">
+                        <summary></summary>
+                    <div class="field h-field"><label for="h-squeeze"></label><input id="h-squeeze" type="number" step="any" min="0" placeholder="0"><select id="h-squeeze-u"><option value="4.448" class="imperial">lbs</option><option value="1" class="metric">N</option></select></div>
+                    <div class="field h-field"><label for="h-mu"></label><input id="h-mu" type="number" step="any" min="0"></div>
+                    <div class="field h-field"><label for="h-iMoi"></label><input id="h-iMoi" type="number" step="any" min="0" placeholder="0"><select id="h-iMoi-u"><option value="0.0002926" class="imperial">lb·in²</option><option value="1" class="metric">kg·m²</option></select></div>
+                    <div class="field h-field"><label for="h-iRatio"></label><input id="h-iRatio" type="number" step="any" min="0"></div>
+                    </details>
                 </div>
             </div>
 
@@ -322,7 +321,7 @@
                 <!-- the same messages as in step 4, which can be off screen from here -->
                 <div class="input-errors"></div>
                 <h4 id="ratio-details-title">At every gear ratio</h4>
-                <p class="ratio-details-notes">The same numbers as above, for each ratio across the graph range. The red dashed line is your ratio; dotted lines are your current limit and battery voltage. Click a graph to use that ratio.</p>
+                <p class="ratio-details-notes">The same numbers as above, for each ratio across the graph range. The red dashed line is your ratio; dotted lines are your current limit and applied voltage. Click a graph to use that ratio.</p>
                 <div id="ratio-details">
                     <div><canvas id="ratio-speed" role="img" aria-label="Graph of output speed at each gear ratio"></canvas></div>
                     <div><canvas id="ratio-current" role="img" aria-label="Graph of current per motor at each gear ratio"></canvas></div>

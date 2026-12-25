@@ -89,8 +89,8 @@ $(function(){
                 $(`#stop-${k}-${u}, #stop-${k}-${u}-u`).toggle(u !== other);
         $(".field.pos > span, .field.vel > span, #goal-hint").toggle(!h);
         $("#helper-how").toggle(!!h);
+        $("#h-adv").toggle(key === "flywheel" || key === "roller").children("summary").text(key === "roller" ? "Advanced: squeeze" : "Advanced: inertia wheel");
         if (!h) return fitLabels();
-        $("#h-adv").toggle(key === "flywheel");
         $("#helper-how").data("tipso", h.how);
         applyHelper();
     }
@@ -157,7 +157,7 @@ $(function(){
         setHidden("load", Math.max(0, out.load));
         excessLift = Math.max(0, -out.load);
     }
-    $("#helper").on("change", "input, select", applyHelper);
+    $("#helper, #h-adv").on("change", "input, select", applyHelper);
 
     function setWithUnit(id, value, unit) {
         const sel = $(`#${id}-u`);
@@ -345,9 +345,9 @@ $(function(){
         if (!(radius > 0 && volt > 0 && eff > 0))
             return showMessage("Fill in a radius, voltage and efficiency above zero to see results.");
         // Without a weight or goal there's no motion to simulate: show only the steady-state numbers (in the details)
-        const missing = [!(mass > 0) && "weight", !(target.value > 0) && "goal"].filter(Boolean);
-        const partial = missing.length > 0;
         const key = $("#preset").val(), steadyOnly = key === "roller";
+        const missing = [!steadyOnly && !(mass > 0) && "weight", !(target.value > 0) && "goal"].filter(Boolean);
+        const partial = missing.length > 0;
         $("#ff").toggle(!partial);
         $("#graph-ratio, #graph-sim").toggle(!partial && !steadyOnly);
         if (partial && !wasPartial) $("#details").prop("open", true);  // its toggle event redraws
@@ -355,7 +355,7 @@ $(function(){
 
         const p = { wf: wf0, Ts: Ts0 * eff * n, If: If0 * n, Is: Is0 * n, voltage: volt, currentLimit: limit * n,
             radius, mass, load, target, stopType: byPos ? $("#stop-type").val() : "At Speed", dt: Math.max(0.5, num("#dt") || 1) / 1000 };  // floor: a tiny step from an old link would hang the page
-        // Steady-state math scales the motor to the battery voltage, as the old Ratio page did
+        // Steady-state math scales the motor to the applied voltage, as the old Ratio page did
         const vs = volt / 12;
         const ss = { wf: wf0 * vs, Ts: Ts0 * vs * eff * n, If: If0 * vs * n, Is: Is0 * vs * n, currentLimit: limit * n, radius, load, motorCount: n, voltage: volt,
             rotFUnit: num("#rot_f-u"), linFUnit: num("#lin_f-u"), stLoadUnit: 1, rotLUnit: num("#rot_l-u"), linLUnit: num("#lin_l-u") };
@@ -422,7 +422,13 @@ $(function(){
             // loaded surface speed vs the target
             const v = ss.wf / ratio * (1 - load * radius / (ss.Ts * ratio)), linU = num("#stop-vel-lin-u");
             const show = x => `${nice(x * radius / linU)} ${$("#stop-vel-lin-u option:selected").text()}`;
-            if (held.level !== "bad") checks.push(v >= 0.95 * target.value
+            if (!(load > 0)) {
+                const share = target.value * ratio / ss.wf;
+                checks.push(share <= 1
+                    ? { level: "ok", text: `Free speed is ${show(v)}. Your ${show(target.value)} goal is ${(share * 100).toFixed(0)}% of that` }
+                    : { level: "warn", text: `Free speed is only ${show(v)}, short of your ${show(target.value)} goal` },
+                    { level: "info", text: "Drag from the game piece isn't counted. Enter the squeeze under Advanced to check it" });
+            } else if (held.level !== "bad") checks.push(v >= 0.95 * target.value
                 ? { level: "ok", text: `Runs at about ${show(v)} while pushing the drag (${show(ss.wf / ratio)} with nothing in it)` }
                 : { level: "warn", text: `Only reaches about ${show(Math.max(0, v))} while pushing the drag, short of your ${show(target.value)} goal` });
         } else {
@@ -437,7 +443,8 @@ $(function(){
                 : { level: "bad", text: `Doesn't reach the goal within ${simP.tmax} s` });
         }
         checks.push(excessLift > 0 ? { level: "warn", text: `The counterbalance pulls up ${nice(excessLift / num("#load-u"))} ${$("#load-u option:selected").text()} more than the weight, ` +
-            "so the motors have to hold it down. The numbers here don't include that" } : held);
+            "so the motors have to hold it down. The numbers here don't include that" }
+            : steadyOnly && !(load > 0) ? A.pushCheck(maxPush(ratio), `${nice(maxPush(ratio) / num("#h-squeeze-u"))} ${$("#h-squeeze-u option:selected").text()}`) : held);
         // "while moving" current makes no sense if it can't move
         if (held.level !== "bad") {
             if (load > 0) checks.push(A.currentCheck(vals[5], limit));  // with no load it's just the free current
@@ -452,8 +459,7 @@ $(function(){
             if (Number.isFinite(time) && firstFree > 1)
                 checks.push({ level: "info", text: `The current limit holds it back for the first ${sim.t[firstFree].toFixed(2)} s. That's normal for a fast start.` });
         }
-        const marks = { ok: "✓", warn: "⚠", bad: "✗", info: "ℹ" };
-        $("#checks").html(checks.map(c => `<li class="${c.level}"><span class="mark">${marks[c.level]}</span>${c.text}</li>`).join(""));
+        showChecks(checks);
 
         // Details table (stall load converted to its own unit here, since stLoadUnit is 1)
         const ids = ["rot_f", "lin_f", "st_load", "rot_l", "lin_l", "current", "st_volt", "eff"];
@@ -473,22 +479,24 @@ $(function(){
         }
     }
 
-    // Intakes: just the ratio that gives the target speed while pushing the drag, at full voltage
+    // Intakes: just the ratio that gives the target speed at 80% power, pushing the drag if there is any
     function steadyRecommendation(ss, radius, load, target) {
-        let n = A.ratioForSpeed(ss.wf, ss.Ts, load * radius, target.value, 1);
+        const n80 = A.ratioForSpeed(ss.wf, ss.Ts, load * radius, target.value, 0.8);
+        let n = n80 ?? A.ratioForSpeed(ss.wf, ss.Ts, load * radius, target.value, 1);
         if (!n) {
             $("#recommendation").html("<b>No gear ratio reaches that speed while pushing this much drag.</b> Try more motors, a faster motor, or less squeeze.");
             return null;
         }
-        const holds = load * radius / MechanismMath.maxMotorTorque(ss), limited = fmtR(n) < holds;
-        if (holds === Infinity) {
-            $("#recommendation").html("<b>No gear ratio can push this drag.</b> The current limit is below what the motors draw just to spin.");
+        const push = MechanismMath.maxMotorTorque(ss), holds = load * radius / push, limited = fmtR(n) < holds;
+        if (!(push > 0)) {
+            $("#recommendation").html("<b>No gear ratio works.</b> The current limit is below what the motors draw just to spin.");
             return null;
         }
         if (limited) n = holds * 1.05;  // a margin, so rounding the ratio can't stall it
         $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(n)}:1</b>, ` + (limited
             ? "the smallest that can push the drag within your current limit. It runs slower than your target speed."
-            : "which runs the roller at your target speed with a game piece in it."));
+            : !(load > 0) ? "which puts your target speed at 80% of the roller's free speed. The rest is spare for when a game piece slows it down."
+            : `which reaches your target speed at ${n80 ? "80%" : "full"} power with a game piece in it.`));
         return { best: n, min: n, max: n };
     }
 
@@ -550,7 +558,7 @@ $(function(){
             ["kS", "measure it", "Raise the voltage slowly until it just starts to move"],
             ...(f.gravity ? [["kG", `${nice(f.kG)} V`, f.key === "arm" ? "Holds the arm level (use with cos of the arm angle)" : "Holds it still against gravity"]] : []),
             ["kV", `${nice(kV)} V per ${name}/s`, "Voltage per unit of speed"],
-            ...(f.mass > 0 ? [["kA", `${nice(kA)} V per ${name}/s²`, "Voltage per unit of acceleration"]] : [])  // needs the weight
+            ...(f.mass > 0 ? [["kA", `${nice(kA)} V per ${name}/s²`, "Voltage per unit of acceleration"]] : [])  // needs the weight, which intakes don't ask for
         ];
         $("#ff-table").html(rows.map(([k, v, why]) => `<tr><th>${k}</th><td>${v}</td><td><small class="hint">${why}</small></td></tr>`).join(""));
     }
@@ -637,7 +645,7 @@ $(function(){
                 ...(last.load > 0 ? [line("Loaded speed", series(li, v => v * num(lu) / num(fu)), GREEN)] : [])]],  // in the free speed's unit, to share the axis
             ["ratio-current", "Current per motor (A)", [line("Current per motor", series(5), ORANGE),
                 ...(last.limit < Infinity ? [line("Current limit", flat(last.limit), ORANGE, { borderDash: [2, 3], borderWidth: 1 })] : [])]],
-            ["ratio-volt", "Stall voltage (V)", [line("Stall voltage", series(6), "#7b3fa0"), line("Battery", flat(last.ss.voltage), "#7b3fa0", { borderDash: [2, 3], borderWidth: 1 })]],
+            ["ratio-volt", "Stall voltage (V)", [line("Stall voltage", series(6), "#7b3fa0"), line("Applied voltage", flat(last.ss.voltage), "#7b3fa0", { borderDash: [2, 3], borderWidth: 1 })]],
             ["ratio-eff", "Motor efficiency (%)", [line("Motor efficiency", series(7, v => v * 100), "#333")]],
         ];
         const font = { size: 14 };  // bigger than Chart.js's 12 px, to read easily

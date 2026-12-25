@@ -34,6 +34,15 @@ function holdCheck(stallLoad, load) {
     return { level: "bad", text: "Won't move the load. Try a bigger ratio or more motors" };
 }
 
+// An intake with no squeeze entered has no load to compare with, so its push (N) is held against rules of thumb:
+// under 1 lb it may not beat its own bearing and belt friction, under 5 lb a game piece easily stalls it.
+const LB = 4.448;
+function pushCheck(push, shown) {
+    if (push < LB) return { level: "bad", text: `Can only push with ${shown}, too weak to count on overcoming friction. Try a bigger ratio or more motors` };
+    if (push < 5 * LB) return { level: "warn", text: `Can only push with ${shown}, so a game piece could easily stall it. Try a bigger ratio or more motors` };
+    return { level: "ok", text: `Can push with up to ${shown} before it stalls` };
+}
+
 function currentCheck(steadyAmpsPerMotor, limitPerMotor) {
     const a = steadyAmpsPerMotor.toFixed(0);
     if (!isFinite(limitPerMotor)) return { level: "ok", text: `Draws about ${a} A per motor while moving (no current limit)` };
@@ -59,9 +68,9 @@ function ratioForSpeed(wf, Ts, loadTorque, target, frac = 1) {
 }
 
 if (typeof window !== "undefined") {
-    window.MechanismAdvice = { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange, ratioForSpeed };
+    window.MechanismAdvice = { sweepRatios, autoMaxTime, holdCheck, pushCheck, currentCheck, recommendRange, ratioForSpeed };
 }
 
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { sweepRatios, autoMaxTime, holdCheck, currentCheck, recommendRange, ratioForSpeed };
+    module.exports = { sweepRatios, autoMaxTime, holdCheck, pushCheck, currentCheck, recommendRange, ratioForSpeed };
 }

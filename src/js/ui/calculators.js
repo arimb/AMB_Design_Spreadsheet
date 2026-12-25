@@ -159,6 +159,14 @@ function nameUnitMenus(){
 
 const fieldProblem = el => inputProblem({value: el.value, badInput: el.validity.badInput, min: el.min, max: el.max, step: el.step, above: el.dataset.above});
 
+// Lists the checks under an answer, each {level, text}: errors first, then warnings, notes and passed checks
+const CHECK_MARKS = { bad: "✗", warn: "⚠", info: "ℹ", ok: "✓" };
+function showChecks(checks){
+    const order = Object.keys(CHECK_MARKS);
+    $("#checks").html([...checks].sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level))
+        .map(c => `<li class="${c.level}"><span class="mark">${CHECK_MARKS[c.level]}</span>${c.text}</li>`).join(""));
+}
+
 // Checks the limits of every field in use (not a result, not switched off or hidden by the page; a closed dropdown
 // still counts). Bad ones are outlined and explained in the answer card, never changed. When this returns false the
 // page must not calculate: the results are hidden (calculators.css) and the fields in `clear` are blanked.

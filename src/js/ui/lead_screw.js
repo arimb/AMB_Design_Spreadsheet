@@ -124,8 +124,7 @@ function update(e) {
             `<span>Whips at about <b>${nice(whip / $("#rot-u").val())} ${$("#rot-u option:selected").text()}</b>` +
             (share > 0 ? share <= 1 ? `. Your speed is ${nice(share * 100)}% of that${share > 0.8 ? "; stay under 80%" : ""}` : ", which is slower than your speed" : "") + ".</span>"]);
     }
-    const marks = {ok: "✓", warn: "!", bad: "✗", info: "ℹ"};
-    $("#checks").html(checks.map(([level, text]) => `<li class="${level}"><span class="mark">${marks[level]}</span>${text}</li>`).join(""));
+    showChecks(checks.map(([level, text]) => ({ level, text })));
     $("#assumed").text(`The limits use the diameter at the bottom of the threads, and assume the ${material.toLowerCase()} yields at ${SCREW_MATERIALS[material].Sy / 1e6} MPa.`)
         .toggle(checks.length > 1);
 }
