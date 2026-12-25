@@ -165,7 +165,7 @@ $(function(){
             ? { level: "ok", text: `Covers ${nice(dist)} ${distU} in ${sim.time.toFixed(2)} s` +
                 ($("#stop-type").val() !== "No Stop" ? ", including stopping" : "") }
             : { level: "bad", text: `Doesn't cover ${nice(dist)} ${distU} within ${tmax} s` });
-        if (rec && Number.isFinite(sim.time) && (ratio < rec.min * 0.999 || ratio > rec.max * 1.001))
+        if (rec && Number.isFinite(sim.time) && sim.time > fastest * 1.05 && (ratio < rec.min * 0.999 || ratio > rec.max * 1.001))
             checks.push({ level: "warn", text: `${(sim.time - fastest).toFixed(2)} s slower than the recommended ${fmtR(rec.best)}:1. ` +
                 (ratio < rec.min ? "A smaller ratio has a higher top speed, but the robot takes longer to get going." : "A bigger ratio gets going quickly, but its top speed is too low for this distance.") });
         // wheels skidding while braking is expected; only slip while speeding up wastes battery
