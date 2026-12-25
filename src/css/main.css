@@ -48,6 +48,10 @@ input.title {
     border-radius: 0;
 }
 
+input.title::placeholder {
+    color: rgba(255, 255, 255, .7);
+}
+
 input.title:focus {
     outline: none;
 }
