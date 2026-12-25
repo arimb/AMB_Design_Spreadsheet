@@ -59,7 +59,9 @@ $(function(){
     // ---- Step 1: mechanism type ----
     for (const [key, p] of Object.entries(P))
         $("#presets").append(`<button type="button" class="preset-card" data-preset="${key}"><span class="icon">${p.icon}</span>${p.name}</button>`);
-    $("#presets").on("click", "button.preset-card", function(){ applyPreset($(this).data("preset")); });
+    $("#presets").on("click", "button.preset-card", function(){
+        if ($(this).data("preset") !== $("#preset").val()) applyPreset($(this).data("preset"));
+    });
     $("#preset").on("change", function(){ relabel(this.value); });
 
     const presetOf = () => Object.hasOwn(P, $("#preset").val()) ? P[$("#preset").val()] : undefined;
@@ -162,21 +164,42 @@ $(function(){
         $(`#${id}`).removeData("full-val").val(value).trigger("change");
     }
 
+    // The fields a type fills in: [id, name to remember it by, starting value, unit]. Types share field ids, so the name
+    // has the label: an arm's weight comes back with the arm, but doesn't become the robot's weight for a climber.
+    function presetFields(key) {
+        const p = P[key], d = p.defaults, goal = `stop-${p.target.type}-${p.target.unitKind}`;
+        return [
+            ...(p.helper ? Object.entries(p.helper.fields).map(([k, [label, val, unit]]) => [`h-${k}`, `h-${k} ${label}`, val, unit])
+                : ["radius", "mass", "load"].map(f => [f, f, d[f], d[f + "Unit"]])),
+            ["volt", "volt", d.volt ?? 12], ["gbx_eff", "gbx_eff", d.eff ?? 90],
+            [goal, goal, p.target.value, p.target.unit]
+        ];
+    }
+    const typed = {};   // name -> [value, unit] the student typed, put back when a type with that field is picked
+    const filled = {};  // id -> starting value (times its unit) last filled in, to tell what the student changed
+
     function applyPreset(key) {
-        const p = P[key], d = p.defaults, kind = p.target.type;
-        if (p.helper)
-            for (const [k, [, val, unit]] of Object.entries(p.helper.fields))
-                if (unit) setWithUnit(`h-${k}`, val, unit);
-                else $(`#h-${k}`).val(String(val));
-        setWithUnit("radius", d.radius, d.radiusUnit);
-        setWithUnit("mass", d.mass, d.massUnit);
-        setWithUnit("load", d.load, d.loadUnit);
-        $("#volt").val(d.volt ?? 12).trigger("change");
-        $("#gbx_eff").val(d.eff ?? 90).trigger("change");
-        $(kind === "pos" ? "#by_pos" : "#by_vel").prop("checked", true).trigger("change");
+        const p = P[key], d = p.defaults, kind = p.target.type, old = presetOf();
+        if (old) for (const [id, name] of presetFields($("#preset").val())) {
+            const shown = $(`#${id}`).val(), unit = $(`#${id}-u`).val();
+            if (shown === "" || showsFullVal(filled[id] / toNumber(unit, 1), +shown)) delete typed[name];
+            else typed[name] = [shown, unit];
+        }
+        const fields = presetFields(key).map(([id, name, val, unit]) => {
+            filled[id] = val * (unit ?? 1);
+            return [id, ...(typed[name] ?? [val, unit])];
+        });
+        const goal = fields.pop();
+        if (p.helper) for (const f of ["radius", "mass", "load"]) setWithUnit(f, d[f], d[f + "Unit"]);  // the helper works these out
+        for (const [id, val, unit] of fields)
+            if (unit) setWithUnit(id, val, unit);
+            else $(`#${id}`).val(String(val));
+        $("#volt, #gbx_eff").trigger("change");
+        const sameGoal = old && old.target.type === kind && old.target.unitKind === p.target.unitKind;
+        if (!sameGoal) $(kind === "pos" ? "#by_pos" : "#by_vel").prop("checked", true).trigger("change");
         $("#preset").val(key).trigger("change");  // relabels and applies the helper
-        setWithUnit(`stop-${kind}-${p.target.unitKind}`, p.target.value, p.target.unit);
-        if (kind === "pos")
+        setWithUnit(...goal);
+        if (kind === "pos" && !sameGoal)
             $("#stop-type").val("At Speed").trigger("change");
         followRecommendation = true;
         schedule();
