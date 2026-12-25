@@ -27,7 +27,10 @@ $(function(){
     }
 
     $("button.insert").on("click", () => {
-        const q = new URLSearchParams([[LINK_VERSION, ""], ["preset", "custom"], ["gbx_eff", $("#eff").val()], ["radius-u", $("#od-u").val()], ["radius", $("#equiv_radius").val()]]);
+        const q = new URLSearchParams([[LINK_VERSION, ""], ["preset", "custom"], ["gbx_eff", $("#eff").val()], ["radius-u", $("#od-u").val()], ["radius", $("#equiv_radius").val()],
+            ["load-u", {"9.801": "9.81"}[$("#force-u").val()] ?? $("#force-u").val()], ["load", $("#force").val()]]);  // kg differs slightly there
+        const speed = Math.abs(num("lin"));  // the goal can't be negative
+        if (speed > 0) [["by_vel", "^"], ["stop-vel-lin-u", $("#lin-u").val()], ["stop-vel-lin", speed]].forEach(p => q.append(...p));
         window.open("mechanism.html?" + q, "_blank");
     });
 
