@@ -56,13 +56,14 @@ async function calculate(paused){
 
     const rowHtml = el => {
         const odd = el[0].includes("Chain") && el[5] % 2 === 1;
+        const close = teethMayHit(SWAP_PARTS.find(p => p.name === el[0]).pitch, el[1], el[2], el[4]);
         return `<tr>
             <td>${el[0]}</td>
             <td>${el[1]}</td>
             <td>${el[2]}</td>
             <td>${+(el[3].toFixed(2))} : 1</td>
             <td${odd ? ' class="odd" title="Odd number of links: needs a half link"' : ""}>${el[5]}${odd ? " (odd)" : ""}</td>
-            <td>${+((el[4] / unit).toFixed(3))}</td>
+            <td>${+((el[4] / unit).toFixed(3))}${close ? ' <span class="close">(teeth may hit)</span>' : ""}</td>
             <td>${+(((el[4] - cc) / unit).toFixed(3))}</td>
         </tr>`;
     };

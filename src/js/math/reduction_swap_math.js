@@ -29,6 +29,11 @@ const SWAP_PARTS = [
     { key: "s35", name: "#35 Chain", pitch: 0.375 },
 ];
 
+// Belt pulleys or sprockets less than 2 pitches apart, whose teeth may hit (the Chain/Belt page warns at the same gap)
+function teethMayHit(pitch, t1, t2, D) {
+    return pitch !== null && D - (t1 + t2) * pitch / Math.PI / 2 < 2 * pitch;
+}
+
 // Every reduction near `ratio` (± ratioDev %) whose C-C is within ccDev of cc, closest C-C first.
 // ranges: { g: {min, max}, p3: ..., } for the enabled part types. Rows: [type, input, output, ratio, cc, links].
 // Wide ranges take seconds, so this yields after each input size to let the page pause it, and returns the rows at the end.
@@ -71,5 +76,5 @@ function findSwaps(...args) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { beltLinks, beltCC, searchSwaps, findSwaps, SWAP_PARTS };
+    module.exports = { beltLinks, beltCC, teethMayHit, searchSwaps, findSwaps, SWAP_PARTS };
 }

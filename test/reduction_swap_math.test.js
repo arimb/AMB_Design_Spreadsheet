@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { beltLinks, beltCC, findSwaps } = require("../src/js/math/reduction_swap_math.js");
+const { beltLinks, beltCC, findSwaps, teethMayHit } = require("../src/js/math/reduction_swap_math.js");
 
 function runTest(name, fn) {
     try { fn(); console.log(`ok - ${name}`); }
@@ -115,4 +115,11 @@ runTest("a part that already fits at the current C-C is listed there (master mov
     const rows = findSwaps(cc, 0.01, 1.5, 5, { s25: {min: 16, max: 72} });
     const row = rows.find(r => r[1] === 32 && r[2] === 50);
     assert.ok(row && Math.abs(row[4] - cc) < 1e-6 && row[5] === 74, JSON.stringify(row));
+});
+
+runTest("teeth may hit under 2 pitches of clearance, never for gears", () => {
+    const touching = 40 * 0.25 / Math.PI / 2;
+    assert.equal(teethMayHit(0.25, 20, 20, touching + 0.49), true);
+    assert.equal(teethMayHit(0.25, 20, 20, touching + 0.51), false);
+    assert.equal(teethMayHit(null, 20, 20, 1), false);
 });
