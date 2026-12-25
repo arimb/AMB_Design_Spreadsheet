@@ -131,6 +131,7 @@ $(function(){
             .text(`The ${part[0]} isn't long enough: the ${part[1]} overlap. Use a longer ${part[0]}.`);
         $("#may-hit").toggle(clearance >= 0 && clearance < 2*pitch)
             .text(`The ${part[1]} are less than 2 pitches apart, so their teeth may hit. Check the geometry in CAD.`);
+        $("#odd-links").toggle(part[0] === "chain" && D > 0 && target % 2 === 1);
     });
 
 });
