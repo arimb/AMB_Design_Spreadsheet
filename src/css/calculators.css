@@ -139,6 +139,6 @@ main.bad-inputs :is(#recommendation, #checks, #answer, #problem, #assumed, #note
     display: none !important;
 }
 /* Nothing to calculate from yet (a needed field is blank), or no ratio to check: don't leave the old results up */
-main.no-results #graph-ratio, main:is(.no-results, .no-ratio) :is(#graph-sim, #ff, #ratio-details, #ratio-details-title, .ratio-details-notes) {
+main.no-results :is(#graph-ratio, #build-links), main:is(.no-results, .no-ratio) :is(#graph-sim, #ff, #ratio-details, #ratio-details-title, .ratio-details-notes) {
     display: none !important;
 }

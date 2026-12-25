@@ -247,6 +247,17 @@ button#use-recommended {
     cursor: pointer;
 }
 
+p#build-links {
+    margin: 4px;
+    text-align: center;
+    color: var(--muted);
+}
+
+p#build-links a {
+    color: var(--med-light);
+    text-decoration: underline;
+}
+
 /* Pass / warn / fail checks */
 ul#checks {
     list-style: none;

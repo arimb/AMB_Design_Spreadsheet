@@ -397,6 +397,10 @@ $(function(){
         }
 
         const ratio = num("#rat");
+        $("#build-links").toggle(ratio > 0);
+        // 2% off: an exact match to a recommended ratio is rare
+        $("#to-gearbox").attr("href", "gearbox_options.html?" + new URLSearchParams([[LINK_VERSION, ""], ["ratio", ratio], ["rat_dev", 2]]));
+        $("#to-planetary").attr("href", "planetary.html?" + new URLSearchParams([[LINK_VERSION, ""], ["desired", ratio]]));
         $("main").toggleClass("no-ratio", !(ratio > 0));
         if (!(ratio > 0)) {
             $("#eff, input.drives").val("");
