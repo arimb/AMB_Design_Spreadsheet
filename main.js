@@ -47,10 +47,7 @@ const createWindow = url => {
           click: async () => {
             prompt({
               title: "Open",
-              label: "Enter the calculator URL:",
-              inputAttrs: {
-                type: "url"
-              }
+              label: "Enter the calculator URL:"
             })
             .then(url => {
               if (!url) return;
