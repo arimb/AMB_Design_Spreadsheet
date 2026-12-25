@@ -11,8 +11,6 @@
         <script src="../js/version.js"></script>
         <script src="../js/ui/header_menu.js"></script>
         <script async src="../js/ui/analytics.js"></script>
-        <link rel="stylesheet" href="../css/tipso.min.css">
-        <script src="../js/lib/tipso.min.js"></script>
         <script type="text/javascript">
             $(function(){
                 // GitHub turns the spaces in the built installer's name into dots
@@ -21,13 +19,6 @@
                 if (userAgent.indexOf(' electron/') > -1) {
                     $("a.header-button.web-only").hide();
                 }
-                $("[data-tipso]").tipso({
-                    width: null,
-                    maxWidth: 300,
-                    background: "#1d2621",
-                    color: "#fff",
-                    delay: 500
-                });
             });
         </script>
     </head>
@@ -46,63 +37,63 @@
         </header>
         <main>
             <a href="mechanism.html">
-                <button class="sheet" data-tipso="Pick what you're building (arm, elevator, flywheel...) and find a gear ratio that works.">
+                <button class="sheet">
                     <img src="../img/robotic.png" alt="Mechanism Calculator">
-                    <h2>Mechanism Calculator</h2>
+                    <span><h2>Mechanism Calculator</h2><small>Find a gear ratio for an arm, elevator, flywheel, climber or intake.</small></span>
                 </button>
             </a>
             <a href="drivetrain.html">
-                <button class="sheet" data-tipso="This simulator is used to find the proper gear ratio for a robot's drivetrain.">
+                <button class="sheet">
                     <img src="../img/drivetrain.png" alt="Drivetrain Simulator">
-                    <h2>Drivetrain Simulator</h2>
+                    <span><h2>Drivetrain Simulator</h2><small>Find the best gear ratio for your drivetrain.</small></span>
                 </button>
             </a>
             <a href="chain_belt.html">
-                <button class="sheet" data-tipso="This calculator determines the proper center-to-center spacing between two sprockets or pulleys.">
+                <button class="sheet">
                     <img src="../img/chain.png" alt="Chain/Belt C-C Dist">
-                    <h2>Chain/Belt C-C Dist</h2>
+                    <span><h2>Chain/Belt C-C Dist</h2><small>Find the spacing between two sprockets or pulleys.</small></span>
                 </button>
             </a>
             <a href="gearbox_options.html">
-                <button class="sheet" data-tipso="This calculator allows the user to find sets of gears that produce the desired overall ratio, filtered by certain restrictions.">
+                <button class="sheet">
                     <img src="../img/find_gear.png" alt="Gearbox Options">
-                    <h2>Gearbox Options</h2>
+                    <span><h2>Gearbox Options</h2><small>Find gears that make the ratio you want.</small></span>
                 </button>
             </a>
             <a href="reduction_swap.html">
-                <button class="sheet" data-tipso="This calculator is designed to help in the case where the robot is already manufactured and the team realizes they need to change the reduction for a mechanism.">
+                <button class="sheet">
                     <img src="../img/2gears.png" alt="Reduction Swap">
-                    <h2>Reduction Swap</h2>
+                    <span><h2>Reduction Swap</h2><small>Change a reduction without moving the axles.</small></span>
                 </button>
             </a>
             <a href="projectile.html">
-                <button class="sheet" data-tipso="This calculator is used to help plan the trajectory of an object launched by a shooter.">
+                <button class="sheet">
                     <img src="../img/catapult.png" alt="Projectile Trajectory">
-                    <h2>Projectile Trajectory</h2>
+                    <span><h2>Projectile Trajectory</h2><small>Plan a shot: height, distance, speed and angle.</small></span>
                 </button>
             </a>
             <a href="pneumatics.html">
-                <button class="sheet" data-tipso="This simulator is used to determine the air usage of your robot.">
+                <button class="sheet">
                     <img src="../img/compressor.png" alt="Pneumatics System">
-                    <h2>Pneumatics System</h2>
+                    <span><h2>Pneumatics System</h2><small>Check that your air lasts the whole match.</small></span>
                 </button>
             </a>
             <a href="planetary.html">
-                <button class="sheet" data-tipso="This calculator is used to help find the combination of planetary gearbox stages to get closest to the desired ratio.">
+                <button class="sheet">
                     <img src="../img/planetary.png" alt="Planetary Gearbox">
-                    <h2>Planetary Gearbox</h2>
+                    <span><h2>Planetary Gearbox</h2><small>Find planetary stages closest to your ratio.</small></span>
                 </button>
             </a>
             <a href="beam_bend.html">
-                <button class="sheet" data-tipso="This calculator is used to check the deflection or twist in a beam (extrusion of uniform cross-section).">
+                <button class="sheet">
                     <img src="../img/beam.png" alt="Beam Bending">
-                    <h2>Beam Bending</h2>
+                    <span><h2>Beam Bending</h2><small>See how far a beam bends or a shaft twists.</small></span>
                 </button>
             </a>
             <a href="lead_screw.html">
-                <button class="sheet" data-tipso="This calculator is used to determine the properties of a lead screw.">
+                <button class="sheet">
                     <img src="../img/screw.png" alt="Lead Screw">
-                    <h2>Lead Screw</h2>
+                    <span><h2>Lead Screw</h2><small>Find a lead screw's torque, speed and limits.</small></span>
                 </button>
             </a>
         </main>

@@ -34,3 +34,14 @@ button.sheet img {
     object-fit: contain;
     margin-right: 1em;
 }
+
+button.sheet h2 {
+    margin: 0 0 4px 0;
+}
+
+button.sheet small {
+    display: block;
+    color: var(--muted);
+    font-size: .95em;
+    font-weight: 400;
+}
