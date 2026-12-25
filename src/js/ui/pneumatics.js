@@ -55,7 +55,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label for="period${i}">Time per cycle</label>
-                    <input id="period${i}" class="period" aria-label="Cylinder ${i} time per cycle" type="number" step="any" min="0" data-above="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average time from one extension to the next. Leave it blank if the cylinder moves only once, at its start time.">ⓘ</span>
+                    <input id="period${i}" class="period" aria-label="Cylinder ${i} time per cycle" type="number" placeholder="once" step="any" min="0" data-above="0"><span class="unit">sec</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Average time from one extension to the next. Leave it blank if the cylinder moves only once, at its start time.">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="start${i}">Starts at</label>
