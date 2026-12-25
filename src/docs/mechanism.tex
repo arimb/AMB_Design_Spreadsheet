@@ -280,7 +280,7 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 
 	\section*{Recommended Ratio}
 
-	The calculator simulates 61 ratios spread evenly (on a log scale) from 0.1:1 to 1000:1, then zooms in on the ratios within 4$\times$ of the fastest time and simulates again. You can set this range yourself with \textbf{Graph ratios from}. The recommended ratio is the fastest one that can still move the load ($ F_s \geq F $); every ratio within 10\% of that time is shaded on the graph as nearly as fast. Two types work differently:
+	The calculator simulates 61 ratios spread evenly (on a log scale) from 0.1:1 to 1000:1, then zooms in on the ratios within 4$\times$ of the fastest time and simulates again. You can set this range yourself with \textbf{Graph ratios from}. The recommended ratio is the fastest one that moves the load easily ($ F_s \geq 1.5 F $), or if there is none, the fastest that can still move it ($ F_s \geq F $). When a faster ratio was passed over because it would barely move the load, the page says so. Every ratio within 10\% of that time is shaded on the graph as nearly as fast. Two types work differently:
 
 	\begin{itemize}
 		\item \textbf{Flywheel / Shooter}: if the fastest spin-up takes under 0.5 s, the time hardly matters, so the recommendation is the ratio that reaches the target speed at 80\% voltage, leaving headroom for battery sag and recovery after a shot.

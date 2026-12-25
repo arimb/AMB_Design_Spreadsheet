@@ -347,7 +347,7 @@ $(function(){
 
         // Most force the motors can push with at a ratio: stall torque, or less if the current limit kicks in
         const maxPush = r => MechanismMath.maxMotorTorque(ss) * r / radius;
-        const holdOk = r => A.holdCheck(maxPush(r), load).level !== "bad";
+        const hold = r => A.holdCheck(maxPush(r), load);
 
         let rec = null;
         if (partial) {
@@ -355,7 +355,7 @@ $(function(){
             $("#recommendation").html(`<b>Fill in a ${missing.join(" and ")} above zero</b> to get a recommended gear ratio and see how long it takes. ` +
                 "The speeds, current and stall numbers for your ratio are in <b>Show me the details</b> below.");
         } else
-            rec = steadyOnly ? steadyRecommendation(ss, radius, load, target) : sweepRecommendation(p, ss, radius, load, target, key, holdOk);
+            rec = steadyOnly ? steadyRecommendation(ss, radius, load, target) : sweepRecommendation(p, ss, radius, load, target, key, r => hold(fmtR(r)).level);
         if (followRecommendation && !partial)
             $("#rat").val(rec ? fmtR(rec.best) : "");
         $("#use-recommended").css("visibility", !followRecommendation && rec ? "" : "hidden");  // hidden, not removed, so the centered row keeps its width
@@ -382,7 +382,7 @@ $(function(){
             return;
         }
 
-        const hold = A.holdCheck(maxPush(ratio), load);
+        const held = hold(ratio);
         const vals = MechanismMath.calculateMechanismValues(ss, ratio);
         const checks = [];
         if (!driverOk)
@@ -394,7 +394,7 @@ $(function(){
             // loaded surface speed vs the target
             const v = ss.wf / ratio * (1 - load * radius / (ss.Ts * ratio)), linU = num("#stop-vel-lin-u");
             const show = x => `${nice(x * radius / linU)} ${$("#stop-vel-lin-u option:selected").text()}`;
-            if (hold.level !== "bad") checks.push(v >= 0.95 * target.value
+            if (held.level !== "bad") checks.push(v >= 0.95 * target.value
                 ? { level: "ok", text: `Runs at about ${show(v)} while pushing the drag (${show(ss.wf / ratio)} with nothing in it)` }
                 : { level: "warn", text: `Only reaches about ${show(Math.max(0, v))} while pushing the drag, short of your ${show(target.value)} goal` });
         } else {
@@ -409,9 +409,9 @@ $(function(){
                 : { level: "bad", text: `Doesn't reach the goal within ${simP.tmax} s` });
         }
         checks.push(excessLift > 0 ? { level: "warn", text: `The counterbalance pulls up ${nice(excessLift / num("#load-u"))} ${$("#load-u option:selected").text()} more than the weight, ` +
-            "so the motors have to hold it down. The numbers here don't include that" } : hold);
+            "so the motors have to hold it down. The numbers here don't include that" } : held);
         // "while moving" current makes no sense if it can't move
-        if (hold.level !== "bad") {
+        if (held.level !== "bad") {
             if (load > 0) checks.push(A.currentCheck(vals[5], limit));  // with no load it's just the free current
             if (load > 0 && vals[7] > 0 && vals[7] < 0.4) {
                 const best = ss.If > 0 ? radius * load / ss.Ts * (1 + Math.sqrt(ss.Is / ss.If)) : 0;
@@ -466,7 +466,7 @@ $(function(){
 
     // Everything else: sweep ratios, zoom the graph to the useful range, pick the fastest
     let graphData = null, wasPartial = false;
-    function sweepRecommendation(p, ss, radius, load, target, key, holdOk) {
+    function sweepRecommendation(p, ss, radius, load, target, key, holdLevel) {
         const userMin = num("#min-ratio"), userMax = num("#max-ratio");
         const manual = userMin > 0 && userMax > userMin;
         let [lo, hi] = manual ? [userMin, userMax] : [0.1, 1000];
@@ -481,7 +481,9 @@ $(function(){
             sweep = A.sweepRatios(p, lo, hi, 60);
             fastest = Math.min(...sweep.map(s => s.time));
         }
-        let rec = A.recommendRange(sweep, holdOk);
+        // one that moves the load easily, or if none does, any that moves it
+        const moves = A.recommendRange(sweep, r => holdLevel(r) !== "bad");
+        let rec = A.recommendRange(sweep, r => holdLevel(r) === "ok") ?? moves;
         graphData = { sweep, lo, hi, fastest };
 
         // Fast flywheels: spin-up time doesn't matter, top speed with headroom does
@@ -497,7 +499,8 @@ $(function(){
             return null;
         }
         $("#recommendation").html(`Recommended gear ratio: about <b>${fmtR(rec.best)}:1</b>` +
-            (fmtR(rec.max) > fmtR(rec.min) ? `. Anything from ${fmtR(rec.min)}:1 to ${fmtR(rec.max)}:1 is nearly as fast.` : "."));
+            (fmtR(rec.max) > fmtR(rec.min) ? `. Anything from ${fmtR(rec.min)}:1 to ${fmtR(rec.max)}:1 is nearly as fast.` : ".") +
+            (fmtR(moves.best) !== fmtR(rec.best) ? ` About ${fmtR(moves.best)}:1 would be fastest, but it would barely move the load, so this is the fastest ratio that moves it easily.` : ""));
         return rec;
     }
 
