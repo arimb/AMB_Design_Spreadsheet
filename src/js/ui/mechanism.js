@@ -414,9 +414,9 @@ $(function(){
         if (held.level !== "bad") {
             if (load > 0) checks.push(A.currentCheck(vals[5], limit));  // with no load it's just the free current
             if (load > 0 && vals[7] > 0 && vals[7] < 0.4) {
-                const best = ss.If > 0 ? radius * load / ss.Ts * (1 + Math.sqrt(ss.Is / ss.If)) : 0;
-                checks.push({ level: "warn", text: `Motors turn only ${(vals[7] * 100).toFixed(0)}% of their power into motion; the rest becomes heat.` +
-                    (best > 0 ? ` The most efficient ratio for this load is about ${fmtR(best)}:1.` : "") });
+                const best = radius * load / ss.Ts * (1 + Math.sqrt(ss.Is / ss.If));  // most efficient ratio
+                checks.push({ level: "warn", text: `Motors turn only ${(vals[7] * 100).toFixed(0)}% of their power into motion; the rest becomes heat. ` +
+                    `A ${ratio < best ? "bigger" : "smaller"} ratio is more efficient` });
             }
         }
         if (sim) {

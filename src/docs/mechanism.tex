@@ -119,7 +119,7 @@
 	\\
 	The stall load is the force needed to get the loaded speed to zero (i.e.\ the mechanism cannot move): setting $ \omega_{load} = 0 $ in (\ref{wload}) gives $ F_s = \widetilde{T}_s G / r $, and the calculator uses $ \widetilde{T}_{max} $ in place of $ \widetilde{T}_s $ so the stall load is the most load the motors can push at this ratio (their stall torque, or less if the current limit is lower). The stall voltage is the voltage that, when applied to the motors, would cause the loaded speed to fall to zero under the load $ F $: setting $ F r = \widetilde{T}_s G $ with $ \widetilde{T}_s = T_s n \eta \, V_s / V_{spec} $ and solving for $ V_s $ gives (\ref{Vs}). It is useful for checking that holding a load for a long time is safe for the motor. The motor efficiency is the output power $ F r \, \omega_{load} $ over the electrical power $ V \cdot n I $, the same as (\ref{eta_sys}) at $ T = F r / G $. \\
 
-	The checks under the ratio use these: \textit{Can move the load easily} if $ F_s \geq 1.5 F $, \textit{Barely moves the load} if $ F \leq F_s < 1.5 F $, and \textit{Won't move the load} otherwise. The current check compares $ I $ to $ I_{lim} $, and a warning appears if $ \eta_{motor} < 40\% $.
+	The checks under the ratio use these: \textit{Can move the load easily} if $ F_s \geq 1.5 F $, \textit{Barely moves the load} if $ F \leq F_s < 1.5 F $, and \textit{Won't move the load} otherwise. The current check compares $ I $ to $ I_{lim} $, and a warning appears if $ \eta_{motor} < 40\% $, saying whether a bigger or smaller ratio is more efficient.
 
 	\subsection*{Ratio Buttons}
 
