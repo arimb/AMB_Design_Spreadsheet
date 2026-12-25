@@ -68,7 +68,7 @@
 		\item \textbf{Drag \& spin} (off unless \textbf{Include drag \& spin} is checked; only used by the first two questions, and only for round balls):
 		\begin{itemize}
 			\item \textbf{Drag coefficient} $ C_D $ : how strongly the air slows the ball (about 0.5 for a smooth ball). See Experimentally Determining Drag and Lift Coefficients to measure it.
-			\item \textbf{Ball diameter} $ 2r $: sets the area the air pushes on.
+			\item \textbf{Ball diameter} $ 2r $: sets the area the air pushes on. The obstacle check uses it too, even without drag.
 			\item \textbf{Ball mass} $ m $: a heavier ball is slowed less by the same air force.
 			\item \textbf{Avg. backspin} $ \omega $: average spin of the ball during its flight. Backspin lifts the ball (the Magnus effect).
 		\end{itemize}
@@ -76,7 +76,7 @@
 		\begin{itemize}
 			\item \textbf{Distance} $ x_{obs} $: horizontal distance from the launch point to the obstacle.
 			\item \textbf{Height} $ h_{obs} $: height of the top of the obstacle off the floor.
-			\item \textbf{Clearance} (result, in or mm): how far the ball passes above the top of the obstacle; negative means it hits. The ball's own size is not counted.
+			\item \textbf{Clearance} (result, in or mm): how far the bottom of the ball passes above the top of the obstacle; negative means it hits. If the ball diameter is blank, the ball's size is not counted and the Answer card says so.
 		\end{itemize}
 	\end{enumerate}
 	
@@ -217,7 +217,7 @@
 	
 	\section*{Obstacle Clearance}
 	
-	The clearance is the height of the simulated path where it first reaches the obstacle's distance $ x_{obs} $ (interpolated between steps), minus the obstacle's height: $ \text{Clearance} = y(x_{obs}) - h_{obs} $. If the obstacle is past the target, the Answer card says so.
+	The clearance is the height of the simulated path where it first reaches the obstacle's distance $ x_{obs} $ (interpolated between steps), minus the ball's radius and the obstacle's height: $ \text{Clearance} = y(x_{obs}) - r - h_{obs} $. If the obstacle is past the target, the Answer card says so.
 	
 	
 	\section*{Experimentally Determining Drag and Lift Coefficients}

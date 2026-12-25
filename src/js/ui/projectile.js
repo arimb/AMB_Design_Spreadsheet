@@ -120,6 +120,8 @@ function update(){
     const obstacle = $("input#obs-e").prop("checked");
     $("#obstacle .field:not(.enable)").find("input, select").attr("disabled", !obstacle);
 
+    $("#diam, #diam-u").prop("disabled", !(obstacle || dragOn));  // the obstacle needs the ball's size too
+
     if (!inputsOk("input[type=number][readonly]")) return;
 
     switch (mode) {
@@ -192,13 +194,17 @@ function update(){
     // Obstacle clearance
     const obsX = si("obs_dist"), obsH = si("obs_h");
     const obsSet = obstacle && obsX >= 0 && obsH >= 0 && output.traj.length > 1;
-    const y = obsSet ? heightAt(output.traj, obsX) : null;
+    const noSize = $("#diam").val() === "";
+    let y = obsSet ? heightAt(output.traj, obsX) : null;
+    if (y !== null && !noSize) y -= si("diam")/2;  // the bottom of the ball
     if (y === null) $("input#obs_clear").val("");
     else show("obs_clear", y - obsH, 2);
-    if (obsSet && hit)
+    if (obsSet && hit) {
         answer += y === null ? " The obstacle is past the target."
             : y >= obsH ? ` It <span class="ok">clears the obstacle by ${say("obs_clear", y - obsH)}</span>.`
             : ` It <span class="bad">hits the obstacle, ${say("obs_clear", obsH - y)} below its top</span>.`;
+        if (y !== null && noSize) answer += " The ball's size isn't counted: fill in the ball diameter (step 4).";
+    }
 
     $("#recommendation").html(missing.length ? "" : answer).toggle(!missing.length && answer !== "");
     $("#problem").text(problem).toggle(problem !== "");

@@ -174,6 +174,7 @@
                             <input id="obs-e" type="checkbox">
                             <label for="obs-e">Check an obstacle</label>
                         </div>
+                        <small class="hint">Uses the ball diameter in step 4, even without drag.</small>
                         <div class="field">
                             <label for="obs_dist">Distance</label>
                             <input id="obs_dist" type="number" step="any" min="0" value="6" aria-label="Obstacle distance">
@@ -196,7 +197,7 @@
                             <select id="obs_clear-u">
                                 <option value="0.0254" class="imperial">in</option>
                                 <option value="0.001" class="metric">mm</option>
-                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the object passes above the top of the obstacle. Negative means it hits it. The object's own size isn't counted.">ⓘ</span>
+                            </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="How far the object passes above the top of the obstacle. Negative means it hits it. Measured from the bottom of the ball, using the ball diameter in step 4.">ⓘ</span>
                         </div>
                     </div>
                 </div>
