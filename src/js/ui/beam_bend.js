@@ -57,7 +57,7 @@ $(function(){
 
 function update() {
     const shown = $("input[name=tab]:checked").attr("id").split("-")[0];
-    $("button.preset-card").each(function(){ $(this).toggleClass("selected", $(this).data("case") === shown); });
+    $("button.preset-card").each(function(){ $(this).toggleClass("selected", $(this).data("case") === shown).attr("aria-pressed", $(this).data("case") === shown); });
     $("div.case").each(function(){ $(this).toggle($(this).data("case") === shown); });
     CASES.forEach(updateCase);
 }

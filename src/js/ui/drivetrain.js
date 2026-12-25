@@ -240,6 +240,7 @@ $(function(){
             type: "line",
             data: { datasets },
             options: {
+                aspectRatio: innerWidth < 600 ? 1 : 2,  // the three axes leave little room on phones
                 animation: { duration: 0 },
                 interaction: { mode: "index", axis: "x", intersect: false },  // the first three lines share the sweep's x values
                 onClick: (e, _, chart) => setRatio(chart.scales.x.getValueForPixel(e.x)),

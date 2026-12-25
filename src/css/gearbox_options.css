@@ -14,13 +14,13 @@ div.page-element#intro p {
 /* input cards share rows of three on wide screens */
 #step-goal, #gear1, #gear23, #gear4 {
     flex: 1 1 calc(33% - 28px);  /* minus card margins and main's 1em gap */
-    min-width: 300px;
+    min-width: min(300px, calc(100% - 16px));
 }
 
 /* spacing holds the diagram, so it takes two thirds */
 #step-spacing {
     flex: 2 1 calc(66% - 28px);
-    min-width: 300px;
+    min-width: min(300px, calc(100% - 16px));
 }
 
 /* keep each input on one line with its unit and ⓘ */

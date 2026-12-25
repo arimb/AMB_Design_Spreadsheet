@@ -1,4 +1,9 @@
 /* Layout and look come from mechanism.css; this only places the projectile cards */
+/* the cards have no side margins here, so the page keeps them off the screen edge */
+main {
+    padding: 0 8px;
+}
+
 #intro {
     flex: 1 1 100%;
 }
@@ -95,7 +100,7 @@ input.need {
 }
 
 #recommendation span.ok {
-    color: #2e9e44;
+    color: #1f7a31;
 }
 
 #recommendation span.bad {

@@ -43,7 +43,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label>Push force</label>
-                    <input class="fpush" type="number" readonly><span class="unit force-unit">lbs</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Force while extending: bore area × push pressure">ⓘ</span>
+                    <input class="fpush" aria-label="Cylinder ${i} push force" type="number" readonly><span class="unit force-unit">lbs</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Force while extending: bore area × push pressure">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="ppull${i}">Pull pressure</label>
@@ -51,7 +51,7 @@ $(function(){
                 </div>
                 <div class="field">
                     <label>Pull force</label>
-                    <input class="fpull" type="number" readonly><span class="unit force-unit">lbs</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Force while retracting: (bore area − rod area) × pull pressure">ⓘ</span>
+                    <input class="fpull" aria-label="Cylinder ${i} pull force" type="number" readonly><span class="unit force-unit">lbs</span><span class="tip tipso-nounderline" tabindex="0" data-tipso="Force while retracting: (bore area − rod area) × pull pressure">ⓘ</span>
                 </div>
                 <div class="field">
                     <label for="period${i}">Time per cycle</label>

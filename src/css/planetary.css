@@ -10,7 +10,7 @@ div.page-element#intro p {
 
 #step-gearbox {
     flex: 1 1 calc(50% - 28px);  /* like #step-motor in mechanism.css */
-    min-width: min(360px, 100%);
+    min-width: min(360px, calc(100% - 16px));
 }
 
 /* keep each input on one line with its unit and ⓘ */

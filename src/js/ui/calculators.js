@@ -136,6 +136,7 @@ $(function(){
     //     return "Refreshing or leaving this page will reset it. Are you sure you want to continue?";
     // }
 
+    nameUnitMenus();
     setTimeout(url_query);
     
 });
@@ -146,6 +147,14 @@ function fieldName(el){
     // innerText skips the hidden half of "Sprocket/Pulley" labels, but is empty inside a closed dropdown
     const name = $(el).attr("aria-label") || label?.innerText || label?.textContent || "This value";
     return name.trim();
+}
+
+// Screen readers: a unit menu has no label of its own, so it is named after its field
+function nameUnitMenus(){
+    $("select[id$=-u]").each((i, el) => {
+        const input = $("input#" + el.id.slice(0, -2))[0];
+        if (input) $(el).attr("aria-label", fieldName(input) + " unit");
+    });
 }
 
 const fieldProblem = el => inputProblem({value: el.value, badInput: el.validity.badInput, min: el.min, max: el.max, step: el.step, above: el.dataset.above});

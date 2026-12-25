@@ -1,4 +1,9 @@
 /* Layout and look come from mechanism.css; this only places the beam cards */
+/* the cards have no side margins here, so the page keeps them off the screen edge */
+main {
+    padding: 0 8px;
+}
+
 #intro {
     flex: 1 1 100%;
 }

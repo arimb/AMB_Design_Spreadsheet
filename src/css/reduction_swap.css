@@ -14,7 +14,7 @@ div.page-element#intro p {
 /* the three input cards share one row on wide screens */
 #current, #desired, #ranges {
     flex: 1 1 calc(33% - 28px);  /* minus card margins and main's 1em gap */
-    min-width: 300px;
+    min-width: min(300px, calc(100% - 16px));
 }
 
 /* keep each input on one line with its unit and ⓘ */
@@ -42,7 +42,12 @@ div.field.mode {
     align-items: center;
 }
 
+div.page-element div.field.mode {
+    flex-wrap: wrap;
+}
+
 div.field.mode > label:first-child {
+    flex-basis: auto;
     min-width: 0;
 }
 
@@ -65,6 +70,7 @@ div.field.part label {
 
 div.field.part input[type=number] {
     width: 3em;
+    min-width: 0;
     flex: 0 0 auto;
 }
 

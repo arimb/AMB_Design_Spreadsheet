@@ -105,9 +105,9 @@ function update(){
     setOutput($(OUTPUTS[mode]), true);
 
     // which card is chosen, what to fill in, and which of those are still empty
-    $("button.preset-card").each(function(){ $(this).toggleClass("selected", String($(this).data("mode")) === mode); });
+    $("button.preset-card").each(function(){ $(this).toggleClass("selected", String($(this).data("mode")) === mode).attr("aria-pressed", String($(this).data("mode")) === mode); });
     $("#fill-hint").text(FILL_HINTS[mode]);
-    $("button.dir").each(function(){ $(this).toggleClass("selected", ($(this).data("rising") === 1) === $("input#hf-dir").prop("checked")); });
+    $("button.dir").each(function(){ const on = ($(this).data("rising") === 1) === $("input#hf-dir").prop("checked"); $(this).toggleClass("selected", on).attr("aria-pressed", on); });
     const needs = NEEDS[mode].concat(dragOn ? ["cd", "diam", "mass", "rotation"] : []);
     const missing = needs.filter(id => $("#" + id).val() === "");
     $("input[type=number]").removeClass("need");

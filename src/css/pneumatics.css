@@ -6,7 +6,7 @@
 
 #tanks, #comp {
     flex: 1 1 calc(50% - 28px);  /* minus card margins and main's 1em gap */
-    min-width: min(360px, 100%);
+    min-width: min(360px, calc(100% - 16px));
 }
 
 div.page-element#intro p {
@@ -35,7 +35,7 @@ div.cyl:first-child { margin-left: auto; }
 div.cyl:last-child { margin-right: auto; }
 
 div.cyl {
-    flex: 0 0 19em;
+    flex: 0 0 min(19em, 100%);
     box-sizing: border-box;
     align-items: center;
     flex-direction: column;
@@ -137,7 +137,7 @@ canvas#graph {
 }
 
 span.ok {
-    color: #2e9e44;
+    color: #1f7a31;
     font-weight: 600;
 }
 
@@ -153,4 +153,15 @@ div.cyl-head select {
 
 div.cyl div.field {
     flex-wrap: nowrap;
+}
+
+@media only screen and (max-width: 360px) {
+    div.tank-grid {
+        gap: 4px;
+        grid-template-columns: minmax(2.5em, 1fr) auto 2.8em 3.6em;
+    }
+
+    div.tank-grid > span {
+        font-size: 0.75em;
+    }
 }

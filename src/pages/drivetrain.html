@@ -29,7 +29,7 @@
             </a>
             <div class="header-title">
                 <h1>Drivetrain Simulator</h1>
-                <input class="title" type="text" placeholder="Name this calculation">
+                <input class="title" type="text" placeholder="Name this calculation" aria-label="Name this calculation">
             </div>
             <div style="flex: 1;"></div>
             <div class="header-left">
@@ -192,8 +192,8 @@
                     <div class="field" id="stop-method-field">
                         <label for="stop-method">To stop, the motors</label>
                         <select id="stop-method">
-                            <option value="Brake" selected>brake (brake mode)</option>
-                            <option value="Coast">coast (coast mode)</option>
+                            <option value="Brake" selected>use brake mode</option>
+                            <option value="Coast">use coast mode</option>
                             <option value="Reverse">drive backwards</option>
                         </select><span class="tip tipso-nounderline" tabindex="0" data-tipso="What your code does once it's time to stop. Brake: set the motors to brake mode and output zero (most common). Coast: output zero in coast mode, so the robot rolls to a stop. Drive backwards: full power in reverse, the fastest stop, but it draws a lot of current.">ⓘ</span>
                     </div>
@@ -273,14 +273,14 @@
 
             <div class="page-element graph-el" id="graph-ratio">
                 <h3>Sprint time at each ratio <span class="tip tipso-nounderline" tabindex="0" data-tipso="Green = recommended, red = your ratio. Blue = top speed, orange = current per motor while the wheels push at the edge of slipping. Too small a ratio and the wheels slip and the robot is slow to get going; too big and its top speed is low. Click to try a ratio.">ⓘ</span></h3>
-                <canvas id="ratio-graph"></canvas>
+                <canvas id="ratio-graph" role="img" aria-label="Graph of sprint time, free speed and push current at each gear ratio"></canvas>
             </div>
 
             <div class="page-element graph-el" id="graph-sim">
                 <h3>What the sprint looks like <span class="tip tipso-nounderline" tabindex="0" data-tipso="Hover to read values; click legend items to show or hide lines. This is full power until it reaches the goal. A real autonomous path is a bit slower.">ⓘ</span></h3>
                 <div id="sim-legend"></div>
-                <canvas id="sim-graph"></canvas>
-                <canvas id="power-graph"></canvas>
+                <canvas id="sim-graph" role="img" aria-label="Graph of position, speed and acceleration during the sprint"></canvas>
+                <canvas id="power-graph" role="img" aria-label="Graph of current per motor and battery voltage during the sprint"></canvas>
                 <p class="ff-notes" id="slip-note"></p>
             </div>
 

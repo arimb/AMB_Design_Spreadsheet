@@ -1,4 +1,9 @@
 /* Layout and look come from mechanism.css; this only places the lead screw cards */
+/* the cards have no side margins here, so the page keeps them off the screen edge */
+main {
+    padding: 0 8px;
+}
+
 #intro {
     flex: 1 1 100%;
 }
@@ -36,6 +41,7 @@ div.field select#ends {
 }
 
 div.screw {
+    flex-wrap: wrap;  /* the picture goes above the fields when they don't fit beside it */
     align-items: center;
     justify-content: center;
     gap: 16px;

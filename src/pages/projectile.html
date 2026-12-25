@@ -28,7 +28,7 @@
             </a>
             <div class="header-title">
                 <h1>Projectile Trajectory Calculator</h1>
-                <input class="title" type="text" placeholder="Name this calculation">
+                <input class="title" type="text" placeholder="Name this calculation" aria-label="Name this calculation">
             </div>
             <div style="flex: 1;"></div>
             <div class="header-left">
@@ -206,12 +206,12 @@
             <!-- the answer; js/projectile.js moves cards 4 and 5 under it when that makes the page shorter -->
             <div class="side">
                 <div class="page-element step graph" id="trajectory">
-                    <h2>Answer</h2>
+                    <h2><span class="step-num">6</span> Answer</h2>
                 <div class="input-errors" role="alert"></div>
                     <p id="recommendation"></p>
                     <span class="warn" id="problem"></span>
                     <!-- Chart.js sizes the canvas from this box, which must be able to shrink -->
-                    <div class="chart-box"><canvas id="graph"></canvas></div>
+                    <div class="chart-box"><canvas id="graph" role="img" aria-label="Drawing of the shot's path"></canvas></div>
                 </div>
             </div>
         </main>

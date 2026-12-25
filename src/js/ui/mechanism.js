@@ -68,7 +68,7 @@ $(function(){
 
     function relabel(key) {
         const p = P[key] || P.custom, h = P[key] && P[key].helper;
-        $(".preset-card").removeClass("selected").filter(`[data-preset="${key}"]`).addClass("selected");
+        $(".preset-card").each((i, el) => { $(el).toggleClass("selected", el.dataset.preset === key).attr("aria-pressed", el.dataset.preset === key); });
         $("#preset-blurb").text(P[key] ? p.blurb : "Pick the closest match. It fills in starting values you can change.");
         for (const f of ["radius", "mass", "load"]) {
             $(`#${f}-label`).text(p[f + "Label"]);
@@ -114,6 +114,7 @@ $(function(){
         return Math.ceil(ctx.measureText(el.textContent).width);
     }
     function fitLabels() {
+        nameUnitMenus();  // the labels depend on the mechanism type
         $("div.form").each((i, form) => {
             // temporarily show the switchable rows so they can be measured (no repaint happens in between)
             const shown = $(form).find(".field.pos, .field.vel, .h-field").filter((j, r) => r.style.display === "none" && (!r.classList.contains("h-field") || r.textContent)).css("display", "flex");

@@ -7,14 +7,11 @@ main {
     padding: 0 16px;
 }
 
-button.sheet {
+a.sheet {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     text-align: left;
-    width: 100%;
-    height: 100%;
-    margin: 0;
     padding: 15px;
     background-color: #dff0e1;
     color: var(--text);
@@ -23,23 +20,23 @@ button.sheet {
     box-shadow: var(--shadow);
 }
 
-button.sheet:hover {
+a.sheet:hover {
     background-color: #cbe7cf;
     border-color: var(--med-light);
 }
 
-button.sheet img {
+a.sheet img {
     width: 7.5em;  /* same box for every icon, so the names line up */
     height: 7.5em;
     object-fit: contain;
     margin-right: 1em;
 }
 
-button.sheet h2 {
+a.sheet h2 {
     margin: 0 0 4px 0;
 }
 
-button.sheet small {
+a.sheet small {
     display: block;
     color: var(--muted);
     font-size: .95em;

@@ -26,7 +26,7 @@ div.page-element.step, details.page-element, div.page-element.graph-el, div.page
 
 #step-motor, #step-load, #ff, #graph-ratio {
     flex: 1 1 calc(50% - 28px);  /* minus card margins and main's 1em gap */
-    min-width: min(360px, 100%);
+    min-width: min(360px, calc(100% - 16px));  /* minus card margins */
 }
 
 /* Inputs sit in a block centered in the card; labels and inputs stay left-aligned inside it */
@@ -48,8 +48,10 @@ div#helper, div#direct {
 span.tip {
     display: inline-flex;
     align-items: center;
-    margin-left: 6px;
-    color: #8a978f;
+    justify-content: center;
+    min-width: 24px;  /* big enough to tap */
+    min-height: 24px;
+    color: var(--muted);
     font-size: 0.9rem;
     font-weight: normal;
     cursor: help;
@@ -236,7 +238,7 @@ div#pos-vel label {
 }
 
 div.ratio-field input#rat {
-    max-width: 5em;
+    max-width: 7em;
     font-size: 1.2em;
     font-weight: bold;
     border: 2px solid var(--med-light);
@@ -283,16 +285,16 @@ ul#checks li span.mark {
 }
 
 ul#checks li.ok { border-left-color: #2e9e44; }
-ul#checks li.ok span.mark { color: #2e9e44; }
+ul#checks li.ok span.mark { color: #1f7a31; }
 ul#checks li.warn { border-left-color: #d08a00; }
-ul#checks li.warn span.mark { color: #d08a00; }
+ul#checks li.warn span.mark { color: #855700; }
 ul#checks li.bad { border-left-color: #c62828; }
 ul#checks li.bad span.mark { color: #c62828; }
 
 details summary {
     cursor: pointer;
     font-weight: bold;
-    margin: 4px 0;
+    padding: 4px 0;
 }
 
 /* fold-outs inside a card (Motor specs, Advanced: ...) are quieter than card titles */
@@ -422,3 +424,107 @@ div#ratio-tester div.tester-grid small {
 /* a details field the student typed into: the gear ratio is solved from it */
 input.drives.driving { outline: 2px solid var(--med-light); }
 input.drives.invalid { outline: 2px solid #c62828; }
+
+/* a long number widens its field instead of being cut off (browsers without field-sizing keep the 5em) */
+@supports (field-sizing: content) {
+    div.field input[type=number] {
+        field-sizing: content;
+        width: auto;
+        min-width: 5em;
+        max-width: 11em;
+    }
+}
+
+/* a unit menu never shrinks past its text */
+div.field select[id$=-u] {
+    flex-shrink: 0;
+}
+
+/* a text menu too long for the row goes under its label, in full */
+div.page-element div.field:has(> select:not([id$=-u])) {
+    flex-wrap: wrap;
+}
+
+div.field > select {
+    max-width: 100%;
+}
+
+/* half-width cards get narrow here: long labels wrap, so the unit stays beside its number */
+@media only screen and (max-width: 900px) {
+    #step-load div.field > label:first-child {
+        max-width: 9.5em;
+        white-space: normal;
+        line-height: 1.2;
+    }
+
+    /* both choices fit on one line; !important: fitLabels sets a width */
+    div#pos-vel > span:first-child {
+        min-width: 0;
+        width: auto !important;
+    }
+}
+
+@media only screen and (max-width: 450px) {
+    div.page-element, details.page-element {
+        padding: 16px 12px;
+    }
+
+    div.field > label:first-child {
+        flex: 0 0 8em;
+        min-width: 0;
+        white-space: normal;
+        line-height: 1.2;
+    }
+}
+
+@media only screen and (max-width: 360px) {
+    div.field > label:first-child {
+        flex-basis: 6.5em;
+        margin-right: 6px;
+    }
+}
+
+/* fingers need more than the usual 13 px */
+@media (pointer: coarse), (max-width: 600px) {
+    input[type=radio], input[type=checkbox] {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        vertical-align: middle;
+    }
+}
+
+@media print {
+    header, header h1, input.title {
+        color: #000;
+        box-shadow: none;
+    }
+
+    footer, div.header-left, button.menu-toggle, input.title:placeholder-shown, span.tip, .tipso_bubble, #intro,
+    div.page-element button:not(.preset-card):not(.dir) {
+        display: none !important;
+    }
+
+    /* a title stays with its graph, and a graph is never cut in half */
+    div.page-element, div#ratio-details > div, table tr, canvas {
+        break-inside: avoid;
+    }
+
+    div.page-element, details.page-element {
+        flex-wrap: nowrap;  /* else a card's second graph moves sideways, off the paper */
+        box-shadow: none;
+    }
+
+    h2, h3, h4, summary {
+        break-after: avoid;
+    }
+
+    canvas {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    span.step-num, .preset-card.selected, #sim-legend i {
+        print-color-adjust: exact;
+    }
+}

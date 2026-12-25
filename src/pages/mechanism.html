@@ -32,7 +32,7 @@
             </a>
             <div class="header-title">
                 <h1>Mechanism Calculator</h1>
-                <input class="title" type="text" placeholder="Name this calculation">
+                <input class="title" type="text" placeholder="Name this calculation" aria-label="Name this calculation">
             </div>
             <div style="flex: 1;"></div>
             <div class="header-left">
@@ -168,7 +168,7 @@
                             <option value="1">radians</option>
                         </select>
                         <span>&nbsp;or&nbsp;</span>
-                        <input id="stop-pos-lin" type="number" step="any" min="0" value="3.141" placeholder="unknown">
+                        <input id="stop-pos-lin" aria-label="Distance" type="number" step="any" min="0" value="3.141" placeholder="unknown">
                         <select id="stop-pos-lin-u">
                             <option value="0.3048" class="imperial">feet</option>
                             <option value="1" class="metric">meter</option>
@@ -192,7 +192,7 @@
                             <option value="1">rad/s</option>
                         </select>
                         <span>&nbsp;or&nbsp;</span>
-                        <input id="stop-vel-lin" type="number" step="any" min="0" value="1047.41" placeholder="unknown">
+                        <input id="stop-vel-lin" aria-label="Speed" type="number" step="any" min="0" value="1047.41" placeholder="unknown">
                         <select id="stop-vel-lin-u">
                             <option value="0.3048" class="imperial">ft/s</option>
                             <option value="1" class="metric">m/s</option>
@@ -229,7 +229,7 @@
                         <span>Stage 2</span><input class="gearA" id="gA2" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 2 driving gear"><span>:</span><input class="gearB" id="gB2" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 2 driven gear">
                         <span>Stage 3</span><input class="gearA" id="gA3" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 3 driving gear"><span>:</span><input class="gearB" id="gB3" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 3 driven gear">
                         <span>Stage 4</span><input class="gearA" id="gA4" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 4 driving gear"><span>:</span><input class="gearB" id="gB4" type="number" step="any" min="0" placeholder="1" data-above="0" aria-label="Stage 4 driven gear">
-                        <span>Total</span><input id="total-ratio" type="number" step="any" min="0" readonly><span>: 1</span><button id="use-total" type="button">use</button>
+                        <span>Total</span><input id="total-ratio" aria-label="Total ratio" type="number" step="any" min="0" readonly><span>: 1</span><button id="use-total" type="button">use</button>
                         </div>
                     </div>
                 </div>
@@ -254,12 +254,12 @@
 
             <div class="page-element graph-el" id="graph-ratio">
                 <h3>How long it takes at each ratio <span class="tip tipso-nounderline" tabindex="0" data-tipso="Green = recommended, red = your ratio. Too small a ratio and the motor can't push hard enough; too big and it's slow. Click to try a ratio.">ⓘ</span></h3>
-                <canvas id="ratio-graph"></canvas>
+                <canvas id="ratio-graph" role="img" aria-label="Graph of the time to reach the goal at each gear ratio"></canvas>
             </div>
 
             <div class="page-element graph-el" id="graph-sim">
                 <h3>What the motion looks like <span class="tip tipso-nounderline" tabindex="0" data-tipso="Hover to read values; click legend items to show or hide lines. This assumes full power until the goal is reached. Real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.">ⓘ</span></h3>
-                <canvas id="sim-graph"></canvas>
+                <canvas id="sim-graph" role="img" aria-label="Graph of position, speed and current over time"></canvas>
             </div>
 
             <details class="page-element" id="details">
@@ -269,7 +269,7 @@
                     <label for="rot_f">Free speed</label>
                     <input id="rot_f" class="drives" type="number" step="any">
                     <select id="rot_f-u"><option value="6.283">rev/s</option><option value="0.10472">rpm</option><option value="1">rad/s</option></select>
-                    <input id="lin_f" class="drives" type="number" step="any">
+                    <input id="lin_f" aria-label="Linear free speed" class="drives" type="number" step="any">
                     <select id="lin_f-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select>
                     <span class="tip tipso-nounderline" tabindex="0" data-tipso="Output speed with nothing pushing back">ⓘ</span>
                 </div>
@@ -277,7 +277,7 @@
                     <label for="rot_l">Loaded speed</label>
                     <input id="rot_l" class="drives" type="number" step="any">
                     <select id="rot_l-u"><option value="6.283">rev/s</option><option value="0.10472">rpm</option><option value="1">rad/s</option></select>
-                    <input id="lin_l" class="drives" type="number" step="any">
+                    <input id="lin_l" aria-label="Linear loaded speed" class="drives" type="number" step="any">
                     <select id="lin_l-u"><option value="0.3048" class="imperial">feet/s</option><option value="1" class="metric">m/s</option><option value="0.0254">inch/s</option></select>
                     <span class="tip tipso-nounderline" tabindex="0" data-tipso="Output speed while pushing the load">ⓘ</span>
                 </div>
@@ -324,10 +324,10 @@
                 <h4 id="ratio-details-title">At every gear ratio</h4>
                 <p class="ratio-details-notes">The same numbers as above, for each ratio across the graph range. The red dashed line is your ratio; dotted lines are your current limit and battery voltage. Click a graph to use that ratio.</p>
                 <div id="ratio-details">
-                    <div><canvas id="ratio-speed"></canvas></div>
-                    <div><canvas id="ratio-current"></canvas></div>
-                    <div><canvas id="ratio-volt"></canvas></div>
-                    <div><canvas id="ratio-eff"></canvas></div>
+                    <div><canvas id="ratio-speed" role="img" aria-label="Graph of output speed at each gear ratio"></canvas></div>
+                    <div><canvas id="ratio-current" role="img" aria-label="Graph of current per motor at each gear ratio"></canvas></div>
+                    <div><canvas id="ratio-volt" role="img" aria-label="Graph of stall voltage at each gear ratio"></canvas></div>
+                    <div><canvas id="ratio-eff" role="img" aria-label="Graph of motor efficiency at each gear ratio"></canvas></div>
                 </div>
             </details>
         </main>

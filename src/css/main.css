@@ -53,7 +53,9 @@ input.title::placeholder {
 }
 
 input.title:focus {
-    outline: none;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    border-radius: 2px;
 }
 
 div.header-left {
