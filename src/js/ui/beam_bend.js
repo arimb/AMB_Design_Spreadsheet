@@ -124,9 +124,11 @@ function updateCase(c) {
         problem = "Lengths, material and cross-section values must be more than 0, and loads can't be negative.";
 
     const I = section && section.I * 1e-12, J = section && section.J * 1e-12;
-    show("del", problem ? NaN : twist ? twistAngle(si("T"), l, G * 1e9, J)
+    const del = problem ? NaN : twist ? twistAngle(si("T"), l, G * 1e9, J)
         : spaced ? bendOverhang(si("F"), l, a, s, E * 1e9, I)
-        : (c === "cant" ? bendCantilever : bearings ? bendBetweenBearings : bendBetween)(si("F"), l, a, E * 1e9, I));
+        : (c === "cant" ? bendCantilever : bearings ? bendBetweenBearings : bendBetween)(si("F"), l, a, E * 1e9, I);
+    show("del", del);
+    field("bends").toggle(!twist && del > 0.01 * l);
     show("weight", section && l > 0 ? (l + s) * section.A * 1e-6 * density * 1000 : NaN);
 
     const most = c === "btwn" || spaced;  // elsewhere it is always the free end
