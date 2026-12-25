@@ -77,18 +77,19 @@ $(function(){
     $("button.header-button.imperial").on("click", () => $("option.imperial").each((i,el) => $(el).prop("selected", true).parent().trigger("change")));
     $("button.header-button.metric").on("click", () => $("option.metric").each((i,el) => $(el).prop("selected", true).parent().trigger("change")));
 
-    $("button.copy-link").on("click", () => {
+    let copyTimer;
+    $("button.copy-link").attr("aria-live", "polite").on("click", async function(){
         writeLink();
         let link = window.location.href;
         const { hostname, pathname, search, hash } = window.location;
         if (!hostname.includes("ambcalc"))
             link = "https://ambcalc.com/" + pathname.replace(/\/+$/, "").split("/").pop().replace(".html", "") + search + hash;
-        navigator.clipboard.writeText(link);
-        
-        $("html, button.copy-link").addClass("wait");
-        setTimeout(() => {
-            $("html, button.copy-link").removeClass("wait");
-        }, 1000);
+        let copied = true;
+        try { await navigator.clipboard.writeText(link); } catch { copied = false; }
+        this.style.minWidth = this.offsetWidth + "px";  // the shorter text must not shift the buttons beside it
+        $(this).text(copied ? "COPIED!" : "COPY FAILED");
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => $(this).text("COPY LINK"), 1500);
     })
 
     // Text that isn't a number leaves the field's value blank, so typing or deleting it may not fire a change

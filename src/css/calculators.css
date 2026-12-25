@@ -21,12 +21,6 @@ div.units-buttons button.metric {
 
 
 
-button.copy-link.wait {
-    cursor: progress;
-}
-
-
-
 div.body {
     flex-wrap: wrap;
     justify-content: center;
