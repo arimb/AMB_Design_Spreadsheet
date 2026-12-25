@@ -97,7 +97,11 @@ $(function(){
         if (this.validity.badInput || ($(this).hasClass("bad") && this.value === "")) $(this).trigger("change");
     });
 
-    $("button.reset").on("click", () => window.location.href = window.location.href.split("?")[0]);
+    // back to the defaults, but of the mechanism type picked (only that page has one)
+    $("button.reset").on("click", () => {
+        const preset = $("#preset").val();
+        window.location.href = window.location.href.split(/[?#]/)[0] + (preset ? "?" + new URLSearchParams([[LINK_VERSION, ""], ["preset", preset]]) : "");
+    });
 
     $("[data-tipso]").tipso({
         width: null,
