@@ -37,7 +37,7 @@
 
 	\section*{Using the Calculator}
 
-	\textbf{1. What are you building?} Pick Arm, Elevator, Flywheel / Shooter, Winch / Climber, Intake / Roller or Custom. This fills in starting values (including a voltage of 10 V for a winch and a gearbox efficiency of 80\% for arms, elevators and winches), but keeps what you typed: a voltage, efficiency or goal of the same kind stays, and the other numbers come back when you return to the type you typed them for. RESET restores the starting values of the type you picked. \\
+	\textbf{1. What are you building?} Pick Arm, Elevator, Flywheel / Shooter, Winch / Climber, Intake / Roller or Custom. This fills in starting values (including a voltage of 10 V for a winch and a gearbox efficiency of 80\% for arms, elevators and winches). \\
 
 	\textbf{2. What's driving it?} The \textbf{Motor}, \textbf{Number of motors} $ n $, \textbf{Current limit per motor} $ I_{lim} $ (default 40 A), \textbf{Applied voltage} $ V $ (default 12 V) and \textbf{Gearbox efficiency} $ \eta $ (default 90\%). The motor's free speed, stall torque, free current and stall current are under \textbf{Motor specs}; pick the ``Custom'' motor to type your own. \\
 
@@ -153,12 +153,11 @@
 		= \frac{F r}{\widetilde{T}_s \frac{\sqrt{\widetilde{I}_f}}{\sqrt{\widetilde{I}_s} + \sqrt{\widetilde{I}_f}}}
 		= \frac{F r}{\widetilde{T}_s} \left( 1 + \sqrt{\frac{\widetilde{I}_s}{\widetilde{I}_f}} \right)
 	\end{equation}
-	\\
-	The buttons need a load above zero (MAX EFFICIENCY also needs a free current above zero).
+
 
 \subsection*{Solving for the Ratio}
 
-Typing a free or loaded speed, a current per motor, a stall load or a stall voltage in \textbf{Show me the details} solves for the gear ratio that gives it. That field keeps driving the ratio (also when the link is reopened) until you type a gear ratio, click a graph or use a button. If no ratio can give the value (e.g.\ a loaded speed faster than the load allows), the field is marked and the results are for the last ratio. Each solves one equation from above for $ G $. \\
+Typing a free or loaded speed, a current per motor, a stall load or a stall voltage in \textbf{Show me the details} solves for the gear ratio that gives it. Each solves one equation from above for $ G $. \\
 
 For the free rotational and linear velocities, we solve (\ref{wfree}) for $ G $ to get:
 \begin{equation}
@@ -187,9 +186,9 @@ And for stall voltage we solve (\ref{Vs}) for $ G $:
 
 \subsection*{Graphs at Every Ratio}
 
-Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, the current per motor (with the current limit), the stall voltage (with the applied voltage) and the motor efficiency for every ratio across the graph range, using the equations above. Your ratio is marked; click a graph to use that ratio.
+Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, the current per motor (with the current limit), the stall voltage (with the applied voltage) and the motor efficiency for every ratio across the graph range, using the equations above.
 
-	\section*{Start-Up Simulation}
+	\section*{Start-Up Time}
 
 	To find how long the mechanism takes to reach the goal, the calculator simulates its start-up response from rest. A DC motor can be represented by the following electrical circuit:
 
@@ -253,38 +252,17 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 		\alpha (\omega) = \frac{T - T_{load}}{J} = \frac{T - F r}{m r^2}
 	\end{equation}
 	\\
-	The angular acceleration can then be used to find the change in angular velocity $ \omega $ over one timestep $ dt $, which can be used to find the change in position $ \theta $. The simplest step assumes $ \alpha $ stays constant over the step:
-	\begin{equation}
-		\omega_{t+dt} = \omega_t + \alpha_t \cdot dt \qquad\qquad
-		\theta_{t+dt} = \theta_t + \omega_t \cdot dt + \tfrac{1}{2} \alpha_t \cdot {dt}^2
-	\end{equation}
-	\\
-	But $ \alpha $ falls as the mechanism speeds up, so the calculator takes a more accurate 4th-order Runge-Kutta step instead. It evaluates the slope of $ (\theta, \omega) $, which is $ (\omega, \alpha(\omega)) $, at the start, twice at the middle and at the end of the step, and averages them:
-	\begin{equation}
-		\begin{aligned}
-			\omega_1 &= \omega_t & \omega_2 &= \omega_t + \tfrac{1}{2} \alpha(\omega_1) \, dt \\
-			\omega_3 &= \omega_t + \tfrac{1}{2} \alpha(\omega_2) \, dt & \omega_4 &= \omega_t + \alpha(\omega_3) \, dt
-		\end{aligned}
-		\postdisplaypenalty=10000
-	\end{equation}
-	\begin{equation}
-		\begin{aligned}
-			\omega_{t+dt} &= \omega_t + \tfrac{dt}{6} \left[ \alpha(\omega_1) + 2 \alpha(\omega_2) + 2 \alpha(\omega_3) + \alpha(\omega_4) \right] \\
-			\theta_{t+dt} &= \theta_t + \tfrac{dt}{6} \left[ \omega_1 + 2 \omega_2 + 2 \omega_3 + \omega_4 \right]
-		\end{aligned}
-	\end{equation}
-	\\
-	Starting with $ \theta_0 = 0 $ and $ \omega_0 = 0 $, we simulate the start-up response one timestep ($ dt = 1 $ ms) at a time, until the goal is reached or the maximum time runs out. When a light mechanism has such a big ratio that it settles within about a timestep, the Runge-Kutta step would be unstable, so the exact solution (an exponential approach to the final speed) is used instead. For \textit{come to a stop}, the motors switch to $ -V $ once the mechanism is close enough to stop at the goal with full braking current, $ \theta \geq \theta_{goal} - \omega^2 / (2 \alpha_{brake}) $ with $ \alpha_{brake} = \left[ k_T G (n I_{lim} + \widetilde{I}_f) + F r \right] / (m r^2) $; the goal counts as reached when the speed falls to zero. If the motors can't produce more torque than the load at this ratio, the goal is never reached. \\
+	Starting from rest ($ \theta_0 = 0 $ and $ \omega_0 = 0 $), $ \alpha = \frac{d\omega}{dt} $ and $ \omega = \frac{d\theta}{dt} $ give the speed and position over time, until the goal is reached. For \textit{come to a stop}, the motors switch to $ -V $ once the mechanism is close enough to stop at the goal with full braking current, $ \theta \geq \theta_{goal} - \omega^2 / (2 \alpha_{brake}) $ with $ \alpha_{brake} = \left[ k_T G (n I_{lim} + \widetilde{I}_f) + F r \right] / (m r^2) $; the goal counts as reached when the speed falls to zero. If the motors can't produce more torque than the load at this ratio, the goal is never reached. \\
 
-	The motion graph shows speed, position (for a distance goal), current per motor against the current limit, and acceleration (hidden until clicked in the legend) over time. The simulation assumes full power until the goal is reached; real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.
+	The motion graph shows speed, position (for a distance goal), current per motor against the current limit, and acceleration (hidden until clicked in the legend) over time. This assumes full power until the goal is reached; real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.
 
 	\section*{Recommended Ratio}
 
-	The calculator simulates 61 ratios spread evenly (on a log scale) from 0.1:1 to 1000:1, then zooms in on the ratios within 4$\times$ of the fastest time and simulates again. You can set this range yourself with \textbf{Graph ratios from}. The recommended ratio is the fastest one that moves the load easily ($ F_s \geq 1.5 F $), or if there is none, the fastest that can still move it ($ F_s \geq F $). When a faster ratio was passed over because it would barely move the load, the page says so. Every ratio within 10\% of that time is shaded on the graph as nearly as fast. Two types work differently:
+	The recommended ratio is the fastest ratio that moves the load easily ($ F_s \geq 1.5 F $), or if there is none, the fastest that can still move it ($ F_s \geq F $). When a faster ratio was passed over because it would barely move the load, the page says so. Every ratio within 10\% of that time is shaded on the graph as nearly as fast. Two types work differently:
 
 	\begin{itemize}
 		\item \textbf{Flywheel / Shooter}: if the fastest spin-up takes under 0.5 s, the time hardly matters, so the recommendation is the ratio that reaches the target speed at 80\% voltage, leaving headroom for battery sag and recovery after a shot. For slower spin-ups, that ratio is the biggest the page recommends: it takes over whenever the fastest ratio is bigger, and the page says so.
-		\item \textbf{Intake / Roller}: no simulation; the recommendation is the ratio that reaches the target speed at 80\% voltage. With no squeeze entered (the default) there is no drag, so the target speed is 80\% of the free speed: $ G = 0.8 \, \widetilde{\omega}_f / \omega_{target} $. With a squeeze, it is the ratio whose loaded speed at 80\% voltage equals the target speed, or at full voltage if 80\% can't reach it. We substitute (\ref{wfree}) into (\ref{wload}) and solve for $ G $ (multiplying by $ G^2 $ gives the quadratic $ \omega_{load} G^2 - \widetilde{\omega}_f G + \widetilde{\omega}_f F r / \widetilde{T}_s = 0 $; we take the larger root, the one where the motors run on the fast side of their curve). If the motors can't push the drag at that ratio within the current limit, the page recommends the smallest ratio that can, plus 5\%, and the roller runs slower than the target:
+		\item \textbf{Intake / Roller}: the recommendation is the ratio that reaches the target speed at 80\% voltage. With no squeeze entered (the default) there is no drag, so the target speed is 80\% of the free speed: $ G = 0.8 \, \widetilde{\omega}_f / \omega_{target} $. With a squeeze, it is the ratio whose loaded speed at 80\% voltage equals the target speed, or at full voltage if 80\% can't reach it. We substitute (\ref{wfree}) into (\ref{wload}) and solve for $ G $ (multiplying by $ G^2 $ gives the quadratic $ \omega_{load} G^2 - \widetilde{\omega}_f G + \widetilde{\omega}_f F r / \widetilde{T}_s = 0 $; we take the larger root, the one where the motors run on the fast side of their curve). If the motors can't push the drag at that ratio within the current limit, the page recommends the smallest ratio that can, plus 5\%, and the roller runs slower than the target:
 	\end{itemize}
 	\begin{equation} \label{G_wload}
 		\omega_{load} = \frac{\widetilde{\omega}_f}{G} \left( 1 - \frac{F r}{\widetilde{T}_s G} \right) \implies
@@ -300,12 +278,10 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 	\begin{itemize}
 		\item \textbf{Arm}: a uniform rod of weight $ m_a $ and length $ L $ (pivot to end) with an end weight $ m_b $ and an upward counterbalance force $ F_c $ at the end, at the worst case (arm level). $ r = L $, $ F = g \left( \frac{1}{2} m_a + m_b \right) - F_c $, $ m = \frac{1}{3} m_a + m_b $.
 		\item \textbf{Elevator}: a carriage (plus game piece) $ m_a $, $ N $ stages, each extra stage $ m_b $, pulley radius $ r_p $ and counterbalance $ F_c $. Continuous rigging (or one stage): $ r = r_p $, $ m = m_a + (N-1) m_b $, $ F = g m - F_c $. Cascade rigging: stage $ i $ moves $ i/N $ as fast as the carriage, so $ r = N r_p $, $ m = m_a + \sum_{i=1}^{N-1} m_b (i/N)^2 $, $ F = g \left[ m_a + \sum_{i=1}^{N-1} m_b \, i/N \right] - F_c $.
-		\item \textbf{Flywheel / Shooter}: a solid disc of weight $ m_a $ and radius $ r $, plus an optional inertia wheel of moment of inertia $ J_i $ spinning $ k $ times as fast. $ F = 0 $, $ m = \left( \frac{1}{2} m_a r^2 + J_i k^2 \right) / r^2 $. Air drag and bearing friction are not included, so a real flywheel spins up a bit slower and needs some spare speed.
+		\item \textbf{Flywheel / Shooter}: a solid disc of weight $ m_a $ and radius $ r $, plus an optional inertia wheel of moment of inertia $ J_i $ spinning $ k $ times as fast. $ F = 0 $, $ m = \left( \frac{1}{2} m_a r^2 + J_i k^2 \right) / r^2 $. Air drag and bearing friction are not included, so a real flywheel spins up a bit slower and may need a slightly lower ratio.
 		\item \textbf{Winch / Climber}: lifts the robot weight $ m_a $ on a spool of radius $ r $, minus spring or gas-shock help $ F_c $. $ F = g m_a - F_c $, $ m = m_a $.
-		\item \textbf{Intake / Roller}: a roller of radius $ r $ dragging a game piece squeezed with force $ F_{sq} $ at grip $ \mu $. $ F = \mu F_{sq} $. Only the radius and speed are needed; the squeeze and grip are under \textbf{Advanced}, and a blank squeeze means no drag. Spin-up is not calculated, so the weight is not asked for and $ k_A $ is not shown.
+		\item \textbf{Intake / Roller}: a roller of radius $ r $ dragging a game piece squeezed with force $ F_{sq} $ at grip $ \mu $. $ F = \mu F_{sq} $. Spin-up is not calculated.
 	\end{itemize}
-
-	A negative load is treated as zero.
 
 	\section*{Feedforward Estimates}
 
