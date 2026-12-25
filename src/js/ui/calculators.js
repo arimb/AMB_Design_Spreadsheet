@@ -174,6 +174,9 @@ function inputsOk(clear, extra = [], scope = "main"){
     });
     const box = root.find(".input-errors").filter((i, el) => own(el)), texts = [...new Set(bad.values())];
     if (box.data("shown") !== texts.join()) box.data("shown", texts.join()).html(texts.map(t => $("<p>").text(t)));
+    // phones show each message under its field too, as the answer card is often off screen (calculators.css)
+    root.find("small.field-error").filter((i, el) => own(el)).remove();
+    texts.forEach(text => $("<small class='field-error'>").text(text).insertAfter($([...bad.keys()].find(el => bad.get(el) === text)).closest("div.field")));
     root.toggleClass("bad-inputs", bad.size > 0);
     if (bad.size) $(clear).val("");
     return !bad.size;
