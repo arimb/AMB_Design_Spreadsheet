@@ -4,7 +4,7 @@ Found in `src/docs/*.tex` on 2026-12-25/26. The docs should explain the physics 
 
 - **Using**: ✔ = inside a "Using the Calculator" section, (✔) = an equivalent section under another name.
 - **Remove**: nothing about the calculation is lost. **Reword**: keep only the calculation fact. **Keep?**: needs a decision.
-- **Status** (Mechanism, Drivetrain and Projectile only): the rows of the other seven docs have not been applied.
+- **Status**: Chain/Belt, Gearbox Options and Reduction Swap have no Status column; their rows have not been checked off.
 - Undecided **Keep?** rows: M21, G3, G5, G9, R6, R10. The suggestion for each is to keep it.
 - Not checked: text inside the diagram images.
 
@@ -140,54 +140,54 @@ This doc has no "Using" section; all of it follows the page's steps 1–4.
 | P17 | | 225 | "calculates the lift coefficient from the spin factor at each time step" | Reword: "C_L changes as the ball's speed changes" | Done |
 
 ## Pneumatics
-| # | Using | Line | Text | Suggest |
-|---|:-:|---|---|---|
-| N1 | | 43 | "Everything updates as soon as you change a value" | Remove |
-| N2 | ✔ | 47 | "Press **+ ADD CYLINDER**… Each cylinder has a name, a length unit" | Reword: keep the tip on combining cylinders |
-| N3 | ✔ | 50–52 | "are shown next to them", "Leave it blank if…" | Reword: keep symbols and defaults |
-| N4 | ✔ | 55 | "Up to three kinds of tank, each with a **Name**…" | Reword: keep the pressure meaning and default |
-| N5 | ✔ | 57 | Compressor choices and fields | Reword: keep the 95/120 psig defaults |
-| N6 | ✔ | 59 | "A graph of the stored pressure every second… the page says **Enough air**…" | Reword: keep the pass/fail rule and last sentence |
-| N13 | | 63 | "run discretely in time with timesteps of one second" | Remove; keep "All pressures are gauge pressures" |
-| N14 | | 65–74 | Energy "at any timestep", E_{n+1}, P_{n+1} | Reword as a change: ΔP = (W_comp − ΣW_cyl) / V |
-| N7 | | 76–78 | "the page also clamps it at 0 psig…", pressure "at the start of that step", equation | Remove |
-| N15 | | 83 | "the volume V in a step is" | Reword: "the volume V is" |
-| N9 | | 88 | "When a step crosses a tank's pressure…" | Remove |
-| N10 | | 88 | "Tanks set to 120 psig or more always supply air. If every tank is set lower…" | Remove |
-| N8 | | 92, 117 | "**Total storage** shown on the page", "forces shown on the page" | Reword: drop "shown on the page" |
-| N11, N16 | | 119–124 | "number of actuations… in a given timestep", the (t − t_s) mod T rule, "T blank" | Reword: "Each cylinder uses W_cycle once every T seconds, from t_s to t_e" |
-| N17 | | 130–136 | Compressor work "· Δt" | Keep, with Δt defined as the running time |
-| N12 | | 138 | "at the start of the match it runs unless…" | Remove |
+| # | Using | Line | Text | Suggest | Status |
+|---|:-:|---|---|---|---|
+| N1 | | 43 | "Everything updates as soon as you change a value" | Remove | Open |
+| N2 | ✔ | 47 | "Press **+ ADD CYLINDER**… Each cylinder has a name, a length unit" | Reword: keep the tip on combining cylinders | Open |
+| N3 | ✔ | 50–52 | "are shown next to them", "Leave it blank if…" | Reword: keep symbols and defaults | Open |
+| N4 | ✔ | 55 | "Up to three kinds of tank, each with a **Name**…" | Reword: keep the pressure meaning and default | Open |
+| N5 | ✔ | 57 | Compressor choices and fields | Reword: keep the 95/120 psig defaults | Open |
+| N6 | ✔ | 59 | "A graph of the stored pressure every second… the page says **Enough air**…" | Reword: keep the pass/fail rule and last sentence | Open |
+| N13 | | 63 | "run discretely in time with timesteps of one second" | Remove; keep "All pressures are gauge pressures" | Done |
+| N14 | | 65–74 | Energy "at any timestep", E_{n+1}, P_{n+1} | Reword as a change: ΔP = (W_comp − ΣW_cyl) / V | Done |
+| N7 | | 76–78 | "the page also clamps it at 0 psig…", pressure "at the start of that step", equation | Remove | Done |
+| N15 | | 83 | "the volume V in a step is" | Reword: "the volume V is" | Done |
+| N9 | | 88 | "When a step crosses a tank's pressure…" | Remove | Done |
+| N10 | | 88 | "Tanks set to 120 psig or more always supply air. If every tank is set lower…" | Remove | Done |
+| N8 | | 92, 117 | "**Total storage** shown on the page", "forces shown on the page" | Reword: drop "shown on the page" | Done |
+| N11, N16 | | 119–124 | "number of actuations… in a given timestep", the (t − t_s) mod T rule, "T blank" | Reword: "Each cylinder uses W_cycle once every T seconds, from t_s to t_e" | Done |
+| N17 | | 130–136 | Compressor work "· Δt" | Keep, with Δt defined as the running time | Done |
+| N12 | | 138 | "at the start of the match it runs unless…" | Remove | Done |
 
 ## Beam Bend
-| # | Using | Line | Text | Suggest |
-|---|:-:|---|---|---|
-| B1 | ✔ | 48 | "pick whether the beam is held…", "**Attached** sets whether" | Reword: keep the solid vs. bearing explanation |
-| B2 | ✔ | 49 | "pick from the lists, or choose Custom…" | Remove |
-| B3 | ✔ | 51 | "fill in the lengths and the force or torque…" | Remove |
-| B4 | ✔ | 52 | "A warning appears when… 1%", "shown to 3 significant figures" | Reword: keep 1% as a guideline |
-| B7 | ✔ | 52 | "The calculator only finds bending…" | Remove; line 43 says it |
-| B5 | | 57, 59 | "You can choose one of the pre-defined materials or enter these values manually", "These can also be entered manually" | Remove |
-| B8 | | 313 | "The beam weight here includes the part between the bearings…" | Keep: a calculation |
-| B6 | | 341 | "The calculator shows it in degrees." | Remove; keep "This is in radians." |
+| # | Using | Line | Text | Suggest | Status |
+|---|:-:|---|---|---|---|
+| B1 | ✔ | 48 | "pick whether the beam is held…", "**Attached** sets whether" | Reword: keep the solid vs. bearing explanation | Open |
+| B2 | ✔ | 49 | "pick from the lists, or choose Custom…" | Remove | Open |
+| B3 | ✔ | 51 | "fill in the lengths and the force or torque…" | Remove | Open |
+| B4 | ✔ | 52 | "A warning appears when… 1%", "shown to 3 significant figures" | Reword: keep 1% as a guideline | Open |
+| B7 | ✔ | 52 | "The calculator only finds bending…" | Remove; line 43 says it | Open |
+| B5 | | 57, 59 | "You can choose one of the pre-defined materials or enter these values manually", "These can also be entered manually" | Remove | Done |
+| B8 | | 313 | "The beam weight here includes the part between the bearings…" | Keep: a calculation | Kept |
+| B6 | | 341 | "The calculator shows it in degrees." | Remove; keep "This is in radians." | Done |
 
 ## Lead Screw
-| # | Using | Line | Text | Suggest |
-|---|:-:|---|---|---|
-| L6 | ✔ | 49 | "There is no value for a brass nut on a bronze screw" | Remove; the table shows it |
-| L1 | ✔ | 50 | "type any one load or torque… The value typed last is highlighted" | Remove |
-| L2 | ✔ | 51 | "Leave the length blank to skip it" | Remove |
-| L3 | ✔ | 52 | "The button opens the Mechanism Calculator…" | Remove |
-| L7 | | 120–124 | "There are two ways to use these in the Mechanism Calculator…" | Keep: avoids counting friction twice |
-| L4 | | 122 | "The button on the page sends η alone" | Remove |
-| L5 | | 162, 187 | "the page warns when it is less than 2 times the load", "The page warns above 80%" | Reword as recommended limits |
+| # | Using | Line | Text | Suggest | Status |
+|---|:-:|---|---|---|---|
+| L6 | ✔ | 49 | "There is no value for a brass nut on a bronze screw" | Remove; the table shows it | Open |
+| L1 | ✔ | 50 | "type any one load or torque… The value typed last is highlighted" | Remove | Open |
+| L2 | ✔ | 51 | "Leave the length blank to skip it" | Remove | Open |
+| L3 | ✔ | 52 | "The button opens the Mechanism Calculator…" | Remove | Open |
+| L7 | | 120–124 | "There are two ways to use these in the Mechanism Calculator…" | Keep: avoids counting friction twice | Kept |
+| L4 | | 122 | "The button on the page sends η alone" | Remove | Done |
+| L5 | | 162, 187 | "the page warns when it is less than 2 times the load", "The page warns above 80%" | Reword as recommended limits | Done |
 
 ## Planetary
-| # | Using | Line | Text | Suggest |
-|---|:-:|---|---|---|
-| T1 | ✔ | 49 | "Leave the limit blank for 100 A. With no motor chosen…" | Reword: "default 100 A" |
-| T2 | ✔ | 50 | "from 0.66 to 1.5 times… closest first… hidden… A button shows them" | Remove; keep "Stages are listed from the motor outward" |
-| T3 | | 63 | "which is shown as 1 : (R/R_d) and marked OD" | Reword: "(an overdrive)" |
-| T4 | | 102 | "The page lists stacks of up to the number of stages shown" | Reword: "Stages is the most stages considered" |
-| T5 | | 116 | "so these are marked with !" | Reword: keep REV's advice |
-| T6 | | 127 | "the calculator only lists the ratios that are sold", "the ones shown are worked out…" | Reword: "The stages inside are worked out from…" |
+| # | Using | Line | Text | Suggest | Status |
+|---|:-:|---|---|---|---|
+| T1 | ✔ | 49 | "Leave the limit blank for 100 A. With no motor chosen…" | Reword: "default 100 A" | Open |
+| T2 | ✔ | 50 | "from 0.66 to 1.5 times… closest first… hidden… A button shows them" | Remove; keep "Stages are listed from the motor outward" | Open |
+| T3 | | 63 | "which is shown as 1 : (R/R_d) and marked OD" | Reword: "(an overdrive)" | Done |
+| T4 | | 102 | "The page lists stacks of up to the number of stages shown" | Reword: "Stages is the most stages considered" | Done |
+| T5 | | 116 | "so these are marked with !" | Reword: keep REV's advice | Done |
+| T6 | | 127 | "the calculator only lists the ratios that are sold", "the ones shown are worked out…" | Reword: "The stages inside are worked out from…" | Done |

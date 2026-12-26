@@ -60,7 +60,7 @@
 	\begin{equation}
 		r_{extra} = \frac{R_d}{R}
 	\end{equation}
-	When this is below 1, the rest of the mechanism has to speed up, which is shown as $ 1 : (R / R_d) $ and marked OD (overdrive).
+	When this is below 1, the rest of the mechanism has to speed up (an overdrive).
 	
 	\section*{Motor Torque}
 	
@@ -99,7 +99,7 @@
 	
 	\section*{Ratings}
 	
-	All torques are in Nm at the output of the stage. The page lists stacks of up to the number of stages shown.
+	All torques are in Nm at the output of the stage. \textbf{Stages} is the most stages considered.
 	\begin{center}
 		\begin{tabular}{l|l|c|c}
 			Gearbox & Stage (rating) & 1/2" hex output & Stages \\ \hline
@@ -113,7 +113,7 @@
 	
 	\begin{itemize}
 		\item \textbf{UltraPlanetary} stages are named after the nearest whole number. The calculator uses their real ratios: 84:29 (2.90), 76:21 (3.62) and 68:13 (5.23).
-		\item \textbf{MAXPlanetary:} REV advises against two 9:1 stages with any motor, so these are marked with ! even when the margin is high enough.
+		\item \textbf{MAXPlanetary:} REV advises against two 9:1 stages with any motor, even when the margin is high enough.
 		\item \textbf{VersaPlanetary} stages marked (shaft) are stronger than the output shaft, so the shaft fails first. VEX gives no number for the 7:1 and 9:1 stages, only tables of which ratios are safe with each motor at stall. A safe ratio puts the rating above $ T_s R $, and an unsafe one puts it below:
 		\begin{center}
 			\begin{tabular}{c|l|l|c}
@@ -124,7 +124,7 @@
 		\end{center}
 	\end{itemize}
 	
-	The AndyMark Sport is sold as a complete gearbox, so its rating is for the whole gearbox and the calculator only lists the ratios that are sold. AndyMark doesn't list the stages inside, so the ones shown are worked out from the ratios and ratings:
+	The AndyMark Sport is sold as a complete gearbox, so its ratio and rating are for the whole gearbox:
 	\begin{center}
 		\begin{tabular}{l|l}
 			Version & Ratio (rated torque in ft-lbs) \\ \hline

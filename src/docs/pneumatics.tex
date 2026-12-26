@@ -60,36 +60,28 @@
 
 	\section*{How it is calculated}
 
-	All pressures are gauge pressures (psig) and the simulation is run discretely in time with timesteps of one second ($\Delta t = 1$ s, $t = 0 \dots 160$).\\
+	All pressures are gauge pressures (psig).\\
 
-	We know the energy of the system $E$ at any time can be represented by the pressure of the system $P$ times its volume $V$, $E = P \cdot V$. (For air at constant temperature $PV$ is also proportional to the amount of air, so $PV$ measures how much air is stored; for the tanks, whose volume is fixed, differences in $PV$ are the same in gauge and absolute pressure, so gauge pressure can be used for them.) We can find the energy of the system at any timestep by adding the total work done on the system during that time to the energy at the previous step. That work comes in the form of positive work done by the compressor and negative work done by the cylinders:
+	We know the energy of the system $E$ at any time can be represented by the pressure of the system $P$ times its volume $V$, $E = P \cdot V$. (For air at constant temperature $PV$ is also proportional to the amount of air, so $PV$ measures how much air is stored; for the tanks, whose volume is fixed, differences in $PV$ are the same in gauge and absolute pressure, so gauge pressure can be used for them.) The energy changes by the total work done on the system: positive work done by the compressor and negative work done by the cylinders:
 	\begin{equation}
-		E_{n+1} = E_n + W_{tot} \implies
-		\left( P V \right)_{n+1} = \left( P V \right)_n + W_{comp} - \sum W_{cyl}
+		\Delta E = \Delta \left( P V \right) = W_{comp} - \sum W_{cyl}
 	\end{equation}
 	\\
-	While the volume $V$ that supplies air stays the same, we can divide by it to get:
+	While the volume $V$ that supplies air stays the same, we can divide by it to get the change in pressure:
 	\begin{equation}
-		P_{n+1} = P_n + \frac{W_{comp} - \sum W_{cyl}}{V}
-	\end{equation}
-	\\
-	The pressure can't drop below atmospheric, so the page also clamps it at 0 psig, and every work term in a step is evaluated at the pressure $P = P_n$ at the start of that step:
-	\begin{equation}
-		P_{n+1} = \max\left( P_n + \frac{W_{comp} - \sum W_{cyl}}{V},\ 0 \right)
+		\Delta P = \frac{W_{comp} - \sum W_{cyl}}{V}
 	\end{equation}
 
 	\subsection*{Storage volume}
 
-	A tank on the low pressure side sits behind a regulator, so it stays full at its own pressure $P_{tank}$ until the system pressure drops to that. Only then does it supply air (and take it back when the pressure rises again). So the volume $V$ in a step is the volume of the tanks whose pressure setting is at least the system pressure:
+	A tank on the low pressure side sits behind a regulator, so it stays full at its own pressure $P_{tank}$ until the system pressure drops to that. Only then does it supply air (and take it back when the pressure rises again). So the volume $V$ is the volume of the tanks whose pressure setting is at least the system pressure:
 	\begin{equation}
 		V(P) = \sum_{\text{tanks with } P_{tank} \ge P} V_{tank} \cdot \text{qty}
 	\end{equation}
 
-	When a step crosses a tank's pressure, the air down (or up) to that pressure is counted with the volume on one side of it and the rest with the volume on the other side. Tanks set to 120 psig or more always supply air. If every tank is set lower than that, the system pressure can't go above the highest one.\\
-
 	For example, with one 35\,in$^3$ tank at 120 psig and one at 60 psig, $V = 35$\,in$^3$ from 120 down to 60 psig and $V = 70$\,in$^3$ below 60 psig.\\
 
-	The \textbf{Total storage} shown on the page is only for comparing setups: each tank's volume is scaled by its pressure to the volume of a tank at 120 psig that would hold the same air,
+	The \textbf{Total storage} is only for comparing setups: each tank's volume is scaled by its pressure to the volume of a tank at 120 psig that would hold the same air,
 	\begin{equation}
 		V_{total} = \frac{1}{120} \sum_{\text{tanks}} V_{tank} \cdot \text{qty} \cdot P_{tank}
 	\end{equation}
@@ -114,14 +106,9 @@
 		W_{cycle} = \frac{\pi}{4} L \left[ D^2 \left( \min(P_{push}, P) + P_{atm} \right) + \left( D^2 - d^2 \right) \left( \min(P_{pull}, P) + P_{atm} \right) \right]
 	\end{equation}
 
-	The forces shown on the page are $F_{push} = \frac{\pi}{4} D^2 P_{push}$ and $F_{pull} = \frac{\pi}{4} \left( D^2 - d^2 \right) P_{pull}$.\\
+	The cylinder forces are $F_{push} = \frac{\pi}{4} D^2 P_{push}$ and $F_{pull} = \frac{\pi}{4} \left( D^2 - d^2 \right) P_{pull}$.\\
 
-	We will define a variable $m$ to represent the number of actuations of a given cylinder in a given timestep, so $W_{cyl} = m \cdot W_{cycle}$. $m$ is necessarily zero if the timestep is before the cylinder's start time $t_s$ or after its end time $t_e$. Otherwise, with time per cycle (period) $T$:
-	\begin{itemize}
-		\item $T \ge 1$ s (one actuation cycle per second or less): $m = 1$ when the remainder of the time elapsed since the cylinder's start divided by the period is less than the timestep, $(t - t_s) \bmod T < \Delta t$, otherwise $m = 0$. This way one cycle's work is lost for every cycle period, starting at $t_s$.
-		\item $T < 1$ s (more than one actuation per second): $m = \Delta t / T$ every step.
-		\item $T$ blank: one cycle at $t_s$ only.
-	\end{itemize}
+	Each cylinder uses $W_{cycle}$ once every $T$ seconds, from its start time $t_s$ to its end time $t_e$.
 
 	\subsection*{Compressor}
 
@@ -130,12 +117,12 @@
 		W_{comp} = \Delta V \cdot P = \dot{V}(P) \cdot \Delta t \cdot 1 \text{ atm}
 	\end{equation}
 	\\
-	Where $\dot{V}(P)$ is the compressor's volumetric flow rate as a function of the system pressure, measured at atmospheric pressure (hence multiplying by 1 atm). We approximate this function with a cubic fit of measured flow (lower than the manufacturer's rating, and not accurate below about 10 psig), $\dot{V}(P) = c_0 + c_1 P + c_2 P^2 + c_3 P^3$, in CFM of free air. Converting CFM to in$^3$/s ($\times 1728/60$) and using 1 atm $= 14.7$ psi:
+	Where $\dot{V}(P)$ is the compressor's volumetric flow rate as a function of the system pressure, measured at atmospheric pressure (hence multiplying by 1 atm), and $\Delta t$ is the time it runs (short enough that $P$ barely changes). We approximate this function with a cubic fit of measured flow (lower than the manufacturer's rating, and not accurate below about 10 psig), $\dot{V}(P) = c_0 + c_1 P + c_2 P^2 + c_3 P^3$, in CFM of free air. Converting CFM to in$^3$/s ($\times 1728/60$) and using 1 atm $= 14.7$ psi:
 	\begin{equation}
 		W_{comp} = \dot{V}(P) \cdot \frac{1728}{60} \cdot 14.7 \text{ psi} \cdot \Delta t
 	\end{equation}
 	\\
-	The work from the compressor is added to the system while it runs. It starts running when the pressure is at or below \textbf{Turns on below} and stops when the pressure reaches \textbf{Turns off at}; at the start of the match it runs unless the starting pressure is already at the turn-off pressure.\\
+	The work from the compressor is added to the system while it runs. It starts running when the pressure is at or below \textbf{Turns on below} and stops when the pressure reaches \textbf{Turns off at}.\\
 
 	In order to ensure the robot will not run out of air during the match, we want to make sure that the pressure never falls below the highest regulated pressure used by any of the cylinders.
 
