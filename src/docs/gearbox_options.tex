@@ -71,7 +71,7 @@
 	\begin{equation}
 		\text{clearance}_{xyz} = d_{yz} - \tfrac{1}{2} OD_x
 	\end{equation}
-	\textbf{Clear axle 1} checks the small cluster gear against the input axle ($ \text{clearance}_{321} $), and \textbf{Clear axle 4} the large cluster gear against the output axle ($ \text{clearance}_{234} $). A gearbox is dropped when its clearance is less than the radius of the axle: for \textbf{Axle Bore} that is half the bore of the input (or output) gear type (for hex, its diameter across the corners, e.g. 0.577" for 1/2" Hex); for \textbf{Custom}, half the \textbf{Axle 1/4 diam.} you enter. \textbf{None} skips the check. The default is Axle Bore for axle 4 and None for axle 1.\\
+	\textbf{Clear axle 1} checks the small cluster gear against the input axle ($ \text{clearance}_{321} $), and \textbf{Clear axle 4} the large cluster gear against the output axle ($ \text{clearance}_{234} $). A gearbox is dropped when its clearance is less than the radius of the axle: for \textbf{Axle Bore} that is half the bore of the input (or output) gear type (for hex, its diameter across the corners, e.g. 0.577" for 1/2" Hex); for \textbf{Custom}, half the \textbf{Axle 1/4 diam.} you enter. \textbf{None} skips the check.\\
 
 	The calculator tries every combination of the allowed gears. Gearboxes are sorted by how far their ratio is from the one you want, then by total size (the sum of $ n^2 $ over their gears).
 

@@ -121,7 +121,7 @@
 
 	The checks under the ratio use these: \textit{Can move the load easily} if $ F_s \geq 1.5 F $, \textit{Barely moves the load} if $ F \leq F_s < 1.5 F $, and \textit{Won't move the load} otherwise. The current check compares $ I $ to $ I_{lim} $, and a warning appears if $ \eta_{motor} < 40\% $, saying whether a bigger or smaller ratio is more efficient. An intake with no squeeze entered has no load to compare with, so $ F_s $ is checked against rules of thumb instead: under 5 lbs a game piece could easily stall it, and under 1 lb it may not even overcome friction.
 
-	\subsection*{Ratio Buttons}
+	\subsection*{Characteristic Ratios}
 
 	The three buttons set three characteristic points: Stall, Max Power and Max Efficiency. Each uses $ G = T_{manip} / T_{motor} $: the torque on the mechanism, $ F r $, over the motor-system torque at that point. \\
 
@@ -190,7 +190,7 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 
 	\section*{Start-Up Time}
 
-	To find how long the mechanism takes to reach the goal, the calculator simulates its start-up response from rest. A DC motor can be represented by the following electrical circuit:
+	A DC motor can be represented by the following electrical circuit:
 
 	\begin{figure}[H]
 		\centering
@@ -258,11 +258,11 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 
 	\section*{Recommended Ratio}
 
-	The recommended ratio is the fastest ratio that moves the load easily ($ F_s \geq 1.5 F $), or if there is none, the fastest that can still move it ($ F_s \geq F $). When a faster ratio was passed over because it would barely move the load, the page says so. Every ratio within 10\% of that time is shaded on the graph as nearly as fast. Two types work differently:
+	The recommended ratio is the fastest ratio that moves the load easily ($ F_s \geq 1.5 F $), or if there is none, the fastest that can still move it ($ F_s \geq F $). Every ratio within 10\% of that time is shaded on the graph as nearly as fast. Two types work differently:
 
 	\begin{itemize}
-		\item \textbf{Flywheel / Shooter}: if the fastest spin-up takes under 0.5 s, the time hardly matters, so the recommendation is the ratio that reaches the target speed at 80\% voltage, leaving headroom for battery sag and recovery after a shot. For slower spin-ups, that ratio is the biggest the page recommends: it takes over whenever the fastest ratio is bigger, and the page says so.
-		\item \textbf{Intake / Roller}: the recommendation is the ratio that reaches the target speed at 80\% voltage. With no squeeze entered (the default) there is no drag, so the target speed is 80\% of the free speed: $ G = 0.8 \, \widetilde{\omega}_f / \omega_{target} $. With a squeeze, it is the ratio whose loaded speed at 80\% voltage equals the target speed, or at full voltage if 80\% can't reach it. We substitute (\ref{wfree}) into (\ref{wload}) and solve for $ G $ (multiplying by $ G^2 $ gives the quadratic $ \omega_{load} G^2 - \widetilde{\omega}_f G + \widetilde{\omega}_f F r / \widetilde{T}_s = 0 $; we take the larger root, the one where the motors run on the fast side of their curve). If the motors can't push the drag at that ratio within the current limit, the page recommends the smallest ratio that can, plus 5\%, and the roller runs slower than the target:
+		\item \textbf{Flywheel / Shooter}: if the fastest spin-up takes under 0.5 s, the time hardly matters, so the recommendation is the ratio that reaches the target speed at 80\% voltage, leaving headroom for battery sag and recovery after a shot. For slower spin-ups, that ratio is the biggest the page will recommend.
+		\item \textbf{Intake / Roller}: the recommendation is the ratio that reaches the target speed at 80\% voltage. With no squeeze entered there is no drag, so the target speed is 80\% of the free speed: $ G = 0.8 \, \widetilde{\omega}_f / \omega_{target} $. With a squeeze, it is the ratio whose loaded speed at 80\% voltage equals the target speed, or at full voltage if 80\% can't reach it. We substitute (\ref{wfree}) into (\ref{wload}) and solve for $ G $ (multiplying by $ G^2 $ gives the quadratic $ \omega_{load} G^2 - \widetilde{\omega}_f G + \widetilde{\omega}_f F r / \widetilde{T}_s = 0 $; we take the larger root, the one where the motors run on the fast side of their curve). If the motors can't push the drag at that ratio within the current limit, the page recommends the smallest ratio that can, plus 5\%, and the roller runs slower than the target:
 	\end{itemize}
 	\begin{equation} \label{G_wload}
 		\omega_{load} = \frac{\widetilde{\omega}_f}{G} \left( 1 - \frac{F r}{\widetilde{T}_s G} \right) \implies
