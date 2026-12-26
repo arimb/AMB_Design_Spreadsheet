@@ -93,7 +93,7 @@
 	\end{aligned}
 	\end{gather}
 	\\
-	We know the number of links $ \ell $ and want $ D $, but (\ref{L}) can't be solved for $ D $ directly. Instead, the calculator uses \href{https://en.wikipedia.org/wiki/Bisection_method}{bisection} to solve numerically.This works because moving the sprockets apart always takes more chain. The derivative of (\ref{L}) shows this:
+	We know the number of links $ \ell $ and want $ D $, but (\ref{L}) can't be solved for $ D $ directly. Instead, the calculator uses \href{https://en.wikipedia.org/wiki/Bisection_method}{bisection} to solve numerically. This works because moving the sprockets apart always takes more chain. The derivative of (\ref{L}) shows this:
 	\begin{equation}
 		\frac{dL}{dD} = \frac{2X}{D} > 0
 	\end{equation}
@@ -104,7 +104,7 @@
 		\item $ D_{high} = \frac{L}{2} $. This is the chain pulled flat between two points. Real sprockets use up some of the chain, so $ D $ can't be larger.
 	\end{itemize}
 	
-	After 50 steps, the range becomes smaller than the computer's number precision allows.\\
+	After about 50 steps, the range becomes smaller than the computer's number precision allows.\\
 	
 	When working from an approximate C-C, the calculator first plugs the approximate distance into (\ref{L}) and divides by $ p $ to get the (non-whole) number of links it would take. That is rounded as chosen to a multiple of the \textbf{Multiple of} value to get $ \ell $, which is then solved as above.\\
 	
