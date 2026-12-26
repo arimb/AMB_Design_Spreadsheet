@@ -93,10 +93,23 @@
 	\end{aligned}
 	\end{gather}
 	\\
-	This can't be solved for $ D $ directly, so the calculator solves it numerically. $ L $ grows as $ D $ grows, so it uses \href{https://en.wikipedia.org/wiki/Bisection_method}{bisection}: start with $ D $ between $ |r_2 - r_1| $ (the smallest $ D $ the equation allows) and $ \frac{1}{2} \ell p $ (the length if both sprockets had zero size), and halve that range 100 times, keeping the half where (\ref{L}) crosses $ \ell p $. If the chain is longer than $ \ell p $ even at the smallest $ D $, it is too short and no C-C is shown.\\
+	We know the number of links $ \ell $ and want $ D $, but (\ref{L}) can't be solved for $ D $ directly. Instead, the calculator uses \href{https://en.wikipedia.org/wiki/Bisection_method}{bisection} to solve numerically.This works because moving the sprockets apart always takes more chain. The derivative of (\ref{L}) shows this:
+	\begin{equation}
+		\frac{dL}{dD} = \frac{2X}{D} > 0
+	\end{equation}
+	\\
+	So at most one $ D $ fits the chain, and any guess tells us which side of it we are on. The search needs to start with a lowest and a highest possible $ D $:
+	\begin{itemize}
+		\item $ D_{low} = |r_2 - r_1| $. Here the small sprocket is inside the large one, touching its edge, and the chain only wraps the large sprocket. Any smaller $ D $ makes the square root in (\ref{X}) negative. If even this $ D $ needs more chain than $ L $, the chain can't reach around the large sprocket and there is no solution.
+		\item $ D_{high} = \frac{L}{2} $. This is the chain pulled flat between two points. Real sprockets use up some of the chain, so $ D $ can't be larger.
+	\end{itemize}
 	
-	When working from an approximate C-C, the calculator first plugs the approximate distance into (\ref{L}) and divides by $ p $ to get the (non-whole) number of links it would take. That is rounded as chosen to a multiple of the \textbf{Multiple of} value to get $ \ell $, which is then solved as above.
+	After 50 steps, the range becomes smaller than the computer's number precision allows.\\
 	
+	When working from an approximate C-C, the calculator first plugs the approximate distance into (\ref{L}) and divides by $ p $ to get the (non-whole) number of links it would take. That is rounded as chosen to a multiple of the \textbf{Multiple of} value to get $ \ell $, which is then solved as above.\\
+	
+	The result can still be a $ D $ where the sprockets overlap, so clearance is checked separately.
+
 	\blfootnote{The derivation of this algorithm is based on work done by Clem McKown of FRC team 1640.}
 	
 	

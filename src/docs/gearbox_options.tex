@@ -33,7 +33,7 @@
 	\vspace{0.5cm}
 	\normalsize
 	
-	This calculator finds sets of off-the-shelf gears that make the overall ratio you want, within the size and spacing limits you set. Everything updates as soon as you change a value; a blank limit means no limit.\\
+	This calculator finds sets of off-the-shelf gears that make the overall ratio you want, within the size and spacing limits you set.\\
 
 	Gear lists are taken from the websites of WCP, REV and AndyMark (last updated 12/23/2026). All gears are 20 DP ($ dp = 20 $), with various bores. A gear listed as e.g. \texttt{10(12)} has 10 teeth but is profile shifted to the size of a 12-tooth gear: its teeth count for the ratio, and its size tooth count $ n $ (the number in parentheses) is used for every diameter and distance below.
 
@@ -56,7 +56,11 @@
 	\begin{equation}
 		\text{ratio} = \frac{N_2}{N_1} \cdot \frac{N_4}{N_3} \quad \text{(two stages)}, \qquad \text{ratio} = \frac{N_4}{N_1} \quad \text{(one stage)}
 	\end{equation}
-	A gearbox is kept when its ratio is within the max deviation of the ratio you want, $ R $: $ R \cdot (1 - \tfrac{\text{dev}}{100}) \le \text{ratio} \le R \cdot (1 + \tfrac{\text{dev}}{100}) $. With no deviation, only exact matches are shown.\\
+	A gearbox is kept when its ratio is within the max deviation of $ R $, the ratio you want:
+	
+	\begin{equation}
+		R \cdot (1 - \tfrac{\text{dev}}{100}) \le \text{ratio} \le R \cdot (1 + \tfrac{\text{dev}}{100})
+	\end{equation}
 
 	The center-to-center distance between two mating gears $ x $ and $ y $ and a gear's outer diameter are:
 	\begin{equation}
@@ -70,10 +74,6 @@
 	\textbf{Clear axle 1} checks the small cluster gear against the input axle ($ \text{clearance}_{321} $), and \textbf{Clear axle 4} the large cluster gear against the output axle ($ \text{clearance}_{234} $). A gearbox is dropped when its clearance is less than the radius of the axle: for \textbf{Axle Bore} that is half the bore of the input (or output) gear type (for hex, its diameter across the corners, e.g. 0.577" for 1/2" Hex); for \textbf{Custom}, half the \textbf{Axle 1/4 diam.} you enter. \textbf{None} skips the check. The default is Axle Bore for axle 4 and None for axle 1.\\
 
 	The calculator tries every combination of the allowed gears. Gearboxes are sorted by how far their ratio is from the one you want, then by total size (the sum of $ n^2 $ over their gears).
-
-	\section*{Results}
-
-	Results are grouped by ratio: each row shows the ratio (\textbf{Total ratio}), how far it is from the one you want (\textbf{Off by}), and the smallest gearbox with that ratio (\textbf{Gear pair 1}: input : large cluster, or input : output for one stage; \textbf{Gear pair 2}: small cluster : output). If other gearboxes have the same ratio, the \textbf{Others} button (\texttt{+N}) lists them. 
 
 	\section*{Example}
 

@@ -4,7 +4,7 @@ Found in `src/docs/*.tex` on 2026-12-25/26. The docs should explain the physics 
 
 - **Using**: ✔ = inside a "Using the Calculator" section, (✔) = an equivalent section under another name.
 - **Remove**: nothing about the calculation is lost. **Reword**: keep only the calculation fact. **Keep?**: needs a decision.
-- **Status** (Mechanism and Drivetrain only): the other eight docs have not been edited.
+- **Status** (Mechanism, Drivetrain and Projectile only): the rows of the other seven docs have not been applied.
 - Undecided **Keep?** rows: M21, G3, G5, G9, R6, R10. The suggestion for each is to keep it.
 - Not checked: text inside the diagram images.
 
@@ -120,24 +120,24 @@ This doc has no "Using" section; all of it follows the page's steps 1–4.
 | R5 | | 82 | "Each row shows… sorted closest C-C first… '(odd)'… '(teeth may hit)'…" | Reword: keep the C-C limit, half-link and 2-pitch rules |
 
 ## Projectile
-| # | Using | Line | Text | Suggest |
-|---|:-:|---|---|---|
-| P1 | ✔ | 49–54 | "Pick one of three questions" | Reword: keep what each one solves for |
-| P2 | ✔ | 68, 75 | "off unless **Include drag & spin** is checked", "off unless **Check an obstacle** is checked" | Remove; keep the variable definitions |
-| P8 | ✔ | 71 | "The obstacle check uses it too, even without drag" | Remove |
-| P3 | ✔ | 79 | "If the ball diameter is blank… the Answer card says so" | Remove |
-| P4 | ✔ | 83 | "The **Answer** card states the result… red bar… green dot… it says why" | Remove |
-| P5, P12 | | 88 | "simulate the shot step by step…", "With **Include drag & spin** checked…" | Reword: "Gravity, and optionally drag and lift, act on the ball" |
-| P13 | | 123–127 | "each time step of dt = 1 ms calculates ā…", with equations | Reword: keep the starting position and velocity, remove the step equations |
-| P14 | | 129 | "The position uses the velocity at the start of the step… this step is exact" | Remove |
-| P9 | | 131–136 | "The simulation stops when…", "The last step is then interpolated back…" | Remove; keep the arrival angle formula |
-| P10 | | 136 | "If the ball reaches the floor first, or a Falling shot tops out below h_target, there is no answer" | Keep: physics |
-| P15 | | 138 | "Without drag and spin these match the parabolic trajectory equations" | Reword: "Without drag and spin, the path is a parabola" |
-| P6 | | 215 | "the calculator says so. It then simulates the found launch… to draw it and check…" | Remove; keep "Otherwise no launch works" |
-| P16 | | 220 | "the height of the simulated path where it first reaches…" | Reword: "the height of the path at x_obs" |
-| P11 | | 220 | "(interpolated between steps)" | Remove |
-| P7 | | 220 | "If the obstacle is past the target, the Answer card says so" | Remove |
-| P17 | | 225 | "calculates the lift coefficient from the spin factor at each time step" | Reword: "C_L changes as the ball's speed changes" |
+| # | Using | Line | Text | Suggest | Status |
+|---|:-:|---|---|---|---|
+| P1 | ✔ | 49–54 | "Pick one of three questions" | Reword: keep what each one solves for | Open |
+| P2 | ✔ | 68, 75 | "off unless **Include drag & spin** is checked", "off unless **Check an obstacle** is checked" | Remove; keep the variable definitions | Open |
+| P8 | ✔ | 71 | "The obstacle check uses it too, even without drag" | Remove | Open |
+| P3 | ✔ | 79 | "If the ball diameter is blank… the Answer card says so" | Remove | Open |
+| P4 | ✔ | 83 | "The **Answer** card states the result… red bar… green dot… it says why" | Remove | Open |
+| P5, P12 | | 88 | "simulate the shot step by step…", "With **Include drag & spin** checked…" | Reword: "Gravity, and optionally drag and lift, act on the ball" | Done |
+| P13 | | 123–127 | "each time step of dt = 1 ms calculates ā…", with equations | Reword: keep the starting position and velocity, remove the step equations | Done |
+| P14 | | 129 | "The position uses the velocity at the start of the step… this step is exact" | Remove | Done |
+| P9 | | 131–136 | "The simulation stops when…", "The last step is then interpolated back…" | Remove; keep the arrival angle formula | Done |
+| P10 | | 136 | "If the ball reaches the floor first, or a Falling shot tops out below h_target, there is no answer" | Keep: physics | Kept |
+| P15 | | 138 | "Without drag and spin these match the parabolic trajectory equations" | Reword: "Without drag and spin, the path is a parabola" | Done |
+| P6 | | 215 | "the calculator says so. It then simulates the found launch… to draw it and check…" | Remove; keep "Otherwise no launch works" | Done |
+| P16 | | 220 | "the height of the simulated path where it first reaches…" | Reword: "the height of the path at x_obs" | Done |
+| P11 | | 220 | "(interpolated between steps)" | Remove | Done |
+| P7 | | 220 | "If the obstacle is past the target, the Answer card says so" | Remove | Done |
+| P17 | | 225 | "calculates the lift coefficient from the spin factor at each time step" | Reword: "C_L changes as the ball's speed changes" | Done |
 
 ## Pneumatics
 | # | Using | Line | Text | Suggest |

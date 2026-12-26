@@ -85,7 +85,7 @@
 	
 	\section*{How High Is My Shot at a Distance? / How Far to Reach a Height?}
 	
-	These two questions simulate the shot step by step from its launch until it reaches the target or hits the floor. With \textbf{Include drag \& spin} checked, the simulation adds air drag and backspin lift (Magnus force) on a round ball; otherwise only gravity acts.\\
+	These two questions simulate the shot from its launch to the target. Gravity, and optionally air drag and backspin lift (Magnus force), act on the ball.\\
 	
 	We have a ball of radius $ r $ and mass $ m $, moving at velocity $ \bar{v} $ with backspin $ \bar{\omega} $. The ball has cross-sectional area $ A_c = \pi r^2 $, and drag and lift coefficients $ C_D $ and $ C_L $ respectively. There are three forces acting on the ball: the gravity force $ F_g $, drag force $ F_D $, and lift force $ F_L $. In vector form:
 	\begin{equation}
@@ -120,22 +120,19 @@
 		\end{aligned}
 	\end{gather}
 	\\
-	Starting at $ \bar{x} = (0, h_0) $ with $ \bar{v} = v_0 \angle \theta_0 $, each time step of $ dt = 1 $ ms calculates $ \bar{a} $ from the current velocity, then moves the ball:
+	The ball starts at $ \bar{x}(0) = (0, h_0) $ with velocity $ \bar{v}(0) = v_0 \angle \theta_0 $. Its velocity and position over time are:
 	\begin{equation}
-		\bar{v}_{i+1} = \bar{v}_i + \bar{a} \cdot dt \qquad\implies\qquad
-		\bar{x}_{i+1} = \bar{x}_{i} + \bar{v}_i \cdot dt + \tfrac{1}{2} \bar{a} \cdot dt^2
+		\bar{v}(t) = \bar{v}(0) + \int_0^t \bar{a} \ dt \qquad\qquad
+		\bar{x}(t) = \bar{x}(0) + \int_0^t \bar{v} \ dt
 	\end{equation}
 	\\
-	The position uses the velocity at the start of the step, $ \bar{v}_i $, plus the $ \tfrac{1}{2} \bar{a} \cdot dt^2 $ term (the average of $ \bar{v}_i $ and $ \bar{v}_{i+1} $ over the step). Without drag $ \bar{a} = -g\hat{y} $ is constant, so this step is exact and the result matches the parabola.\\
-	
-	The simulation stops when it reaches the target:
+	The ball reaches the target when:
 	\begin{itemize}
-		\item \textbf{How high is my shot at a distance?} when $ x \geq d $, the target distance.
-		\item \textbf{How far to reach a height?} when $ y \geq h_{target} $ with $ v_y \geq 0 $ (Rising), or $ y \leq h_{target} $ with $ v_y \leq 0 $ (Falling).
+		\item \textbf{How high is my shot at a distance?} $ x \geq d $, the target distance.
+		\item \textbf{How far to reach a height?} $ y \geq h_{target} $ with $ v_y \geq 0 $ (Rising), or $ y \leq h_{target} $ with $ v_y \leq 0 $ (Falling).
 	\end{itemize}
-	The last step is then interpolated back to exactly $ x = d $ (or $ y = h_{target} $), and the results are read there: the height or distance, and the arrival angle $ \theta_{target} = \tan^{-1} \left( v_y / v_x \right) $. If the ball reaches the floor ($ y < 0 $) first, or a Falling shot tops out below $ h_{target} $, there is no answer.\\
 	
-	Without drag and spin these match the parabolic trajectory equations (derived in the next section), giving the height at a distance, or the distance at a height from the quadratic formula:
+	Without drag and spin, the path is a parabola (derived in the next section), giving the height at a distance, or the distance at a height from the quadratic formula:
 	\begin{gather}
 	\begin{aligned}
 		h_{target} &= h_0 + d \cdot \tan \theta_0 - \frac{g \cdot d^2}{2 v_0^2 \cos^2 \theta_0} \iff \\
@@ -212,17 +209,17 @@
 		\theta_{target} < \tan^{-1} \left( \frac{h_{target} - h_0}{d} \right)
 	\end{equation}
 	\\
-	that is, the shot must arrive pointing below the straight line from the launch point to the target. Otherwise no launch works, and the calculator says so. It then simulates the found launch (without air) to draw it and check that it does not hit the floor before the target.
+	that is, the shot must arrive pointing below the straight line from the launch point to the target. Otherwise no launch works.
 	
 	
 	\section*{Obstacle Clearance}
 	
-	The clearance is the height of the simulated path where it first reaches the obstacle's distance $ x_{obs} $ (interpolated between steps), minus the ball's radius and the obstacle's height: $ \text{Clearance} = y(x_{obs}) - r - h_{obs} $. If the obstacle is past the target, the Answer card says so.
+	The clearance is the height of the path at the obstacle's distance $ x_{obs} $, minus the ball's radius and the obstacle's height: $ \text{Clearance} = y(x_{obs}) - r - h_{obs} $.
 	
 	
 	\section*{Experimentally Determining Drag and Lift Coefficients}
 	
-	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. Topspin (a negative backspin) pushes the ball down by the same amount. These are for baseballs; a smooth ball can get much less lift. The \textbf{Avg. backspin} is assumed constant throughout the flight, and the simulation calculates the lift coefficient from the spin factor at each time step.\\
+	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. Topspin (a negative backspin) pushes the ball down by the same amount. These are for baseballs; a smooth ball can get much less lift. The \textbf{Avg. backspin} is assumed constant throughout the flight, but $ C_L $ changes as the ball's speed changes.\\
 	
 	Determining the drag coefficient is more complicated. Calculating it from the Reynolds number of the ball is not very accurate, as typical values often fall in the transition range between laminar and turbulent flow. Instead, the recommended method is experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.\\
 	

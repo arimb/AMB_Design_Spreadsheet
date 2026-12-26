@@ -33,22 +33,22 @@
 	\vspace{0.5cm}
 	\normalsize
 	
-	Use this calculator when the robot is already built and a mechanism needs a different ratio. Describe the reduction you have now and the ratio you want, and it lists every gear pair, pulley pair and sprocket pair that gives that ratio at (almost) the same center-to-center (C-C) distance, so the axles don't have to move. Everything updates as soon as a value changes.
+	Use this calculator when the robot is already built and a mechanism needs a different ratio. Describe the reduction you have now and the ratio you want, and it lists every gear pair, pulley pair, and sprocket pair that gives that ratio at (almost) the same center-to-center (C-C) distance, so the axles don't have to move.
 
 	\section*{1. Current reduction}
 	\textbf{Set by} picks how the C-C distance to keep is given:
 	\begin{itemize}
 		\item \textbf{C-C}: type the \textbf{C-C distance} in.
-		\item \textbf{Gears}: \textbf{Gear 1 teeth} $n_1$, \textbf{Gear 2 teeth} $n_2$ and \textbf{Gear DP} $DP$ (default 20). The C-C distance is
+		\item \textbf{Gears}: \textbf{Gear 1 teeth} $n_1$, \textbf{Gear 2 teeth} $n_2$ and \textbf{Gear DP} $DP$. The C-C distance is
 		\begin{equation}
 			D = \frac{n_1 + n_2}{2\,DP}\ [\text{in}]
 		\end{equation}
-		\item \textbf{Belt/chain}: \textbf{Pulley 1 teeth}, \textbf{Pulley 2 teeth}, \textbf{Belt/chain size} (teeth on the belt or links in the chain) and \textbf{Pitch}. The C-C distance is found as in the \href{https://ambcalc.com/docs/chain_belt.pdf}{Chain/Belt Calculator}: the $D$ at which the loop length below equals the belt/chain size.
+		\item \textbf{Belt/chain}: \textbf{Pulley 1 teeth}, \textbf{Pulley 2 teeth}, \textbf{Belt/chain size} (teeth on the belt or links in the chain) and \textbf{Pitch}. The C-C distance is found as in the \href{https://ambcalc.com/docs/chain_belt.pdf}{Chain/Belt Calculator}: the $D$ at which the loop length below equals the belt/chain size times the pitch.
 	\end{itemize}
-	\textbf{Max C-C deviation} (default 0.01\,in) is how far the new reduction's C-C distance may be from the current one.
+	\textbf{Max C-C deviation} is how far the new reduction's C-C distance may be from the current one.
 
 	\section*{2. New ratio}
-	\textbf{Ratio} is the reduction you want, output teeth $\div$ input teeth. A ratio below 1 (an overdrive) works too. \textbf{Max deviation} (default 5\,\%) is how far, in percent, a result's ratio may be from it.
+	\textbf{Ratio} is the reduction you want, output teeth $\div$ input teeth. A ratio below 1 (an overdrive) works too. \textbf{Max deviation} is how far, in percent, a result's ratio may be from it.
 
 	\section*{3. Parts to try (teeth)}
 	Tick each part type you can use and give the range of tooth counts to try:
@@ -72,13 +72,8 @@
 	where $R$ is the ratio and $\delta$ the max deviation in percent.
 	\begin{itemize}
 		\item \textbf{Gears} are always 20 DP here, so $D = \frac{A+B}{40}$ in.
-		\item \textbf{Belts and chains}: pitch diameters are $d_1 = \frac{A p}{\pi}$ and $d_2 = \frac{B p}{\pi}$. The loop length, in teeth or links, at C-C distance $D$ is
-		\begin{equation}
-			L(D) = \frac{2\sqrt{D^2 - \left(\frac{d_1 - d_2}{2}\right)^2} + d_1\alpha + d_2(\pi - \alpha)}{p},
-			\qquad \alpha = \cos^{-1}\!\left(\frac{d_2 - d_1}{2D}\right)
-		\end{equation}
-		The \textbf{\# Links} is $L$ at the current C-C distance, rounded to the nearest whole number. The new C-C distance is the $D$ at which $L(D)$ equals that whole number (found by bisection). Pairs whose pulleys or sprockets would overlap, $D \le \frac{d_1 + d_2}{2}$, are left out.
+		\item \textbf{Belts and chains}: pitch radii are $r_1 = \frac{A p}{2\pi}$ and $r_2 = \frac{B p}{2\pi}$. The loop length at C-C distance $D$ is the same as in the \href{https://ambcalc.com/docs/chain_belt.pdf}{Chain/Belt Calculator}.
 	\end{itemize}
-	A pair is listed if its C-C distance is within the max C-C deviation of the current one. Each row shows the \textbf{Type}, \textbf{Input} and \textbf{Output} teeth, \textbf{Ratio} ($B/A$), \textbf{\# Links}, \textbf{C-C} and \textbf{C-C deviation} (new C-C minus current: positive means the axles must move apart). The rows are sorted closest C-C first. An odd number of chain links is marked ``(odd)'': that chain needs a half link. ``(teeth may hit)'' marks pulleys or sprockets less than 2 pitches apart: check them in CAD. C-C values are shown in the unit of the step 1 C-C field.
+	A pair is listed if its C-C distance is within the max C-C deviation of the current one. 
 
 \end{document}
