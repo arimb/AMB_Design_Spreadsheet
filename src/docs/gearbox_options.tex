@@ -1,28 +1,5 @@
 \documentclass[a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[intlimits]{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage[export]{adjustbox}
-\usepackage{graphicx}
-\setlength{\parindent}{0pt}
-\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
-\usepackage{float}
-\usepackage{multicol}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{cancel}
-\usepackage{bm}
-\usepackage{hyperref}
-\setcounter{tocdepth}{1}
-\usepackage[titletoc]{appendix}
-\hypersetup{
-	colorlinks=true,
-	linkcolor=blue,
-	filecolor=blue,
-	urlcolor=blue,
-}
+\input{preamble}
 
 \begin{document}
 	
@@ -33,11 +10,11 @@
 	\vspace{0.5cm}
 	\normalsize
 	
-	This calculator finds sets of off-the-shelf gears that make the overall ratio you want, within the size and spacing limits you set.\\
+	This calculator finds sets of off-the-shelf gears that make the overall ratio you want, within the size and spacing limits you set.
 
 	Gear lists are taken from the websites of WCP, REV and AndyMark (last updated 12/23/2026). All gears are 20 DP ($ dp = 20 $), with various bores. A gear listed as e.g. \texttt{10(12)} has 10 teeth but is profile shifted to the size of a 12-tooth gear: its teeth count for the ratio, and its size tooth count $ n $ (the number in parentheses) is used for every diameter and distance below.
 
-	\section*{Steps}
+	\section*{Using the Calculator}
 
 	\begin{enumerate}
 		\item \textbf{Goal}: the gear \textbf{Sources} to use, the \textbf{Total ratio} you want, the \textbf{Max deviation} (\%) allowed from it, and the number of \textbf{Stages}. One stage: the input gear drives the output gear. Two stages (default): the input gear drives the large cluster gear, and the small cluster gear on the same shaft drives the output gear.
@@ -57,7 +34,6 @@
 		\text{ratio} = \frac{N_2}{N_1} \cdot \frac{N_4}{N_3} \quad \text{(two stages)}, \qquad \text{ratio} = \frac{N_4}{N_1} \quad \text{(one stage)}
 	\end{equation}
 	A gearbox is kept when its ratio is within the max deviation of $ R $, the ratio you want:
-	
 	\begin{equation}
 		R \cdot (1 - \tfrac{\text{dev}}{100}) \le \text{ratio} \le R \cdot (1 + \tfrac{\text{dev}}{100})
 	\end{equation}
@@ -71,7 +47,7 @@
 	\begin{equation}
 		\text{clearance}_{xyz} = d_{yz} - \tfrac{1}{2} OD_x
 	\end{equation}
-	\textbf{Clear axle 1} checks the small cluster gear against the input axle ($ \text{clearance}_{321} $), and \textbf{Clear axle 4} the large cluster gear against the output axle ($ \text{clearance}_{234} $). A gearbox is dropped when its clearance is less than the radius of the axle: for \textbf{Axle Bore} that is half the bore of the input (or output) gear type (for hex, its diameter across the corners, e.g. 0.577" for 1/2" Hex); for \textbf{Custom}, half the \textbf{Axle 1/4 diam.} you enter. \textbf{None} skips the check.\\
+	\textbf{Clear axle 1} checks the small cluster gear against the input axle ($ \text{clearance}_{321} $), and \textbf{Clear axle 4} the large cluster gear against the output axle ($ \text{clearance}_{234} $). A gearbox is dropped when its clearance is less than the radius of the axle: for \textbf{Axle Bore} that is half the bore of the input (or output) gear type (for hex, its diameter across the corners, e.g. 0.577" for 1/2" Hex); for \textbf{Custom}, half the \textbf{Axle 1/4 diam.} you enter. \textbf{None} skips the check.
 
 	The calculator tries every combination of the allowed gears. Gearboxes are sorted by how far their ratio is from the one you want, then by total size (the sum of $ n^2 $ over their gears).
 
@@ -84,15 +60,15 @@
 		\includegraphics[width=0.8\linewidth]{gearbox_options_layout}
 	\end{figure}
 
-	First, we enter a \textbf{Total ratio} of 7:1 and allow up to 1\% \textbf{Max deviation}. For this example we only use gears from WCP, so we uncheck REV and AM, and keep \textbf{Stages} at Two.\\
+	First, we enter a \textbf{Total ratio} of 7:1 and allow up to 1\% \textbf{Max deviation}. For this example we only use gears from WCP, so we uncheck REV and AM, and keep \textbf{Stages} at Two.
 
-	Our motor is a Falcon 500, so the input gear \textbf{Type} is ``Falcon Gear''. We want the motor gear to fit through the mounting boss hole so the motor can be easily removed, so we set its \textbf{Max diameter} to 0.75". The cluster and output gears are ``1/2" Hex''.\\
+	Our motor is a Falcon 500, so the input gear \textbf{Type} is ``Falcon Gear''. We want the motor gear to fit through the mounting boss hole so the motor can be easily removed, so we set its \textbf{Max diameter} to 0.75". The cluster and output gears are ``1/2" Hex''.
 
-	In our gearbox, the cluster gear bearing sticks out the same side of the plate as the motors, so they must not interfere. The motor body's diameter is 2.36", and the bearing's is 1.125", so the minimum distance between their centers is $ \frac{1}{2} \left( 2.36+1.125 \right) \approx 1.75 $". That is our \textbf{Min C-C 1--2}.\\
+	In our gearbox, the cluster gear bearing sticks out the same side of the plate as the motors, so they must not interfere. The motor body's diameter is 2.36", and the bearing's is 1.125", so the minimum distance between their centers is $ \frac{1}{2} \left( 2.36+1.125 \right) \approx 1.75 $". That is our \textbf{Min C-C 1--2}.
 
-	The motor sits outside the gearbox, so it cannot hit the small cluster gear (as it could if the gearbox were ``flipped'' with the motors inside), and \textbf{Clear axle 1} stays None. However, the output shaft runs under the large cluster gear. If that part of the shaft were bare, \textbf{Clear axle 4} = Axle Bore would do; here it carries a hex spacer with a 0.75" outer diameter, so we set \textbf{Clear axle 4} to Custom with an \textbf{Axle 4 diam.} of 0.75".\\
+	The motor sits outside the gearbox, so it cannot hit the small cluster gear (as it could if the gearbox were ``flipped'' with the motors inside), and \textbf{Clear axle 1} stays None. However, the output shaft runs under the large cluster gear. If that part of the shaft were bare, \textbf{Clear axle 4} = Axle Bore would do; here it carries a hex spacer with a 0.75" outer diameter, so we set \textbf{Clear axle 4} to Custom with an \textbf{Axle 4 diam.} of 0.75".
 
-	The output gear must be smaller than the 4" wheel so it does not hit the ground; for some margin we set its \textbf{Max diameter} to 3.5". To limit the size of the gearbox, we also set the large cluster gear's \textbf{Max teeth} to 60.\\
+	The output gear must be smaller than the 4" wheel so it does not hit the ground; for some margin we set its \textbf{Max diameter} to 3.5". To limit the size of the gearbox, we also set the large cluster gear's \textbf{Max teeth} to 60.
 
 	The calculator finds 49 gearboxes at 30 ratios. The first rows are:
 
@@ -103,7 +79,7 @@
 			7 : 1 & exact & 10(12) : 60 & 36 : 42 & +4 \\
 			7.008 : 1 & +0.12\% & 12 : 58 & 40 : 58 & +1 \\
 			7.013 : 1 & +0.19\% & 11(12) : 60 & 42 : 54 & \\
-			6.984 : 1 & $-$0.23\% & 9(10) : 60 & 42 : 44 & \\
+			6.984 : 1 & $ - $0.23\% & 9(10) : 60 & 42 : 44 & \\
 			7.016 : 1 & +0.23\% & 8(10) : 60 & 62 : 58 & \\
 		\end{tabular}
 	\end{center}

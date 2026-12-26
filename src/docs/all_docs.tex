@@ -1,39 +1,10 @@
 % ALL DOCS button (index.html): every calculator doc as one document, with a title page and linked contents.
-% Reads the docs/<page>.tex sources directly (docmute skips their preambles), so a package or macro
-% added to one of their preambles must be added here too.
-% Rebuild after any docs/<page>.tex changes: latexmk -pdf all_docs.tex && latexmk -c all_docs.tex
+% Reads the docs/<page>.tex sources directly: docmute skips everything above their \begin{document}.
+% Rebuild all PDFs after any change: npm run docs
 \documentclass[a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[intlimits]{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage[export]{adjustbox}
-\usepackage{graphicx}
-\setlength{\parindent}{0pt}
-\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
-\usepackage{float}
-\usepackage{multicol}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{cancel}
-\usepackage{bm}
+\input{preamble}
 \usepackage{docmute}
-\usepackage{hyperref}
-\hypersetup{
-	colorlinks=true,
-	linkcolor=blue,
-	filecolor=blue,
-	urlcolor=blue,
-	pdftitle={AMB Robotics Calculator Documentation},
-}
-
-\newcommand\blfootnote[1]{%
-	\begingroup
-	\renewcommand\thefootnote{}\footnote{#1}%
-	\addtocounter{footnote}{-1}%
-	\endgroup
-}
+\hypersetup{pdftitle={AMB Robotics Calculator Documentation}}
 
 % \calculator{contents entry}{file}: starts a calculator on a new page. Equations count from 1 in
 % each, as in its own PDF; \theHequation keeps their link targets unique.
@@ -64,7 +35,7 @@
 \setcounter{page}{2} % titlepage restarts at 1; match the PDF viewer's page number
 
 % small and tight so the contents fit on one page
-{\hypersetup{linkcolor=black}\small\linespread{0.92}\selectfont\tableofcontents}
+{\hypersetup{linkcolor=black}\small\linespread{0.92}\selectfont\setlength{\parskip}{0pt}\tableofcontents}
 
 % The docs only use \section*, which LaTeX leaves out of the contents: list each one.
 \let\plainsection\section

@@ -1,35 +1,5 @@
 \documentclass[a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[intlimits]{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage[export]{adjustbox}
-\usepackage{graphicx}
-\setlength{\parindent}{0pt}
-\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
-\usepackage{float}
-\usepackage{multicol}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{cancel}
-\usepackage{bm}
-\usepackage{hyperref}
-\setcounter{tocdepth}{1}
-\usepackage[titletoc]{appendix}
-\hypersetup{
-	colorlinks=true,
-	linkcolor=blue,
-	filecolor=blue,
-	urlcolor=blue,
-}
-
-\newcommand\blfootnote[1]{%
-	\begingroup
-	\renewcommand\thefootnote{}\footnote{#1}%
-	\addtocounter{footnote}{-1}%
-	\endgroup
-}
+\input{preamble}
 
 \begin{document}
 	
@@ -66,7 +36,7 @@
 	
 	The magnetic torque of a motor is proportional to its current $ I $. Part of it, $ k_T I_f $, is lost to the motor's own friction. That is the torque it makes at its free current $ I_f $, when it drives nothing. What is left on the shaft is:
 	\begin{equation}
-		T_m = k_T \left( I - I_f \right)
+		T_{motor} = k_T \left( I - I_f \right)
 	\end{equation}
 	At stall the current is $ I_s $ and the torque is $ T_s $, which gives the constant:
 	\begin{equation}
@@ -74,24 +44,24 @@
 	\end{equation}
 	With a current limit $ I_{lim} $, the largest current is the smaller of $ I_{lim} $ and $ I_s $. The most torque the motor can put on the gearbox is:
 	\begin{equation}
-		T_m = T_s \cdot \frac{\min(I_{lim}, I_s) - I_f}{I_s - I_f}
+		T_{motor} = T_s \cdot \frac{\min(I_{lim}, I_s) - I_f}{I_s - I_f}
 	\end{equation}
 	
 	\section*{Load Margin}
 	
 	A stage that divides the speed by $ r $ multiplies the torque by $ r $, because the power going in and out is the same. This ignores losses, so the real torque is a little lower and the check is a little strict. The torque at the output of stage $ k $ is:
 	\begin{equation}
-		T_k = T_m \cdot R_k
+		T_k = T_{motor} \cdot R_k
 	\end{equation}
 	Manufacturers rate each stage by the torque $ T_{max,k} $ at its output. The output shaft carries the torque of the last stage. The margin is the smallest ratio of rating to torque among all the stages and the shaft:
 	\begin{equation}
-		\text{margin} = \min \left( \frac{T_{max,1}}{T_1}, \; \frac{T_{max,2}}{T_2}, \; \ldots, \; \frac{T_{max,shaft}}{T_m R} \right)
+		\text{margin} = \min \left( \frac{T_{max,1}}{T_1}, \; \frac{T_{max,2}}{T_2}, \; \ldots, \; \frac{T_{max,shaft}}{T_{motor} R} \right)
 	\end{equation}
 	The part with the smallest value fails first. A margin of at least 1.1 passes. VersaPlanetary passes at 1, because VEX's ratings already include a safety factor of 1.2.
 	
 	\section*{Stage Order}
 	
-	The last stage carries the full torque $ T_m R $. The stage before it carries that divided by the ratio of the last stage:
+	The last stage carries the full torque $ T_{motor} R $. The stage before it carries that divided by the ratio of the last stage:
 	\begin{equation}
 		T_{k-1} = \frac{T_k}{r_k}
 	\end{equation}

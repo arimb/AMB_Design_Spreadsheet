@@ -1,35 +1,5 @@
 \documentclass[a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[intlimits]{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage[export]{adjustbox}
-\usepackage{graphicx}
-\setlength{\parindent}{0pt}
-\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
-\usepackage{float}
-\usepackage{multicol}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{cancel}
-\usepackage{bm}
-\usepackage{hyperref}
-\setcounter{tocdepth}{1}
-\usepackage[titletoc]{appendix}
-\hypersetup{
-	colorlinks=true,
-	linkcolor=blue,
-	filecolor=blue,
-	urlcolor=blue,
-}
-
-\newcommand\blfootnote[1]{%
-	\begingroup
-	\renewcommand\thefootnote{}\footnote{#1}%
-	\addtocounter{footnote}{-1}%
-	\endgroup
-}
+\input{preamble}
 
 \begin{document}
 	
@@ -41,8 +11,7 @@
 	\normalsize
 	
 	This calculator plans the flight of a game piece launched by a shooter: where the shot goes from a given launch, or what launch reaches a given target. Heights are measured from the floor, distances along the floor from the launch point, and all angles in degrees up from horizontal (negative when coming down).
-	
-	
+
 	\section*{Using the Calculator}
 	
 	\begin{enumerate}
@@ -81,11 +50,10 @@
 	\end{enumerate}
 	
 	The \textbf{Answer} card states the result in a sentence and draws the shot (equal scales on both axes, the floor along the bottom, the obstacle as a red bar, the target as a green dot). When there is no answer it says why: the shot lands before the target distance, it never gets up to the target height (its highest point is given), it starts above the height so never reaches it while rising, or no launch can arrive at the requested angle.
-	
-	
+
 	\section*{How High Is My Shot at a Distance? / How Far to Reach a Height?}
 	
-	These two questions simulate the shot from its launch to the target. Gravity, and optionally air drag and backspin lift (Magnus force), act on the ball.\\
+	These two questions simulate the shot from its launch to the target. Gravity, and optionally air drag and backspin lift (Magnus force), act on the ball.
 	
 	We have a ball of radius $ r $ and mass $ m $, moving at velocity $ \bar{v} $ with backspin $ \bar{\omega} $. The ball has cross-sectional area $ A_c = \pi r^2 $, and drag and lift coefficients $ C_D $ and $ C_L $ respectively. There are three forces acting on the ball: the gravity force $ F_g $, drag force $ F_D $, and lift force $ F_L $. In vector form:
 	\begin{equation}
@@ -101,8 +69,7 @@
 		F_L = \frac{1}{2} \rho \left| \bar{v} \right|^2 A_c C_L \left( \hat{\omega} \times \hat{v} \right)
 		= \frac{\pi}{2} \rho r^2 v^2 C_L \left( \hat{\omega} \times \hat{v} \right)
 	\end{equation}
-	\\
-	where $ \rho = 1.184\ \frac{\text{kg}}{\text{m}^3} $ is the air density (at 25$^\circ$C) and $ g = 9.8\ \frac{\text{m}}{\text{s}^2} $. $ C_L $ comes from the backspin (see the last section).\\
+	where $ \rho = 1.184\ \frac{\text{kg}}{\text{m}^3} $ is the air density (at 25$^\circ$C) and $ g = 9.8\ \frac{\text{m}}{\text{s}^2} $. $ C_L $ comes from the backspin (see the last section).
 	
 	We will define $ \theta_v $ as the angle of $ \hat{v} $ counter-clockwise relative to $ + \hat{x} $. So we can combine the $ x $ and $ y $ components of all the forces:
 	\begin{gather}
@@ -119,13 +86,11 @@
 			&= \frac{\pi}{2} \rho r^2 v \left( C_L \cdot v_x - C_D \cdot v_y \right) - mg
 		\end{aligned}
 	\end{gather}
-	\\
 	The ball starts at $ \bar{x}(0) = (0, h_0) $ with velocity $ \bar{v}(0) = v_0 \angle \theta_0 $. Its velocity and position over time are:
 	\begin{equation}
 		\bar{v}(t) = \bar{v}(0) + \int_0^t \bar{a} \ dt \qquad\qquad
 		\bar{x}(t) = \bar{x}(0) + \int_0^t \bar{v} \ dt
 	\end{equation}
-	\\
 	The ball reaches the target when:
 	\begin{itemize}
 		\item \textbf{How high is my shot at a distance?} $ x \geq d $, the target distance.
@@ -139,16 +104,14 @@
 		d &= \frac{v_0^2 \cos^2 \theta_0}{g} \left( \tan \theta_0 \pm \sqrt{\tan^2 \theta_0 - \frac{2g}{v_0^2 \cos^2 \theta_0} \left( h_{target} - h_0 \right) } \right)
 	\end{aligned}
 	\end{gather}
-	\\
 	where the $ - $ root is the Rising crossing and the $ + $ root the Falling one; with a negative square root argument the shot never reaches $ h_{target} $. And the arrival angle:
 	\begin{equation}
 		\theta_{target} = \tan^{-1} \left( 2\ \frac{h_{target} - h_0}{d} - \tan \theta_0 \right)
 	\end{equation}
-	
-	
+
 	\section*{What Launch Do I Need?}
 	
-	This question calculates the launch speed and angle needed to arrive at the target with the given angle, without drag or spin. \\
+	This question calculates the launch speed and angle needed to arrive at the target with the given angle, without drag or spin.
 	
 	Starting with basic projectile motion equations:
 	\begin{equation} \label{Dx}
@@ -162,82 +125,67 @@
 	\begin{equation} \label{th_target}
 		\theta_{target} = \tan^{-1} \left( \frac{v_{y, target}}{v_{x, target}} \right) = \tan^{-1} \left( \frac{v_0 \sin \theta_0 - g \cdot t}{v_0 \cos \theta_0} \right)
 	\end{equation}
-	\\
 	Solving (\ref{Dx}) for $ t = \frac{\Delta x}{v_0 \cos \theta_0} $ and substituting into (\ref{Dy}) gives:
 	\begin{equation}
 		\Delta y = \Delta x \cdot \tan \theta_0 - \frac{g \cdot \left( \Delta x \right)^2}{2 v_0^2 \cos^2 \theta_0}
 	\end{equation}
-	\\
 	And with $ \Delta x = d $ and $ \Delta y = h_{target} - h_0 $:
 	\begin{equation} \label{hf}
 		h_{target} = h_0 + d \cdot \tan \theta_0 - \frac{g \cdot d^2}{2 v_0^2 \cos^2 \theta_0}
 	\end{equation}
-	\\
 	Substituting $ t $ from (\ref{Dx}) into (\ref{th_target}):
 	\begin{equation} \label{dtan}
 		\theta_{target} = \tan^{-1} \left( \frac{v_0 \sin \theta_0 - g \cdot \frac{\Delta x}{v_0 \cos \theta_0}}{v_0 \cos \theta_0} \right)
 		 = \tan^{-1} \left( \tan \theta_0 - \frac{g \cdot d}{v_0^2 \cos^2 \theta_0} \right)
 	\end{equation}
-	\\
 	Further substituting in (\ref{hf}), which gives $ \frac{g \cdot d}{v_0^2 \cos^2 \theta_0} = 2 \tan \theta_0 - 2 \frac{h_{target} - h_0}{d} $, and simplifying gives:
 	\begin{equation}
 		\theta_{target} = \tan^{-1} \left( 2 \frac{h_{target} - h_0}{d} - \tan \theta_0 \right)
 	\end{equation}
-	\\
 	Which can easily be solved for $ \theta_0 $:
 	\begin{equation}
 		\theta_0 = \tan^{-1} \left( 2 \frac{h_{target} - h_0}{d} - \tan \theta_{target} \right)
 	\end{equation}
-	\\
 	We can then substitute this $ \theta_0 $ back into (\ref{dtan}):
 	\begin{equation}
 		\tan \theta_{target} - \tan \theta_0 = - \frac{g \cdot d}{v_0^2 \cos^2 \theta_0}
 	\end{equation}
-	\\
 	The right side is negative for any real launch, so $ \tan \theta_0 - \tan \theta_{target} > 0 $. Multiplying by $ -1 $ and solving for $ v_0 $:
 	\begin{equation}
 		v_0 = \sec \theta_0 \cdot \sqrt{\frac{g \cdot d}{\tan \theta_0 - \tan \theta_{target}}}
 	\end{equation}
-	\\
 	The square root needs $ \tan \theta_0 > \tan \theta_{target} $. With $ \tan \theta_0 $ from above,
 	\begin{equation}
 		\tan \theta_0 - \tan \theta_{target} = 2 \left( \frac{h_{target} - h_0}{d} - \tan \theta_{target} \right)
 	\end{equation}
-	\\
 	so this works out to
 	\begin{equation}
 		\theta_{target} < \tan^{-1} \left( \frac{h_{target} - h_0}{d} \right)
 	\end{equation}
-	\\
 	that is, the shot must arrive pointing below the straight line from the launch point to the target. Otherwise no launch works.
-	
-	
+
 	\section*{Obstacle Clearance}
 	
 	The clearance is the height of the path at the obstacle's distance $ x_{obs} $, minus the ball's radius and the obstacle's height: $ \text{Clearance} = y(x_{obs}) - r - h_{obs} $.
-	
-	
+
 	\section*{Experimentally Determining Drag and Lift Coefficients}
 	
-	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. Topspin (a negative backspin) pushes the ball down by the same amount. These are for baseballs; a smooth ball can get much less lift. The \textbf{Avg. backspin} is assumed constant throughout the flight, but $ C_L $ changes as the ball's speed changes.\\
+	For the lift coefficient, we can use experiments done at the University of Illinois. They defined a dimensionless quantity called the spin factor, $ s = \frac{r \cdot \omega}{v} $, based on the ball's rotational and linear velocities $ \omega $ and $ v $. They found that the lift coefficient is directly related to this parameter, following $ C_L = 1.6 s $ for $ s < 0.1 $ and $ C_L = 0.6 s + 0.1 $ for $ s > 0.1 $. Topspin (a negative backspin) pushes the ball down by the same amount. These are for baseballs; a smooth ball can get much less lift. The \textbf{Avg. backspin} is assumed constant throughout the flight, but $ C_L $ changes as the ball's speed changes.
 	
-	Determining the drag coefficient is more complicated. Calculating it from the Reynolds number of the ball is not very accurate, as typical values often fall in the transition range between laminar and turbulent flow. Instead, the recommended method is experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.\\
+	Determining the drag coefficient is more complicated. Calculating it from the Reynolds number of the ball is not very accurate, as typical values often fall in the transition range between laminar and turbulent flow. Instead, the recommended method is experimental testing by dropping the ball off a high surface of known height and measuring the time it takes to hit the ground.
 	
-	We will define a constant $ \alpha = \frac{\pi}{2 m} \rho r^2 C_D  $. In this case, the motion equation is:
+	We will define a constant $ \alpha = \frac{\pi}{2 m} \rho r^2 C_D $. In this case, the motion equation is:
 	\begin{equation}
 		m a = m \frac{dv}{dt} = \sum F = F_D - F_g = \alpha m v^2 (t) - m g
 	\end{equation}
-	\\
 	This differential equation can be solved for $ v(t) $ with initial condition $ v(0) = 0 $:
 	\begin{equation}
 		v(t) = -\sqrt{\frac{g}{\alpha}} \tanh \left( \sqrt{\alpha g} \cdot t \right)
 	\end{equation}
-	\\
 	This can then be integrated with initial condition $ x(0) = h $ to get the position equation:
 	\begin{equation}
 		x(t) = h - \frac{1}{\alpha} \ln \left( \cosh \left( \sqrt{g \alpha} \cdot t \right) \right)
 	\end{equation}
-	\\
 	So solving for the time the ball hits the ground, $ x(t) = 0 $, gives:
 	\begin{equation}
 		t = \frac{1}{\sqrt{g \alpha}} \cosh^{-1} \left( \exp \left( \alpha \cdot h \right) \right)
@@ -255,12 +203,8 @@
 	\begin{equation}
 		C_D = \frac{2\alpha \cdot m}{\pi \rho \cdot r^2}
 	\end{equation}
-	\\
 	Where $ m $ is the ball's mass, $ r $ is its radius, and $ \rho $ is the density of air ($ 1.184\ \frac{\text{kg}}{\text{m}^3} $, as the calculator uses). Note that all of the units in the equation should match so that $ C_D $ is a dimensionless parameter.
-	
-	
+
 	\blfootnote{The equations in this calculator are based in part by work done by the \href{http://baseball.physics.illinois.edu/ajpfeb08.pdf}{University of Illinois Department of Physics}}
-	
-	
-	
+
 \end{document}

@@ -1,28 +1,5 @@
 \documentclass[a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[intlimits]{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage[export]{adjustbox}
-\usepackage{graphicx}
-\setlength{\parindent}{0pt}
-\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
-\usepackage{float}
-\usepackage{multicol}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{cancel}
-\usepackage{bm}
-\usepackage{hyperref}
-\setcounter{tocdepth}{1}
-\usepackage[titletoc]{appendix}
-\hypersetup{
-	colorlinks=true,
-	linkcolor=blue,
-	filecolor=blue,
-	urlcolor=blue,
-}
+\input{preamble}
 
 \begin{document}
 
@@ -37,19 +14,19 @@
 
 	\section*{Using the Calculator}
 
-	\textbf{1. What are you building?} Pick Arm, Elevator, Flywheel / Shooter, Winch / Climber, Intake / Roller or Custom. This fills in starting values. \\
+	\textbf{1. What are you building?} Pick Arm, Elevator, Flywheel / Shooter, Winch / Climber, Intake / Roller or Custom. This fills in starting values.
 
-	\textbf{2. What's driving it?} The \textbf{Motor}, \textbf{Number of motors} $ n $, \textbf{Current limit per motor} $ I_{lim} $, \textbf{Applied voltage} $ V $ and \textbf{Gearbox efficiency} $ \eta $. The motor's free speed, stall torque, free current and stall current are under \textbf{Motor specs}; pick the ``Custom'' motor to type your own. \\
+	\textbf{2. What's driving it?} The \textbf{Motor}, \textbf{Number of motors} $ n $, \textbf{Current limit per motor} $ I_{lim} $, \textbf{Applied voltage} $ V $ and \textbf{Gearbox efficiency} $ \eta $. The motor's free speed, stall torque, free current and stall current are under \textbf{Motor specs}; pick the ``Custom'' motor to type your own.
 
-	\textbf{3. Tell us about it.} The calculator models every mechanism as a mass $ m $ sitting at a radius $ r $, with a constant load force $ F $ pushing back at that radius. For Custom you enter the \textbf{Radius}, \textbf{Mass} and \textbf{Load Force} directly; the other types ask for real measurements and convert them (see Mechanism Types below). Then set the \textbf{Goal}: \textit{move a distance} (with \textit{At the end it should}: \textit{still be moving fast} or \textit{come to a stop}) or \textit{reach a speed}. Flywheels and rollers always use a speed. Rotation and straight-line goals are linked by $ x = r \theta $ and $ v = r \omega $. \\
+	\textbf{3. Tell us about it.} The calculator models every mechanism as a mass $ m $ sitting at a radius $ r $, with a constant load force $ F $ pushing back at that radius. For Custom you enter the \textbf{Radius}, \textbf{Mass} and \textbf{Load Force} directly; the other types ask for real measurements and convert them (see Mechanism Types below). Then set the \textbf{Goal}: \textit{move a distance} (with \textit{At the end it should}: \textit{still be moving fast} or \textit{come to a stop}) or \textit{reach a speed}. Flywheels and rollers always use a speed. Rotation and straight-line goals are linked by $ x = r \theta $ and $ v = r \omega $.
 
-	\textbf{4. Your gear ratio.} The calculator recommends a ratio and fills it in. You can type your own \textbf{Gear ratio}, click the graph, use \textbf{use recommended}, or build one under \textbf{Build it from gears} (each stage is driving teeth : driven teeth; the total is the product of driven/driving). Below the ratio, checks tell you whether it reaches the goal, can move the load, stays under the current limit, and is reasonably efficient. Links open Gearbox Options and Planetary Gearbox with the ratio filled in. \\
+	\textbf{4. Your gear ratio.} The calculator recommends a ratio and fills it in. You can type your own \textbf{Gear ratio}, click the graph, use \textbf{use recommended}, or build one under \textbf{Build it from gears} (each stage is driving teeth : driven teeth; the total is the product of driven/driving). Below the ratio, checks tell you whether it reaches the goal, can move the load, stays under the current limit, and is reasonably efficient. Links open Gearbox Options and Planetary Gearbox with the ratio filled in.
 
-	Below that are feedforward estimates, a graph of the time to reach the goal at each ratio, a graph of the motion at your ratio, and \textbf{Show me the details}, which lists the steady-state results, the \textbf{MAX POWER}, \textbf{MAX EFFICIENCY} and \textbf{STALL} ratio buttons, and graphs of the steady-state results at every ratio. You can also type a speed, current, stall load or stall voltage there to get the gear ratio that gives it (see Solving for the Ratio). \\
+	Below that are feedforward estimates, a graph of the time to reach the goal at each ratio, a graph of the motion at your ratio, and \textbf{Show me the details}, which lists the steady-state results, the \textbf{MAX POWER}, \textbf{MAX EFFICIENCY} and \textbf{STALL} ratio buttons, and graphs of the steady-state results at every ratio. You can also type a speed, current, stall load or stall voltage there to get the gear ratio that gives it (see Solving for the Ratio).
 
 	\section*{Motor Equations}
 
-	In FRC we describe DC motors using four parameters. The free speed, $ \omega_f $, is the maximum speed the motor can spin when not mechanically connected to anything. The stall torque, $ T_s $, is the maximum torque the motor can produce when not allowed to rotate. The free current, $ I_f $, is the minimum current the motor will draw (which occurs when spinning at max speed), and the stall current, $ I_s $, is the maximum current the motor will draw (which occurs when it is not allowed to rotate). These four values are measured when the motor is given a certain voltage, called the specification voltage $ V_{spec} $. In FRC this is almost always 12 V. \\
+	In FRC we describe DC motors using four parameters. The free speed, $ \omega_f $, is the maximum speed the motor can spin when not mechanically connected to anything. The stall torque, $ T_s $, is the maximum torque the motor can produce when not allowed to rotate. The free current, $ I_f $, is the minimum current the motor will draw (which occurs when spinning at max speed), and the stall current, $ I_s $, is the maximum current the motor will draw (which occurs when it is not allowed to rotate). These four values are measured when the motor is given a certain voltage, called the specification voltage $ V_{spec} $. In FRC this is almost always 12 V.
 
 	To find the motor speed $ \omega $ and current draw $ I $ at any applied torque $ T $, we use the following equations:
 	\begin{equation} \label{w(T)}
@@ -59,12 +36,10 @@
 	\begin{equation} \label{I(T)}
 		I (T) = \left( I_s - I_f \right) \cdot \frac{T}{T_s} + I_f
 	\end{equation}
-	\\
 	The mechanical power generated by the motor $ P $ is equal to the output speed multiplied by the output torque, $ P(T) = T \cdot \omega (T) = \omega_f \left( T - \frac{T^2}{T_s} \right) $. Setting its derivative to zero, $ \frac{dP}{dT} = \omega_f \left( 1 - \frac{2T}{T_s} \right) = 0 $, we see that the maximum power $ P_{max} $ occurs at $ T = \frac{1}{2} T_s $, or:
 	\begin{equation}
 		P_{max} = \Big[ T \cdot \omega(T) \Big]_{T = \frac{1}{2} T_s} = \frac{T_s\, \omega_f}{4}
 	\end{equation}
-	\\
 	The motor efficiency, $ \eta_{motor} $, is the ratio of the output power to input power. The input power, in the form of electricity, is the voltage multiplied by the current drawn. So:
 	\begin{equation}
 		\eta_{motor} (T) = \frac{P(T)}{V \cdot I (T)}
@@ -74,28 +49,24 @@
 
 	\section*{Motor Systems}
 
-	We can combine multiple identical motors that are mechanically tied together into a motor system, with parameters derived from those of the individual motors. We will use $ \widetilde{\square} $ to denote the property of the motor system which contains $ n $ motors. When combining the motors in a gearbox, there is an imperfect power transmission; this efficiency percentage will be denoted as $ \eta $. All of the parameters scale linearly with the voltage applied to the motor, so we can adjust the parameters for the applied voltage $ V $ as well. \\
+	We can combine multiple identical motors that are mechanically tied together into a motor system, with parameters derived from those of the individual motors. We will use $ \widetilde{\square} $ to denote the property of the motor system which contains $ n $ motors. When combining the motors in a gearbox, there is an imperfect power transmission; this efficiency percentage will be denoted as $ \eta $. All of the parameters scale linearly with the voltage applied to the motor, so we can adjust the parameters for the applied voltage $ V $ as well.
 
 	The speed of the motor system is identical to the speed of each individual motor:
 	\begin{equation}
 		\widetilde{\omega}_f = \omega_f \left( \frac{V}{V_{spec}} \right)
 	\end{equation}
-	\\
 	The torque produced by the motor system is equal to the sum of the torques produced by each of the motors, multiplied by our gearbox efficiency fraction. Since all of the motors are identical:
 	\begin{equation}
 		\widetilde{T}_s = T_s \cdot n \eta \left( \frac{V}{V_{spec}} \right)
 	\end{equation}
-	\\
 	Similarly, the total current drawn by the system is equal to the sum of the individual motor currents:
 	\begin{equation}
 		\widetilde{I}_f = I_f \cdot n \left( \frac{V}{V_{spec}} \right)\ ; \qquad\qquad \widetilde{I}_s = I_s \cdot n \left( \frac{V}{V_{spec}} \right)
 	\end{equation}
-	\\
 	And plugging these into the equation for the motor efficiency:
 	\begin{equation} \label{eta_sys}
 		\widetilde{\eta}_{motor} = \frac{T \cdot \widetilde{\omega}_f \left( \widetilde{T}_s - T \right)}{V \left[ T \left( \widetilde{I}_s - \widetilde{I}_f \right) + \widetilde{T}_s \widetilde{I}_f \right]}
 	\end{equation}
-	\\
 	The current limit $ I_{lim} $ (per motor) caps the torque. By (\ref{I(T)}), torque comes only from the current above the free current, $ T = \widetilde{T}_s \frac{I - \widetilde{I}_f}{\widetilde{I}_s - \widetilde{I}_f} $, so with the total current $ n I_{lim} $ the most torque the motors can give is:
 	\begin{equation} \label{Tmax}
 		\widetilde{T}_{max} = \min \left( \widetilde{T}_s ,\ \widetilde{T}_s \frac{n I_{lim} - \widetilde{I}_f}{\widetilde{I}_s - \widetilde{I}_f} \right)
@@ -103,9 +74,9 @@
 
 	\section*{Steady-State Results}
 
-	These are the numbers under \textbf{Show me the details}, for the gear ratio $ G $ entered. All mechanisms are loaded with a constant force $ F $ at a constant radius $ r $. For linear mechanisms, the load radius is the radius of the wheel, pulley, sprocket, etc. that translates between rotational and linear movement. For rotational mechanisms, it is the perpendicular distance between the force and the axis of rotation. \\
+	These are the numbers under \textbf{Show me the details}, for the gear ratio $ G $ entered. All mechanisms are loaded with a constant force $ F $ at a constant radius $ r $. For linear mechanisms, the load radius is the radius of the wheel, pulley, sprocket, etc. that translates between rotational and linear movement. For rotational mechanisms, it is the perpendicular distance between the force and the axis of rotation.
 
-	The free speed is the mechanism's output speed when no load is connected; the loaded speed is the output speed when the load force is applied. Speeds are shown as rotation $ \omega $ and as straight-line speed $ v = r \omega $ ($ \omega $ in radians per second). They are steady-state values: the mechanism has been powered on long enough to reach its final speed, not accelerating at start-up or as the load changes. \\
+	The free speed is the mechanism's output speed when no load is connected; the loaded speed is the output speed when the load force is applied. Speeds are shown as rotation $ \omega $ and as straight-line speed $ v = r \omega $ ($ \omega $ in radians per second). They are steady-state values: the mechanism has been powered on long enough to reach its final speed, not accelerating at start-up or as the load changes.
 
 	The gear ratio makes the output turn $ G $ times slower than the motors and multiplies their torque by $ G $, so the load needs a motor-system torque of $ T = F r / G $. Putting this torque into (\ref{w(T)}) and (\ref{I(T)}) (for the motor system) and dividing the speed by $ G $ and the current by $ n $ gives:
 	\begin{align}
@@ -116,37 +87,33 @@
 		\text{Stall voltage:} &\quad V_s = \frac{F r}{T_s n \eta G} \cdot V_{spec} \label{Vs} \\
 		\text{Motor efficiency:} &\quad \eta_{motor} = \frac{F \cdot r \omega_{load}}{V \cdot n I}
 	\end{align}
-	\\
-	The stall load is the force needed to get the loaded speed to zero (i.e.\ the mechanism cannot move): setting $ \omega_{load} = 0 $ in (\ref{wload}) gives $ F_s = \widetilde{T}_s G / r $, and the calculator uses $ \widetilde{T}_{max} $ in place of $ \widetilde{T}_s $ so the stall load is the most load the motors can push at this ratio (their stall torque, or less if the current limit is lower). The stall voltage is the voltage that, when applied to the motors, would cause the loaded speed to fall to zero under the load $ F $: setting $ F r = \widetilde{T}_s G $ with $ \widetilde{T}_s = T_s n \eta \, V_s / V_{spec} $ and solving for $ V_s $ gives (\ref{Vs}). It is useful for checking that holding a load for a long time is safe for the motor. The motor efficiency is the output power $ F r \, \omega_{load} $ over the electrical power $ V \cdot n I $, the same as (\ref{eta_sys}) at $ T = F r / G $. \\
+	The stall load is the force needed to get the loaded speed to zero (i.e.\ the mechanism cannot move): setting $ \omega_{load} = 0 $ in (\ref{wload}) gives $ F_s = \widetilde{T}_s G / r $, and the calculator uses $ \widetilde{T}_{max} $ in place of $ \widetilde{T}_s $ so the stall load is the most load the motors can push at this ratio (their stall torque, or less if the current limit is lower). The stall voltage is the voltage that, when applied to the motors, would cause the loaded speed to fall to zero under the load $ F $: setting $ F r = \widetilde{T}_s G $ with $ \widetilde{T}_s = T_s n \eta \, V_s / V_{spec} $ and solving for $ V_s $ gives (\ref{Vs}). It is useful for checking that holding a load for a long time is safe for the motor. The motor efficiency is the output power $ F r \, \omega_{load} $ over the electrical power $ V \cdot n I $, the same as (\ref{eta_sys}) at $ T = F r / G $.
 
 	The checks under the ratio use these: \textit{Can move the load easily} if $ F_s \geq 1.5 F $, \textit{Barely moves the load} if $ F \leq F_s < 1.5 F $, and \textit{Won't move the load} otherwise. The current check compares $ I $ to $ I_{lim} $, and a warning appears if $ \eta_{motor} < 40\% $, saying whether a bigger or smaller ratio is more efficient. An intake with no squeeze entered has no load to compare with, so $ F_s $ is checked against rules of thumb instead: under 5 lbs a game piece could easily stall it, and under 1 lb it may not even overcome friction.
 
 	\subsection*{Characteristic Ratios}
 
-	The three buttons set three characteristic points: Stall, Max Power and Max Efficiency. Each uses $ G = T_{manip} / T_{motor} $: the torque on the mechanism, $ F r $, over the motor-system torque at that point. \\
+	The three buttons set three characteristic points: Stall, Max Power and Max Efficiency. Each uses $ G = T_{manip} / T_{motor} $: the torque on the mechanism, $ F r $, over the motor-system torque at that point.
 
 	\textbf{STALL}: at stall, the stall load is equal to the applied load ($ F_s = F $). Solving (\ref{Fs}) for $ G $ with $ F_s = F $:
 	\begin{equation}
 		G = \frac{F r}{\widetilde{T}_{max}}
 	\end{equation}
-	\\
-	Because the stall load includes the current limit, this is where the motors stall \emph{at the current limit}. \\
+	Because the stall load includes the current limit, this is where the motors stall \emph{at the current limit}.
 
 	\textbf{MAX POWER}: we know that maximum power for a single motor occurs at half of the maximum torque. Expanding this to an entire mechanism, maximum power occurs when the load is half of the (unlimited) stall load, $ F = \frac{1}{2} \widetilde{T}_s G / r $. Solving for $ G $:
 	\begin{equation}
 		G = \frac{2 F r}{\widetilde{T}_s}
 	\end{equation}
-	\\
+
 	\textbf{MAX EFFICIENCY}: to find the maximum efficiency, we take the derivative of the efficiency equation (\ref{eta_sys}) and set it equal to zero:
 	\begin{equation}
 		0 = \frac{d \widetilde{\eta}_{motor}}{dT} = \frac{\widetilde{\omega}_f \left[ \widetilde{I}_f (T - \widetilde{T}_s)^2 - \widetilde{I}_s T^2 \right]}{V \left[ \widetilde{I}_s T + \widetilde{I}_f (\widetilde{T}_s - T) \right]^2}
 	\end{equation}
-	\\
 	The numerator is zero when $ \sqrt{\widetilde{I}_f} \, (\widetilde{T}_s - T) = \sqrt{\widetilde{I}_s} \, T $ (the root with $ 0 < T < \widetilde{T}_s $). Solving for the value of $ T $ at which $ \widetilde{\eta}_{motor} $ is maximized:
 	\begin{equation}
 		T_{\eta} = \widetilde{T}_s \frac{\sqrt{\widetilde{I}_f}}{\sqrt{\widetilde{I}_s} + \sqrt{\widetilde{I}_f}}
 	\end{equation}
-	\\
 	We know that $ T_{manip} = G \cdot T_{motor} $, so we can substitute $ T_{\eta} $ for $ T_{motor} $:
 	\begin{equation}
 		G = \frac{T_{manip}}{T_{motor}} = \frac{F r}{T_{\eta}}
@@ -154,31 +121,26 @@
 		= \frac{F r}{\widetilde{T}_s} \left( 1 + \sqrt{\frac{\widetilde{I}_s}{\widetilde{I}_f}} \right)
 	\end{equation}
 
-
 \subsection*{Solving for the Ratio}
 
-Typing a free or loaded speed, a current per motor, a stall load or a stall voltage in \textbf{Show me the details} solves for the gear ratio that gives it. Each solves one equation from above for $ G $. \\
+Typing a free or loaded speed, a current per motor, a stall load or a stall voltage in \textbf{Show me the details} solves for the gear ratio that gives it. Each solves one equation from above for $ G $.
 
 For the free rotational and linear velocities, we solve (\ref{wfree}) for $ G $ to get:
 \begin{equation}
 	G = \frac{\widetilde{\omega}_f}{\omega_{free}} \qquad\qquad G = \frac{r \, \widetilde{\omega}_f}{v_{free}}
 \end{equation}
-\\
 For the loaded rotational velocity, we use (\ref{G_wload}) (in Recommended Ratio below). And for the loaded linear velocity we substitute in $ \omega_{load} = v_{load} / r $:
 \begin{equation}
 	G = \frac{r \, \widetilde{\omega}_f}{2 v_{load}} \left( 1 + \sqrt{1 - 4 \frac{F}{\widetilde{T}_s} \cdot \frac{v_{load}}{\widetilde{\omega}_f}} \right)
 \end{equation}
-\\
 For the per-motor current, we solve (\ref{current}) for $ G $: $ n I - \widetilde{I}_f = \frac{F r}{\widetilde{T}_s G} \left( \widetilde{I}_s - \widetilde{I}_f \right) $, so:
 \begin{equation}
 	G = \frac{F r}{\widetilde{T}_s} \left( \frac{\widetilde{I}_s - \widetilde{I}_f}{n I - \widetilde{I}_f} \right)
 \end{equation}
-\\
 For stall load, we solve (\ref{Fs}) for $ G $:
 \begin{equation} \label{Fs_G}
 	G = \frac{F_s r}{\widetilde{T}_{max}}
 \end{equation}
-\\
 And for stall voltage we solve (\ref{Vs}) for $ G $:
 \begin{equation}
 	G = \frac{F r}{T_s n \eta \left( \frac{V_s}{V_{spec}} \right) }
@@ -201,58 +163,48 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 	\begin{equation} \label{kirchoff}
 		V = I R + E
 	\end{equation}
-	\\
-	where $ V $ is the voltage applied to the motor, $ I $ is the current drawn by the motor, $ R $ is the armature resistance, and $ E $ is the back-emf generated by the motor, which opposes the applied voltage. The back-emf is linearly related to the motor speed according to a constant $ k_B $, so:
+	where $ V $ is the voltage applied to the motor, $ I $ is the current drawn by the motor, $ R $ is the armature resistance, and $ E $ is the back-emf generated by the motor, which opposes the applied voltage. The back-emf is linearly related to the motor speed according to a constant $ k_e $, so:
 	\begin{equation} \label{back-emf}
-		E = k_B \cdot \omega_{motor}
+		E = k_e \cdot \omega_{motor}
 	\end{equation}
-	\\
 	Plugging (\ref{back-emf}) into (\ref{kirchoff}) and solving for the motor current gives:
 	\begin{equation}
-		I = \frac{V - k_B \cdot \omega_{motor}}{R}
+		I = \frac{V - k_e \cdot \omega_{motor}}{R}
 	\end{equation}
-	\\
-	This is the current that makes torque. The motor also draws its free current $ \widetilde{I}_f $ (scaled to $ V $ as above), which only overcomes the motor's own friction and makes no torque at the output, so the total current is $ I = (V - k_B \, \omega_{motor}) / R + \widetilde{I}_f $. This current is then limited to the current limit set in the motor controller, $ n I_{lim} $ for all the motors (keeping its sign). \\
+	This is the current that makes torque. The motor also draws its free current $ \widetilde{I}_f $ (scaled to $ V $ as above), which only overcomes the motor's own friction and makes no torque at the output, so the total current is $ I = (V - k_e \, \omega_{motor}) / R + \widetilde{I}_f $. This current is then limited to the current limit set in the motor controller, $ n I_{lim} $ for all the motors (keeping its sign).
 
 	The torque generated by the motor $ T_{motor} $ is proportional to the torque-making current according to a constant $ k_T $, so:
 	\begin{equation}
 		T_{motor} = k_T \left( I - \widetilde{I}_f \right)
 	\end{equation}
-	\\
-	The motor constants come from the motor specs, measured at $ V_{spec} $ for all $ n $ motors together. At free speed with no load, $ I = I_f n $ and $ T_{motor} = 0 $, so $ V_{spec} = k_B \, \omega_f $. At stall, $ \omega_{motor} = 0 $ and $ I = I_s n $, so $ V_{spec} = (I_s - I_f) n R $ and $ T_s n \eta = k_T (I_s - I_f) n $:
+	The motor constants come from the motor specs, measured at $ V_{spec} $ for all $ n $ motors together. At free speed with no load, $ I = I_f n $ and $ T_{motor} = 0 $, so $ V_{spec} = k_e \, \omega_f $. At stall, $ \omega_{motor} = 0 $ and $ I = I_s n $, so $ V_{spec} = (I_s - I_f) n R $ and $ T_s n \eta = k_T (I_s - I_f) n $:
 	\begin{equation}
 		R = \frac{V_{spec}}{n (I_s - I_f)} \qquad
-		k_B = \frac{V_{spec}}{\omega_f} \qquad
+		k_e = \frac{V_{spec}}{\omega_f} \qquad
 		k_T = \frac{T_s \, n \eta}{n (I_s - I_f)}
 	\end{equation}
-	\\
 	The speed of the motor $ \omega_{motor} $ is $ G $ times faster than the mechanism speed $ \omega $, where $ G $ is the gear ratio between the two. The mechanism torque $ T $ is also $ G $ times greater than the motor torque $ T_{motor} $:
 	\begin{equation}
 		T = k_T G \left( I - \widetilde{I}_f \right) \qquad\qquad
-		I = \frac{V - k_B G \cdot \omega}{R} + \widetilde{I}_f
+		I = \frac{V - k_e G \cdot \omega}{R} + \widetilde{I}_f
 	\end{equation}
-	\\
 	According to Newton's second law, the angular acceleration of the system $ \alpha $ is proportional to the sum of the torques on the system $ \Sigma T $ and the mechanism's moment of inertia $ J $:
 	\begin{equation}
 		\Sigma T = T - T_{load} = J \cdot \alpha
 	\end{equation}
-	\\
 	The load torque can be represented by the load force times the applied radius:
 	\begin{equation}
 		T_{load} = F \cdot r
 	\end{equation}
-	\\
 	And the moment of inertia can be approximated as that of a point mass $ m $ at radius $ r $:
 	\begin{equation}
 		J \approx m \cdot r^2
 	\end{equation}
-	\\
 	Combining these equations gives an expression for the angular acceleration of the system, which depends only on the speed $ \omega $:
 	\begin{equation} \label{alpha}
 		\alpha (\omega) = \frac{T - T_{load}}{J} = \frac{T - F r}{m r^2}
 	\end{equation}
-	\\
-	Starting from rest ($ \theta_0 = 0 $ and $ \omega_0 = 0 $), $ \alpha = \frac{d\omega}{dt} $ and $ \omega = \frac{d\theta}{dt} $ give the speed and position over time, until the goal is reached. For \textit{come to a stop}, the motors switch to $ -V $ once the mechanism is close enough to stop at the goal with full braking current, $ \theta \geq \theta_{goal} - \omega^2 / (2 \alpha_{brake}) $ with $ \alpha_{brake} = \left[ k_T G (n I_{lim} + \widetilde{I}_f) + F r \right] / (m r^2) $; the goal counts as reached when the speed falls to zero. If the motors can't produce more torque than the load at this ratio, the goal is never reached. \\
+	Starting from rest ($ \theta_0 = 0 $ and $ \omega_0 = 0 $), $ \alpha = \frac{d\omega}{dt} $ and $ \omega = \frac{d\theta}{dt} $ give the speed and position over time, until the goal is reached. For \textit{come to a stop}, the motors switch to $ -V $ once the mechanism is close enough to stop at the goal with full braking current, $ \theta \geq \theta_{goal} - \omega^2 / (2 \alpha_{brake}) $ with $ \alpha_{brake} = \left[ k_T G (n I_{lim} + \widetilde{I}_f) + F r \right] / (m r^2) $; the goal counts as reached when the speed falls to zero. If the motors can't produce more torque than the load at this ratio, the goal is never reached.
 
 	The motion graph shows speed, position (for a distance goal), current per motor against the current limit, and acceleration (hidden until clicked in the legend) over time. This assumes full power until the goal is reached; real code with motion profiling or PID will be a bit slower, so a slightly bigger ratio is safer.
 
@@ -268,7 +220,6 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 		\omega_{load} = \frac{\widetilde{\omega}_f}{G} \left( 1 - \frac{F r}{\widetilde{T}_s G} \right) \implies
 		G = \frac{\widetilde{\omega}_f}{2 \omega_{load}} \left( 1 + \sqrt{1 - 4 \frac{F r}{\widetilde{T}_s} \cdot \frac{\omega_{load}}{\widetilde{\omega}_f}} \right)
 	\end{equation}
-	\\
 	For the 80\% cases, $ \widetilde{\omega}_f $ and $ \widetilde{T}_s $ are multiplied by 0.8.
 
 	\section*{Mechanism Types}
@@ -293,7 +244,6 @@ Under \textbf{At every gear ratio}, four graphs show the free and loaded speed, 
 		\qquad\qquad
 		k_G = V_s = \frac{F r}{T_s n \eta G} \cdot V_{spec}
 	\end{equation}
-	\\
 	$ k_G $ is shown only for a \textit{move a distance} goal with a load (not for flywheels or rollers); for an arm it holds the arm level, so multiply it by the cosine of the arm angle. $ k_S $ (static friction) can't be calculated: raise the voltage slowly until the mechanism just starts to move. $ k_P $, $ k_I $ and $ k_D $ depend on how you want it to respond, so start small and tune.
 
 \end{document}

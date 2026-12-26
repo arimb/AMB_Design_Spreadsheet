@@ -10,7 +10,8 @@ const tmp = path.join(os.tmpdir(), "amb-docs-build");  // always the same: the P
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.mkdirSync(tmp);
 fs.writeFileSync(path.join(docs, "version.tex"), `v${require("../package.json").version}\n`);  // shown under every title
-const names = fs.readdirSync(docs).filter(f => f.endsWith(".tex") && f !== "version.tex").map(f => f.slice(0, -4));
+const parts = ["version.tex", "preamble.tex"];  // read by the docs, not docs themselves
+const names = fs.readdirSync(docs).filter(f => f.endsWith(".tex") && !parts.includes(f)).map(f => f.slice(0, -4));
 // a fixed date in the PDF, so a doc that didn't change gives the same file and git shows no change
 const env = { ...process.env, SOURCE_DATE_EPOCH: "0" };
 

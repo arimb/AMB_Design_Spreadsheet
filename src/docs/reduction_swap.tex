@@ -1,28 +1,5 @@
 \documentclass[a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[intlimits]{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage[export]{adjustbox}
-\usepackage{graphicx}
-\setlength{\parindent}{0pt}
-\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
-\usepackage{float}
-\usepackage{multicol}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{cancel}
-\usepackage{bm}
-\usepackage{hyperref}
-\setcounter{tocdepth}{1}
-\usepackage[titletoc]{appendix}
-\hypersetup{
-	colorlinks=true,
-	linkcolor=blue,
-	filecolor=blue,
-	urlcolor=blue,
-}
+\input{preamble}
 
 \begin{document}
 	
@@ -35,44 +12,43 @@
 	
 	Use this calculator when the robot is already built and a mechanism needs a different ratio. Describe the reduction you have now and the ratio you want, and it lists every gear pair, pulley pair, and sprocket pair that gives that ratio at (almost) the same center-to-center (C-C) distance, so the axles don't have to move.
 
-	\section*{Current reduction}
-	\textbf{Set by} picks how the C-C distance to keep is given:
-	\begin{itemize}
-		\item \textbf{C-C}: type the \textbf{C-C distance} in.
-		\item \textbf{Gears}: \textbf{Gear 1 teeth} $n_1$, \textbf{Gear 2 teeth} $n_2$ and \textbf{Gear DP} $DP$. The C-C distance is
-		\begin{equation}
-			D = \frac{n_1 + n_2}{2\,DP}\ [\text{in}]
-		\end{equation}
-		\item \textbf{Belt/chain}: \textbf{Pulley 1 teeth}, \textbf{Pulley 2 teeth}, \textbf{Belt/chain size} (teeth on the belt or links in the chain) and \textbf{Pitch}. The C-C distance is found as in the \href{https://ambcalc.com/docs/chain_belt.pdf}{Chain/Belt Calculator}: the $D$ at which the loop length below equals the belt/chain size times the pitch.
-	\end{itemize}
-	\textbf{Max C-C deviation} is how far the new reduction's C-C distance may be from the current one.
+	\section*{Using the Calculator}
 
-	\section*{New ratio}
-	\textbf{Ratio} is the reduction you want, output teeth $\div$ input teeth. A ratio below 1 (an overdrive) works too. \textbf{Max deviation} is how far, in percent, a result's ratio may be from it.
-
-	\section*{Parts to try (teeth)}
-	Tick each part type you can use and give the range of tooth counts to try:
-	\begin{center}
-	\begin{tabular}{lll}
-		Part & Pitch $p$ & Default range \\ \hline
-		20 DP gears & -- & 14 to 84 \\
-		3 mm pulleys & 3 mm & 18 to 60 \\
-		5 mm pulleys & 5 mm & 18 to 60 \\
-		\#25 sprockets & 0.25 in & 16 to 72 \\
-		\#35 sprockets & 0.375 in & 12 to 60 \\
-	\end{tabular}
-	\end{center}
-	Not every tooth count in a range is sold; the calculator can't tell which are.
+	\begin{enumerate}
+		\item \textbf{Current reduction:} \textbf{Set by} picks how the C-C distance to keep is given:
+			\begin{itemize}
+				\item \textbf{C-C}: type the \textbf{C-C distance} in.
+				\item \textbf{Gears}: \textbf{Gear 1 teeth} $ n_1 $, \textbf{Gear 2 teeth} $ n_2 $ and \textbf{Gear DP} $ DP $. The C-C distance is
+				\begin{equation}
+					D = \frac{n_1 + n_2}{2\,DP}\ [\text{in}]
+				\end{equation}
+				\item \textbf{Belt/chain}: \textbf{Pulley 1 teeth}, \textbf{Pulley 2 teeth}, \textbf{Belt/chain size} (teeth on the belt or links in the chain) and \textbf{Pitch}. The C-C distance is found as in the \href{https://ambcalc.com/docs/chain_belt.pdf}{Chain/Belt Calculator}: the $ D $ at which the loop length below equals the belt/chain size times the pitch.
+			\end{itemize}
+			\textbf{Max C-C deviation} is how far the new reduction's C-C distance may be from the current one.
+		\item \textbf{New ratio:} \textbf{Ratio} is the reduction you want, output teeth $ \div $ input teeth. A ratio below 1 (an overdrive) works too. \textbf{Max deviation} is how far, in percent, a result's ratio may be from it.
+		\item \textbf{Parts to try (teeth):} Tick each part type you can use and give the range of tooth counts to try:
+			\begin{center}
+			\begin{tabular}{lll}
+				Part & Pitch $ p $ & Default range \\ \hline
+				20 DP gears & -- & 14 to 84 \\
+				3 mm pulleys & 3 mm & 18 to 60 \\
+				5 mm pulleys & 5 mm & 18 to 60 \\
+				\#25 sprockets & 0.25 in & 16 to 72 \\
+				\#35 sprockets & 0.375 in & 12 to 60 \\
+			\end{tabular}
+			\end{center}
+			Not every tooth count in a range is sold; the calculator can't tell which are.
+	\end{enumerate}
 
 	\section*{Finding Pairs}
-	For each ticked part type, the calculator tries every input size $A$ and output size $B$ in the range with
+	For each ticked part type, the calculator tries every input size $ A $ and output size $ B $ in the range with
 	\begin{equation}
 		R\left(1 - \tfrac{\delta}{100}\right) \le \frac{B}{A} \le R\left(1 + \tfrac{\delta}{100}\right)
 	\end{equation}
-	where $R$ is the ratio and $\delta$ the max deviation in percent.
+	where $ R $ is the ratio and $ \delta $ the max deviation in percent.
 	\begin{itemize}
-		\item \textbf{Gears} are always 20 DP here, so $D = \frac{A+B}{40}$ in.
-		\item \textbf{Belts and chains}: pitch radii are $r_1 = \frac{A p}{2\pi}$ and $r_2 = \frac{B p}{2\pi}$. The loop length at C-C distance $D$ is the same as in the \href{https://ambcalc.com/docs/chain_belt.pdf}{Chain/Belt Calculator}.
+		\item \textbf{Gears} are always 20 DP here, so $ D = \frac{A+B}{40} $ in.
+		\item \textbf{Belts and chains}: pitch radii are $ r_1 = \frac{A p}{2\pi} $ and $ r_2 = \frac{B p}{2\pi} $. The loop length at C-C distance $ D $ is the same as in the \href{https://ambcalc.com/docs/chain_belt.pdf}{Chain/Belt Calculator}.
 	\end{itemize}
 	A pair is listed if its C-C distance is within the max C-C deviation of the current one. 
 
