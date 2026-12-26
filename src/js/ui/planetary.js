@@ -73,9 +73,11 @@ function update() {
     const marginText = m => m < 10 ? (Math.floor(m * 100) / 100).toFixed(2) : nice(m);
 
     $("#step-answer .load").toggle(checked);
-    $("#step-answer tbody").html(rows.filter(r => showFailing || !failing || meets(r)).map(r => `<tr${r === best ? ' class="best"' : ""}><td>${ratioText(r.ratio)}</td><td>${stackText(r)}${r.avoid ? `<span class="row-note">REV advises against two 9:1 stages</span>` : ""}</td><td>${r.stages.length}</td><td>${extraText(desired, r.ratio)}</td>` +
+    $("#step-answer th.stack").text(type.fixed ? "Version" : "Stages, motor first");
+    $("#step-answer tbody").html(rows.filter(r => showFailing || !failing || meets(r)).map(r => `<tr${r === best ? ' class="best"' : ""}><td>${ratioText(r.ratio)}</td><td>${type.fixed ? r.version : stackText(r)}${r.avoid ? `<span class="row-note">REV advises against two 9:1 stages</span>` : ""}</td><td class="count">${r.stages.length}</td><td>${extraText(desired, r.ratio)}</td>` +
         (checked ? `<td class="${level(r)}">${mark(r)} ${marginText(r.margin)}x</td>` : "") +
         "</tr>").join(""));
+    $("#step-answer .count").toggle(!type.fixed);
     $("#step-answer table").toggle(rows.length > 0);
     $("#show-failing").toggle(failing > 0)
         .text(showFailing ? "Hide gearboxes that don't meet the load margin" : `Show ${failing} more that ${failing === 1 ? "doesn't" : "don't"} meet the load margin`);
@@ -83,7 +85,7 @@ function update() {
     // Answer: the closest gearbox the motor can't break, or the closest one if there is none
     let answer = "";
     if (best) {
-        answer = `${holds(best) ? "Closest that holds" : "Closest"}: <b>${stackText(best)}</b>, ${ratioText(best.ratio)} overall.`;
+        answer = `${holds(best) ? "Closest that holds" : "Closest"}: <b>${stackText(best)}</b>${type.fixed ? "" : `, ${ratioText(best.ratio)} overall`}.`;
         if (checked) {
             const amps = Math.min(Number.isNaN(ilim) ? DEFAULT_ILIM : ilim, spec[3]);
             answer += ` At ${nice(amps)} A, the ${$("#motor").val()} puts up to ${nice(torque * best.ratio)} Nm on the output`;
@@ -97,7 +99,6 @@ function update() {
     $("#problem").text(problem).toggle(problem !== "");
 
     const notes = [];
-    if (type.fixed && rows.length) notes.push("AndyMark doesn't list the stages inside each gearbox. The ones shown are worked out from the ratios and ratings.");
     if (checked) {
         notes.push(type.pass > 1 ? `✓ means a margin of at least ${type.pass}.` : "✓ means a margin of at least 1, because VEX's ratings already include a 1.2 safety factor.");
         if (rows.some(r => r.stages.some(s => s.est))) notes.push("VEX gives no number for its 7:1 and 9:1 stages. These ratings are estimates, on the low side, from its charts.");

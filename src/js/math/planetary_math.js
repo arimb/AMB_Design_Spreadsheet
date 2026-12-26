@@ -9,10 +9,11 @@ function motorTorque([, stallTorque, freeCurrent, stallCurrent], ilim) {
 }
 
 // Every gearbox the type can make: {ratio, stages from the motor outward, and for fixed gearboxes version and rating}.
+// A fixed gearbox counts as one stage: the manufacturer doesn't list the stages inside.
 // avoid: the manufacturer advises against it (two of the type's avoidTwo stage)
 function allStacks(type) {
     if (type.fixed) return type.fixed.map(f => ({
-        ratio: f.stages.reduce((a, b) => a * b), stages: f.stages.map(r => ({label: r + ":1", ratio: r})), version: f.version, rating: f.rating
+        ratio: f.ratio, stages: [{label: f.ratio + ":1", ratio: f.ratio}], version: f.version, rating: f.rating
     }));
     // Weakest stage nearest the motor, where the torque is lowest; between equals, the highest reduction
     const strength = s => s.rating ?? Infinity;

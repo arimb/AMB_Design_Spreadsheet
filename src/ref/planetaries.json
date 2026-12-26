@@ -30,18 +30,18 @@
     },
     "AndyMark Sport": {
         "fixed": [
-            {"version": "SD", "stages": [4], "rating": 162.7},
-            {"version": "SD", "stages": [4, 3], "rating": 183},
-            {"version": "HD", "stages": [4, 3], "rating": 230.5},
-            {"version": "SD", "stages": [4, 4], "rating": 162.7},
-            {"version": "HD", "stages": [4, 4], "rating": 216.9},
-            {"version": "SD", "stages": [4, 5], "rating": 149.1},
-            {"version": "HD", "stages": [4, 5], "rating": 189.8},
-            {"version": "HD", "stages": [4, 3, 3], "rating": 230.5},
-            {"version": "HD", "stages": [4, 4, 3], "rating": 230.5},
-            {"version": "HD", "stages": [4, 4, 4], "rating": 216.9},
-            {"version": "HD", "stages": [4, 4, 5], "rating": 189.8},
-            {"version": "HD", "stages": [4, 5, 5], "rating": 189.8}
+            {"version": "SD", "ratio": 4, "rating": 162.7},
+            {"version": "SD", "ratio": 12, "rating": 183},
+            {"version": "HD", "ratio": 12, "rating": 230.5},
+            {"version": "SD", "ratio": 16, "rating": 162.7},
+            {"version": "HD", "ratio": 16, "rating": 216.9},
+            {"version": "SD", "ratio": 20, "rating": 149.1},
+            {"version": "HD", "ratio": 20, "rating": 189.8},
+            {"version": "HD", "ratio": 36, "rating": 230.5},
+            {"version": "HD", "ratio": 48, "rating": 230.5},
+            {"version": "HD", "ratio": 64, "rating": 216.9},
+            {"version": "HD", "ratio": 80, "rating": 189.8},
+            {"version": "HD", "ratio": 100, "rating": 189.8}
         ],
         "pass": 1.1
     },
