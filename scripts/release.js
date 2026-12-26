@@ -10,6 +10,7 @@ const run = cmd => execSync(cmd, { stdio: "inherit" });
 const read = cmd => execSync(cmd, { encoding: "utf8" }).trim();
 const stop = msg => { console.error("Not released: " + msg); process.exit(1); };
 
+if (fs.readFileSync("src/docs/version.tex", "utf8").trim() !== "v" + version) stop("the docs show another version: npm run docs, then commit.");
 run("node scripts/stamp_version.js");
 if (read("git status --porcelain")) stop("commit your changes first (git status).");
 const commit = read("git rev-parse HEAD");

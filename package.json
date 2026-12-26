@@ -21,6 +21,7 @@
     "package": "electron-forge package",
     "make": "electron-forge make",
     "premake": "node scripts/stamp_version.js",
+    "docs": "node scripts/build_docs.js",
     "release": "node scripts/release.js",
     "test": "node --test \"test/*.test.js\""
   },

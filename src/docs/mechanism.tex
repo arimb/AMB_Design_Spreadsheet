@@ -28,7 +28,7 @@
 
 	\Huge\textbf{Mechanism Calculator}
 	\newline
-	\LARGE AMB Calculator
+	\LARGE AMB Calculator \input{version}
 
 	\vspace{0.5cm}
 	\normalsize
@@ -37,9 +37,9 @@
 
 	\section*{Using the Calculator}
 
-	\textbf{1. What are you building?} Pick Arm, Elevator, Flywheel / Shooter, Winch / Climber, Intake / Roller or Custom. This fills in starting values (including a voltage of 10 V for a winch and a gearbox efficiency of 80\% for arms, elevators and winches). \\
+	\textbf{1. What are you building?} Pick Arm, Elevator, Flywheel / Shooter, Winch / Climber, Intake / Roller or Custom. This fills in starting values. \\
 
-	\textbf{2. What's driving it?} The \textbf{Motor}, \textbf{Number of motors} $ n $, \textbf{Current limit per motor} $ I_{lim} $ (default 40 A), \textbf{Applied voltage} $ V $ (default 12 V) and \textbf{Gearbox efficiency} $ \eta $ (default 90\%). The motor's free speed, stall torque, free current and stall current are under \textbf{Motor specs}; pick the ``Custom'' motor to type your own. \\
+	\textbf{2. What's driving it?} The \textbf{Motor}, \textbf{Number of motors} $ n $, \textbf{Current limit per motor} $ I_{lim} $, \textbf{Applied voltage} $ V $ and \textbf{Gearbox efficiency} $ \eta $. The motor's free speed, stall torque, free current and stall current are under \textbf{Motor specs}; pick the ``Custom'' motor to type your own. \\
 
 	\textbf{3. Tell us about it.} The calculator models every mechanism as a mass $ m $ sitting at a radius $ r $, with a constant load force $ F $ pushing back at that radius. For Custom you enter the \textbf{Radius}, \textbf{Mass} and \textbf{Load Force} directly; the other types ask for real measurements and convert them (see Mechanism Types below). Then set the \textbf{Goal}: \textit{move a distance} (with \textit{At the end it should}: \textit{still be moving fast} or \textit{come to a stop}) or \textit{reach a speed}. Flywheels and rollers always use a speed. Rotation and straight-line goals are linked by $ x = r \theta $ and $ v = r \omega $. \\
 

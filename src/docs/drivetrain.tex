@@ -35,7 +35,7 @@
 	
 	\Huge\textbf{Drivetrain Simulator}
 	\newline
-	\LARGE AMB Calculator
+	\LARGE AMB Calculator \input{version}
 
 	\vspace{0.5cm}
 	\normalsize
@@ -44,12 +44,12 @@
 
 	\section*{Using the Page}
 
-	Work through steps 1--3; step 4 shows the results. Every field starts at a typical FRC value, and hovering over its info icon explains it.
+	Work through steps 1--3; step 4 shows the results. Hovering over a field's info icon explains it.
 
 	\begin{enumerate}
-		\item \textbf{Drive motors:} \textit{Motor} (default Kraken X60; ``Custom'' to type your own \textit{Motor specs}: free speed, stall torque, free current, stall current), \textit{Number of motors} (all drive motors, not swerve steering motors; default 4), \textit{Stator current limit} (default 100 A per motor), \textit{Supply current limit} (default 50 A per motor) and \textit{Gearbox efficiency} (default 80\%). Leave a current limit blank for no limit.
-		\item \textbf{Robot:} \textit{Robot weight} (default 154 lbs), \textit{Wheel diameter} (default 4 in) and \textit{Driven weight} (the share of the weight on powered wheels, default 100\%). Under \textit{Advanced: wheel grip}: \textit{Static CoF} (default 1.6) and \textit{Dynamic CoF} (default 1.4). Under \textit{Advanced: battery \& wiring}: \textit{Resting voltage} (default 12.7 V), \textit{System resistance} (battery plus wiring, default 25 m$\Omega$), \textit{Voltage ramp} (default none) and \textit{Brownout voltage} (default 6.75 V, the Systemcore and roboRIO 2 default).
-		\item \textbf{The sprint:} \textit{Distance} (default 20 feet); \textit{At the end it should} ``still be moving fast'', ``come to a stop'' (default) or ``pass the distance, then stop''; \textit{To stop, the motors} ``use brake mode'' (default), ``use coast mode'' or ``drive backwards''. Under \textit{Advanced: simulation}: \textit{Max sim.\ time} (default 10 s) and \textit{Sim.\ timestep} (default 1 ms).
+		\item \textbf{Drive motors:} \textit{Motor} (``Custom'' to type your own \textit{Motor specs}: free speed, stall torque, free current, stall current), \textit{Number of motors} (all drive motors, not swerve steering motors), \textit{Stator current limit}, \textit{Supply current limit} and \textit{Gearbox efficiency}. Leave a current limit blank for no limit.
+		\item \textbf{Robot:} \textit{Robot weight}, \textit{Wheel diameter} and \textit{Driven weight} (the share of the weight on powered wheels). Under \textit{Advanced: wheel grip}: \textit{Static CoF} and \textit{Dynamic CoF}. Under \textit{Advanced: battery \& wiring}: \textit{Resting voltage}, \textit{System resistance} (battery plus wiring), \textit{Voltage ramp} and \textit{Brownout voltage}.
+		\item \textbf{The sprint:} \textit{Distance}; \textit{At the end it should} ``still be moving fast'', ``come to a stop'' or ``pass the distance, then stop''; \textit{To stop, the motors} ``use brake mode'', ``use coast mode'' or ``drive backwards''. Under \textit{Advanced: simulation}: \textit{Max sim.\ time} and \textit{Sim.\ timestep}.
 		\item \textbf{Your gear ratio:} the recommended ratio is filled in until you type your own (\textit{use recommended} brings it back). The page shows the \textit{Free speed}, \textit{Slip current}, \textit{Sprint time} and \textit{Lowest battery voltage} at that ratio, a list of checks, \textit{Feedforward \& PID starting values}, a graph of the sprint time at each ratio (click it to try a ratio) and graphs of the sprint itself.
 	\end{enumerate}
 
