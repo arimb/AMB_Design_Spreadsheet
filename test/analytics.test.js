@@ -2,11 +2,10 @@ const test = require("node:test"), assert = require("node:assert"), fs = require
 const src = path.join(__dirname, "../src");
 const code = fs.readFileSync(path.join(src, "js/ui/analytics.js"), "utf8");
 
-// opened: the link before the page rewrote the address bar
-function hits(url, { referrer = "", webdriver = false, opened = url } = {}) {
+function hits(url, { referrer = "", webdriver = false } = {}) {
     const sent = [];
     vm.runInNewContext(code, {
-        location: new URL(url), URL, URLSearchParams, screen: { width: 1920 }, performance: { getEntriesByType: () => [{ name: opened }] },
+        location: new URL(url), URL, URLSearchParams, screen: { width: 1920 },
         document: { referrer }, navigator: { webdriver, sendBeacon: u => sent.push(Object.fromEntries(new URL(u).searchParams)) }
     });
     return sent;
@@ -18,13 +17,8 @@ test("one path per page", () => {
         assert.equal(hits("https://ambcalc.com" + url)[0].p, p);
 });
 
-test("full link sent as opened, as an event, only when it has parameters", () => {
-    const opened = "https://ambcalc.com/mechanism?2=My+Arm&z=1&a=2&utm_source=cd#startup";
-    const [view, link, ...rest] = hits("https://ambcalc.com/mechanism?2=My+Arm&z=9", { opened });
-    assert.equal(view.q, "?2=My+Arm&z=1&a=2&utm_source=cd");
-    assert.deepEqual([link.p, link.e, rest.length], ["/mechanism?2=My+Arm&z=1&a=2&utm_source=cd#startup", "true", 0]);
-    assert.equal(hits("https://ambcalc.com/mechanism").length, 1);
-    assert.equal(hits("https://ambcalc.com/mechanism?a=" + "1".repeat(3000))[1].p.length, 2048);
+test("link parameters are never sent", () => {
+    assert.deepEqual(hits("https://ambcalc.com/mechanism?2=My+Arm&z=1&utm_source=cd#startup"), [{ p: "/mechanism", r: "", s: "1920" }]);
 });
 
 test("referrer: other sites only", () => {
